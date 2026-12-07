@@ -4,7 +4,6 @@
   "compatibility_date": "2026-07-30",
   "assets": {
     "directory": "./dist",
-    "binding": "ASSETS",
     // Hash routes stay on index.html. Any other path is a missing page.
     "not_found_handling": "404-page"
   }
