@@ -382,7 +382,7 @@ function deltaInfo(d, higher) {
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 /* Headline text: escape, then keep dates and "1 MiB"-style sizes on one line. */
 function headline(text) {
-  return esc(text).replace(/(\d{4}-\d{2}-\d{2}|\d+(?:\.\d+)? (?:KiB|MiB|GiB)(?:\/s)?)/g, '<span class="nowrap">$1</span>');
+  return esc(text).replace(/(?<![\w.])(\d{4}-\d{2}-\d{2}|\d+(?:\.\d+)? (?:KiB|MiB|GiB)(?:\/s)?)/g, '<span class="nowrap">$1</span>');
 }
 /* Mono labels are uppercase, but units keep their exact case (KiB, MiB/s, obj/s, ms, 5m). */
 function lbl(text) {
@@ -421,7 +421,7 @@ function setRadios(groupId, attr, value) {
 
 function tile({ label, value, unit, foot, key, missing }) {
   return `<div class="tile${missing ? ' is-missing' : ''}">
-    <p class="tile-label">${key ? `<i class="key" style="background:${key}" aria-hidden="true"></i>` : ''}${lbl(label)}</p>
+    <p class="tile-label">${key ? `<i class="key" style="background:${key}" aria-hidden="true"></i>` : ''}<span>${lbl(label)}</span></p>
     <p class="tile-value"><b>${value}</b>${unit ? `<span class="unit">${esc(unit)}</span>` : ''}</p>
     ${foot ? `<p class="tile-foot">${foot}</p>` : ''}
   </div>`;
@@ -469,12 +469,13 @@ function theme() {
     axis: v('--strong'),
     card: v('--card'),
     brand: '#0062FF',
-    // A neutral for the second RustFS run, a lighter one for MinIO reference series.
+    // Identity colours: RustFS is Signal Blue, MinIO is Teal (chart-3) everywhere it appears,
+    // and a second RustFS run in Compare is a strong neutral ("before").
+    minio: '#00AEAE',
     neutralA: dark ? '#9AA0AC' : '#424853',
-    neutralRef: dark ? '#5A616D' : '#9AA0AC',
-    // Percentile tones: P50 (dashed), P90, P99. RustFS stays in Signal, MinIO in neutral.
+    // Percentile tones: P50 (dashed), P90, P99, in the report's own hue.
     blueTones: dark ? ['#5C99FF', '#0062FF', '#C3DBFE'] : ['#5C99FF', '#0062FF', '#062F8C'],
-    greyTones: dark ? ['#757C88', '#9AA0AC', '#EAEDF2'] : ['#9AA0AC', '#5A616D', '#0B0E14'],
+    tealTones: ['#00AEAE66', '#00AEAE99', '#00AEAE'],
     tooltipBg: dark ? '#1E232B' : '#0B0E14',
     tooltipBorder: dark ? '#2B313A' : '#0B0E14',
   };
@@ -659,7 +660,7 @@ function renderReport() {
   $('report-title').innerHTML = headline(report.title);
   const run = safeGithub(report.run_url);
   const chips = [
-    `<span class="chip"><i class="mark${minio ? ' mark-neutral' : ''}" aria-hidden="true"></i>${esc(kindLabel(report.kind, true))}</span>`,
+    `<span class="chip"><i class="mark${minio ? ' mark-minio' : ''}" aria-hidden="true"></i>${esc(kindLabel(report.kind, true))}</span>`,
     isDate(report.date) ? `<span class="chip">${report.date}</span>` : '',
     report.config?.concurrency ? `<span class="chip">Concurrency ${report.config.concurrency}</span>` : '',
     report.config?.duration ? `<span class="chip">${lbl(report.config.duration)} per round</span>` : '',
@@ -669,14 +670,14 @@ function renderReport() {
   $('report-lede').textContent = report.software ? `Software under test: ${report.software}.` : (report.note || '');
 
   renderOpTabs('report-ops', 'report', counts);
-  $('report-tiles').innerHTML = reportTiles(rows, op);
+  $('report-tiles').innerHTML = reportTiles(rows, op, minio ? theme().minio : theme().brand);
 
   // Throughput / object-rate chart
   setRadios('report-unit', 'unit', state.unit);
   const mId = state.unit === 'obj' ? 'objps' : 'throughput';
   const m = METRICS[mId];
   const t = theme();
-  const color = minio ? t.neutralA : t.brand;
+  const color = minio ? t.minio : t.brand;
   const tpTitle = rangeFinding(rows, mId, `${OP} ${m.name}`);
   $('throughput-eyebrow').innerHTML = lbl(`${m.name} · ${m.unit}`);
   $('throughput-title').innerHTML = headline(tpTitle);
@@ -690,7 +691,7 @@ function renderReport() {
   tp.canvas.setAttribute('aria-label', `${tpTitle}. Values are listed in the table below.`);
 
   // Latency chart
-  const tones = minio ? t.greyTones : t.blueTones;
+  const tones = minio ? t.tealTones : t.blueTones;
   const specs = op === 'mixed'
     ? [{ id: 'get_avg_ms', label: 'GET avg', color: tones[1] }, { id: 'put_avg_ms', label: 'PUT avg', color: tones[2] }]
     : [
@@ -728,7 +729,7 @@ function rangeFinding(rows, metricId, subject) {
   return `${subject} ${verb} from ${fmtAuto(a.v)} ${m.unit} at ${sizeText(a.size)} to ${fmtAuto(b.v)} ${m.unit} at ${sizeText(b.size)}`;
 }
 
-function reportTiles(rows, op) {
+function reportTiles(rows, op, key) {
   if (!rows.length) return '';
   const OP = op.toUpperCase();
   const withTp = rows.filter(r => r.throughput_mib != null);
@@ -740,33 +741,39 @@ function reportTiles(rows, op) {
   const sep = '<span class="sep">·</span>';
   const out = [];
   out.push(tile({
+    key,
     label: `${OP} · obj/s · ${sizeText(small?.size || '—')}`,
     value: fmtAuto(small?.obj_per_sec), unit: 'obj/s', missing: !small,
     foot: small ? `${fmtAuto(small.throughput_mib)} MiB/s` : 'Not recorded',
   }));
   out.push(tile({
+    key,
     label: `${OP} · Throughput · ${sizeText(midSize || '—')}`,
     value: fmtAuto(mid?.throughput_mib), unit: 'MiB/s', missing: mid?.throughput_mib == null,
     foot: mid ? `${fmtAuto(mid.obj_per_sec)} obj/s` : 'Not recorded',
   }));
   if (op === 'mixed') {
     out.push(tile({
+    key,
       label: `MIXED · GET avg · ${sizeText(midSize || '—')}`,
       value: fmtAuto(mid?.get_avg_ms), unit: 'ms', missing: mid?.get_avg_ms == null,
       foot: 'Average GET latency inside the mix',
     }));
     out.push(tile({
+    key,
       label: `MIXED · PUT avg · ${sizeText(midSize || '—')}`,
       value: fmtAuto(mid?.put_avg_ms), unit: 'ms', missing: mid?.put_avg_ms == null,
       foot: 'Average PUT latency inside the mix',
     }));
   } else {
     out.push(tile({
+    key,
       label: `${OP} · Throughput · ${sizeText(large?.size || '—')}`,
       value: fmtAuto(large?.throughput_mib), unit: 'MiB/s', missing: !large,
       foot: large ? `${fmtAuto(large.obj_per_sec)} obj/s` : 'Not recorded',
     }));
     out.push(tile({
+    key,
       label: `${OP} · P99 latency · ${sizeText(midSize || '—')}`,
       value: fmtAuto(mid?.p99_ms), unit: 'ms', missing: mid?.p99_ms == null,
       foot: mid ? `P50 ${fmt(mid.p50_ms, 1)} ms${sep}P90 ${fmt(mid.p90_ms, 1)} ms` : 'Not recorded',
@@ -944,13 +951,13 @@ function renderCompare() {
   setRadios('compare-metrics', 'metric', state.metric);
   const m = METRICS[state.metric];
 
-  // Colours: the first RustFS run among B, A is Signal Blue; the other RustFS run is a strong neutral; MinIO is light neutral.
+  // Colours: the first RustFS run among B, A is Signal Blue; the other RustFS run is a strong neutral; MinIO is Teal.
   const t = theme();
   const colors = new Map();
   let blueUsed = false;
   [b, a, ref].forEach(r => {
     if (!r || colors.has(r)) return;
-    if (r.kind === 'minio') colors.set(r, t.neutralRef);
+    if (r.kind === 'minio') colors.set(r, t.minio);
     else if (!blueUsed) { colors.set(r, t.brand); blueUsed = true; } else colors.set(r, t.neutralA);
   });
   const key = r => colors.get(r);
@@ -975,7 +982,7 @@ function renderCompare() {
   else finding = `At ${sizeText(hs)}, ${OP} ${m.name} of ${legend(b)} is ${fmt(Math.abs(d), 1)}% ${d > 0 ? 'higher' : 'lower'} than ${legend(a)}`;
   $('compare-finding').innerHTML = headline(finding);
   $('compare-eyebrow').innerHTML = lbl(`${OP} · ${m.unit}`);
-  $('compare-meta').textContent = `B relative to A, matched by object size on one zero-based scale.${ref ? ` ${legend(ref)} is drawn in grey as a reference.` : ''} Each report keeps its own environment; check the setup of each before reading a gap as a regression.`;
+  $('compare-meta').textContent = `B relative to A, matched by object size on one zero-based scale.${ref ? ` ${legend(ref)} is drawn in teal as a reference.` : ''} Each report keeps its own environment; check the setup of each before reading a gap as a regression.`;
 
   renderOpTabs('compare-ops', 'compare', counts);
 

@@ -33,7 +33,7 @@ The site follows the RustFS Design System v1.0 (https://design.rustfs.com/en/, s
 ## Review checklist
 
 - Square corners and 1px rules only. No shadows outside overlays, no gradients, glows or blur.
-- Signal Blue `#0062FF` is RustFS. Comparison runs are neutral greys and MinIO is the lighter grey. Oxide appears only in the footer stripe.
+- Signal Blue `#0062FF` is RustFS and Teal `#00AEAE` is MinIO, in every view (`theme().minio`, `--minio`). Only the older RustFS run in Compare is grey. A page that shows one report must never be all grey. Oxide appears only in the footer stripe.
 - Numbers (tiles, tables, ticks, tooltips, deltas) are Geist Mono with tabular figures. Archivo is used only for `h1`/`h2` headlines.
 - Units keep their case inside uppercase mono labels: use `lbl()` so `1 KiB`, `MiB/s`, `obj/s`, `ms` and `5m` survive `text-transform`. Put a space before a unit (`1 MiB`, `32.7 ms`) and use `—` for a missing value.
 - Each chart title states the finding (`rangeFinding`, the compare/trend findings). Axes start at zero. Every chart has a `.source` line with the tool, concurrency, date and report file.
