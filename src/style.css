@@ -147,7 +147,7 @@ h2.finding {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 16px;
+  margin: 28px 0 16px;
 }
 .toolbar label {
   display: flex;

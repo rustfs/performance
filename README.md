@@ -11,17 +11,23 @@ npm test          # parse every report and reject lab hostnames, addresses, and 
 npm run dev       # rebuild src/reports.json and serve http://localhost:3456
 ```
 
-Node.js 22 or newer is enough. There are no runtime dependencies. Open the three views from the header: Reports, Compare, and Trends.
+Node.js 22 or newer is enough locally. CI uses Node.js 24, the same major as [docs.rustfs.com](https://github.com/rustfs/docs.rustfs.com). Open the three views from the header: Reports, Compare, and Trends.
 
 ## Build and deploy
 
 ```bash
+npm ci
+npm test
 npm run build     # reports/*.md → src/reports.json
 ```
 
-GitHub Actions (`.github/workflows/pages.yml`) runs the tests on every pull request. A push to `main` rebuilds the JSON, publishes the `src/` tree, and deploys it with GitHub Pages.
+GitHub Actions (`.github/workflows/deploy.yml`) runs those commands on pull requests and on pushes to `main`. A push to `main`, or a manual run of that workflow, also copies `src/` to `dist/` and deploys `dist/` as the static assets of the Cloudflare Worker `rustfs-performance`.
 
-Pages has to be set once in the repository settings to **GitHub Actions** as the source. The project URL is `https://rustfs.github.io/performance/`.
+The Worker is created by the first successful `wrangler deploy`. It is not created by committing `wrangler.jsonc`. The workflow reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from GitHub Actions secrets. Do not commit either value.
+
+This is not a GitHub Pages site. `docs.rustfs.com` is different: its committed workflow uploads `dist/public/` to Aliyun OSS, and its `wrangler.jsonc` is generated at build time and gitignored. This repository commits `wrangler.jsonc` and deploys only to Cloudflare. There is no pull-request preview deployment.
+
+After the secrets exist, the workers.dev hostname is `https://rustfs-performance.<account-subdomain>.workers.dev`. A custom hostname such as `performance.rustfs.com` is attached in the Cloudflare dashboard, the same way `docs.rustfs.com` is attached to the docs Worker. The `rustfs.com` zone has to be on that same Cloudflare account; adding the custom domain creates the proxied DNS record.
 
 ## How performance data gets in
 
