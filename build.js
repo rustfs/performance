@@ -173,6 +173,27 @@ function kindOf(title, filename) {
   return 'snapshot';
 }
 
+function looksLikeRustfsVersion(body) {
+  const text = String(body || '').replace(/^[ ]{2}/gm, '').trim();
+  if (!/^rustfs\b/im.test(text)) return false;
+  return /build time\s*:/i.test(text) || /git commit\s*:/i.test(text);
+}
+
+function extractVersion(text) {
+  const fences = [];
+  const re = /```[a-z]*\n([\s\S]*?)```/gi;
+  let match;
+  while ((match = re.exec(text))) {
+    const body = match[1].replace(/^[ ]{2}/gm, '').trim();
+    if (!looksLikeRustfsVersion(body)) continue;
+    const before = text.slice(0, match.index);
+    const heading = before.match(/#{1,6}[^\n]*(?:version|版本)[^\n]*\s*$/i);
+    fences.push({ body, preferred: Boolean(heading) });
+  }
+  const chosen = fences.find(f => f.preferred) || fences[0];
+  return chosen ? chosen.body : null;
+}
+
 function parseReport(text, filename) {
   const titleMatch = text.match(/^#\s+(.+)$/m);
   const title = titleMatch ? titleMatch[1].trim() : filename.replace(/\.md$/, '');
@@ -184,7 +205,6 @@ function parseReport(text, filename) {
   const conc = text.match(/(?:并发|concurrency)\s*[:：]\s*(\d+)/i);
   const dur = text.match(/(?:单轮|duration)\s*[:：]\s*(\d+\s*[hms]+)/i);
   const run = text.match(/https:\/\/github\.com\/[^\s)]+/);
-  const ver = text.match(/```[a-z]*\n([\s\S]*?)```/i);
   const note = field(text, ['Note']);
   const environment = field(text, ['Environment', 'Topology', '环境', '目标', 'Target']);
   const ops = extractOps(text);
@@ -201,7 +221,7 @@ function parseReport(text, filename) {
     environment: environment || null,
     note: note || null,
     run_url: run ? run[0] : null,
-    version: ver ? ver[1].replace(/^[ ]{2}/gm, '').trim() : null,
+    version: extractVersion(text),
     get: ops.get,
     put: ops.put,
     mixed: ops.mixed,
@@ -238,6 +258,7 @@ module.exports = {
   parseNum,
   parseDurationMs,
   extractOps,
+  extractVersion,
   buildReports,
 };
 

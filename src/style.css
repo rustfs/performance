@@ -35,19 +35,24 @@ a { color: var(--signal-hover); }
 a:hover { color: var(--signal); }
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
 
-.topbar { background: var(--ink); color: var(--paper); }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--surface);
+  border-bottom: 1px solid var(--outline);
+}
 .topbar-inner {
   max-width: 1240px;
   margin: 0 auto;
-  padding: 20px 24px 0;
+  padding: 16px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
 }
-.nav-row { padding-top: 12px; padding-bottom: 0; }
-.brand { display: block; line-height: 0; }
-.brand img { height: 28px; width: auto; }
+.brand { display: block; line-height: 0; flex: 0 0 auto; }
+.brand img { height: 20px; width: auto; }
 .eyebrow {
   margin: 0;
   font-family: var(--mono);
@@ -59,19 +64,26 @@ a:hover { color: var(--signal); }
   color: var(--muted);
 }
 .on-dark { color: var(--signal-on-dark); }
-.nav { display: flex; gap: 0; }
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: auto;
+}
 .nav a, .nav-ext {
   font-family: var(--sans);
   font-size: 14px;
   font-weight: 500;
   line-height: 1;
   text-decoration: none;
-  color: var(--paper);
-  padding: 14px 16px;
+  color: var(--ink);
+  padding: 8px 12px;
   border-bottom: 2px solid transparent;
 }
-.nav a.is-on { border-bottom-color: var(--signal); color: #FFFFFF; }
-.nav a:hover, .nav-ext:hover { color: var(--signal-on-dark); }
+.nav a.is-on { border-bottom-color: var(--signal); color: var(--signal); }
+.nav a:hover, .nav-ext:hover { color: var(--signal-hover); }
 
 main { padding: 48px 0 64px; }
 .wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
@@ -83,13 +95,33 @@ main { padding: 48px 0 64px; }
   margin: 12px 0 32px;
 }
 h1 {
-  margin: 0;
+  margin: 8px 0 0;
   font-family: var(--display);
   font-weight: 700;
   font-size: 40px;
   line-height: 1.08;
   letter-spacing: -0.01em;
 }
+h2.section-title {
+  margin: 32px 0 12px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.method { max-width: 640px; margin-bottom: 28px; }
+.method th {
+  width: 42%;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.method td { font-variant-numeric: tabular-nums; }
 .lede { margin: 0; color: var(--subtle); }
 h2.finding {
   margin: 28px 0 8px;
@@ -233,7 +265,6 @@ td.num {
   letter-spacing: 0;
   text-transform: none;
   overflow: auto;
-  max-height: 220px;
 }
 .banner {
   max-width: 1240px;

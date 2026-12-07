@@ -28,6 +28,7 @@ let compareMetric = 'throughput';
 let throughputChart;
 let latencyChart;
 let compareChart;
+let compareLatencyChart;
 let trendChart;
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -195,12 +196,10 @@ function byDate(a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.id
 
 function fillKinds() {
   const sel = document.getElementById('report-kind');
-  const counts = { nightly: 0, snapshot: 0, minio: 0 };
-  reports.forEach(r => { counts[r.kind] = (counts[r.kind] || 0) + 1; });
   sel.innerHTML = [
-    ['nightly', `Nightly (${counts.nightly || 0})`],
-    ['snapshot', `Snapshots (${counts.snapshot || 0})`],
-    ['minio', `MinIO reference (${counts.minio || 0})`],
+    ['nightly', 'Nightly build'],
+    ['snapshot', 'Release'],
+    ['minio', 'MinIO Baseline'],
   ].map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
 }
 
@@ -245,9 +244,9 @@ function fillReportSelect() {
 
 function fillCompare() {
   const groups = [
-    ['Nightly', reports.filter(r => r.kind === 'nightly').sort(byDate)],
-    ['Snapshots', reports.filter(r => r.kind === 'snapshot').sort(byDate)],
-    ['MinIO reference', reports.filter(r => r.kind === 'minio').sort(byDate)],
+    ['Nightly build', reports.filter(r => r.kind === 'nightly').sort(byDate)],
+    ['Release', reports.filter(r => r.kind === 'snapshot').sort(byDate)],
+    ['MinIO Baseline', reports.filter(r => r.kind === 'minio').sort(byDate)],
   ];
   const html = groups.map(([label, list]) => {
     if (!list.length) return '';
@@ -262,6 +261,7 @@ function fillCompare() {
   }
   const refs = reports.filter(r => r.kind === 'minio').sort(byDate);
   document.getElementById('compare-ref').innerHTML = `<option value="">None</option>` + refs.map(r => `<option value="${esc(r.id)}">${esc(optionLabel(r))}</option>`).join('');
+  if (refs.length) document.getElementById('compare-ref').value = refs[refs.length - 1].id;
 }
 
 function fillTrendMetrics() {
@@ -344,17 +344,20 @@ function renderReport() {
   document.getElementById('report-meta').innerHTML = `${esc(bits.filter(Boolean).join(' · '))}${run ? ` · <a href="${esc(run)}">workflow run</a>` : ''} · <a href="https://github.com/rustfs/performance/blob/main/reports/${encodeURIComponent(report.id)}.md">markdown</a>`;
 
   const ver = document.getElementById('report-version');
+  const missing = document.getElementById('version-missing');
   if (report.version) {
     ver.hidden = false;
     ver.textContent = report.version;
+    missing.hidden = true;
   } else {
     ver.hidden = true;
     ver.textContent = '';
+    missing.hidden = false;
   }
 
   const kindNote = report.kind === 'minio'
-    ? 'MinIO reference'
-    : report.kind === 'snapshot' ? 'Hardware snapshot' : 'Nightly';
+    ? 'MinIO Baseline'
+    : report.kind === 'snapshot' ? 'Release' : 'Nightly build';
   box.innerHTML = [
     kpi('Report', report.date, false),
     kpi('Set', kindNote, false),
@@ -509,16 +512,15 @@ function renderCompare() {
       borderRadius: 0,
     };
   });
-  const key = metric.id === 'throughput' ? 'throughput_mib' : 'obj_per_sec';
-  const va = valueAt(a, op, '1MiB', key);
-  const vb = valueAt(b, op, '1MiB', key);
+  const va = metricValue(a, op, '1MiB', metric.id);
+  const vb = metricValue(b, op, '1MiB', metric.id);
   const delta = pct(va, vb);
   document.getElementById('compare-finding').textContent = delta == null
     ? `${op.toUpperCase()} ${metric.label} for ${legend(a)} and ${legend(b)}.`
     : `At 1 MiB, ${legend(b)} is ${delta > 0 ? '+' : '−'}${fmt(Math.abs(delta), 1)}% versus ${legend(a)} on ${op.toUpperCase()} ${metric.unit}.`;
   document.getElementById('compare-title').textContent = `${op.toUpperCase()} ${metric.label} by object size`;
   document.getElementById('compare-unit').textContent = metric.unit;
-  document.getElementById('compare-meta').textContent = 'Change is report B relative to report A. Higher throughput and object rate are gains. Environments are listed on each report and are not normalized.';
+  document.getElementById('compare-meta').textContent = 'Change is report B relative to report A. Higher object rate is a gain. Higher P50 and P99 are slower. MIXED rows do not record P50 or P99.';
 
   if (compareChart) compareChart.destroy();
   compareChart = new Chart(document.getElementById('compare-chart'), {
@@ -526,22 +528,86 @@ function renderCompare() {
     data: { labels: sizes, datasets },
     options: chartOptions('Object size', metric.unit),
   });
+  drawCompareLatency(sizes, a, b, ref, op, metric);
   document.getElementById('compare-table').innerHTML = compareTable(sizes, a, b, ref, op, metric);
 }
 
+function drawCompareLatency(sizes, a, b, ref, op, metric) {
+  const showBoth = metric.id !== 'p50_ms' && metric.id !== 'p99_ms';
+  const specs = showBoth
+    ? [{ id: 'p50_ms', name: 'P50' }, { id: 'p99_ms', name: 'P99' }]
+    : [{ id: metric.id === 'p50_ms' ? 'p99_ms' : 'p50_ms', name: metric.id === 'p50_ms' ? 'P99' : 'P50' }];
+  document.getElementById('compare-latency-title').textContent = showBoth
+    ? `${op.toUpperCase()} P50 and P99 latency`
+    : `${op.toUpperCase()} ${specs[0].name} latency`;
+  const datasets = [];
+  specs.forEach(spec => {
+    [a, b, ref].filter(Boolean).forEach(report => {
+      const color = report.kind === 'minio'
+        ? (spec.name === 'P99' ? '#C4C9D2' : GREY2)
+        : spec.name === 'P99'
+          ? (report === a ? TEAL : VIOLET)
+          : (report === a ? SIGNAL : GREY);
+      datasets.push({
+        label: `${legend(report)} ${spec.name}`,
+        data: sizes.map(size => metricValue(report, op, size, spec.id)),
+        backgroundColor: color,
+        borderColor: color,
+        borderWidth: 0,
+        borderRadius: 0,
+      });
+    });
+  });
+  if (compareLatencyChart) compareLatencyChart.destroy();
+  compareLatencyChart = new Chart(document.getElementById('compare-latency-chart'), {
+    type: 'bar',
+    data: { labels: sizes, datasets },
+    options: chartOptions('Object size', 'Latency (ms)'),
+  });
+}
+
+function metricValue(report, op, size, metricId) {
+  const key = metricId === 'throughput' ? 'throughput_mib'
+    : metricId === 'objps' ? 'obj_per_sec'
+    : metricId;
+  return valueAt(report, op, size, key);
+}
+
+function deltaCell(from, to, higher) {
+  const d = pct(from, to);
+  const cls = d == null || Math.abs(d) <= 1 ? 'flat' : (d > 0) === higher ? 'up' : 'down';
+  const text = d == null ? '—' : `${d > 0 ? '+' : '−'}${fmt(Math.abs(d), 1)}%`;
+  return `<td class="num ${cls}">${text}</td>`;
+}
+
 function compareTable(sizes, a, b, ref, op, metric) {
-  const key = metric.id === 'throughput' ? 'throughput_mib' : 'obj_per_sec';
-  const headRef = ref ? `<th class="num">${esc(legend(ref))}</th>` : '';
+  const groups = [];
+  if (metric.id === 'throughput') groups.push({ id: 'throughput', label: 'MiB/s', digits: 2, higher: true });
+  groups.push(
+    { id: 'objps', label: 'obj/s', digits: 2, higher: true },
+    { id: 'p50_ms', label: 'P50 ms', digits: 1, higher: false },
+    { id: 'p99_ms', label: 'P99 ms', digits: 1, higher: false },
+  );
+  const head = ['<th>Object size</th>'];
+  groups.forEach(group => {
+    head.push(`<th class="num">${esc(legend(a))}<br>${group.label}</th>`);
+    head.push(`<th class="num">${esc(legend(b))}<br>${group.label}</th>`);
+    head.push(`<th class="num">Δ ${group.label}</th>`);
+    if (ref) head.push(`<th class="num">${esc(legend(ref))}<br>${group.label}</th>`);
+  });
   const body = sizes.map(size => {
-    const va = valueAt(a, op, size, key);
-    const vb = valueAt(b, op, size, key);
-    const d = pct(va, vb);
-    const cls = d == null || Math.abs(d) <= 1 ? 'flat' : (d > 0) === metric.higher ? 'up' : 'down';
-    const dText = d == null ? '—' : `${d > 0 ? '+' : '−'}${fmt(Math.abs(d), 1)}%`;
-    const refCell = ref ? `<td class="num">${fmtCell(valueAt(ref, op, size, key), 2)}</td>` : '';
-    return `<tr><td>${esc(size)}</td><td class="num">${fmtCell(va, 2)}</td><td class="num">${fmtCell(vb, 2)}</td><td class="num ${cls}">${dText}</td>${refCell}</tr>`;
+    const cells = [`<td>${esc(size)}</td>`];
+    groups.forEach(group => {
+      const va = metricValue(a, op, size, group.id);
+      const vb = metricValue(b, op, size, group.id);
+      cells.push(`<td class="num">${fmtCell(va, group.digits)}</td>`);
+      cells.push(`<td class="num">${fmtCell(vb, group.digits)}</td>`);
+      cells.push(deltaCell(va, vb, group.higher));
+      if (ref) cells.push(`<td class="num">${fmtCell(metricValue(ref, op, size, group.id), group.digits)}</td>`);
+    });
+    return `<tr>${cells.join('')}</tr>`;
   }).join('');
-  return `<table><thead><tr><th>Object size</th><th class="num">${esc(legend(a))}</th><th class="num">${esc(legend(b))}</th><th class="num">B vs A</th>${headRef}</tr></thead><tbody>${body}</tbody></table>`;
+  return `<table><thead><tr>${head.join('')}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
 function renderTrends() {
@@ -613,7 +679,8 @@ function sizeBytes(label) {
 
 function legend(r) {
   if (r.kind === 'nightly') return r.date;
-  return r.title.length > 48 ? `${r.title.slice(0, 46)}…` : r.title;
+  if (r.kind === 'minio') return /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? `${r.date} MinIO` : 'MinIO';
+  return r.title.length > 36 ? `${r.title.slice(0, 34)}…` : r.title;
 }
 
 function pct(from, to) {

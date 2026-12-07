@@ -12,18 +12,15 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#report">
-        <img src="assets/logo/rustfs-wordmark-white.svg" alt="RustFS" width="166" height="28">
+      <a class="brand" href="#report" aria-label="RustFS">
+        <img src="assets/logo/rustfs-wordmark.svg" alt="RustFS" width="120" height="20">
       </a>
-      <p class="eyebrow on-dark">Performance</p>
-    </div>
-    <div class="topbar-inner nav-row">
       <nav class="nav" aria-label="Views">
         <a href="#report" data-view="report">Reports</a>
         <a href="#compare" data-view="compare">Compare</a>
         <a href="#trends" data-view="trends">Trends</a>
+        <a class="nav-ext" href="https://github.com/rustfs/rustfs">GitHub</a>
       </nav>
-      <a class="nav-ext" href="https://github.com/rustfs/performance">GitHub</a>
     </div>
   </header>
 
@@ -32,10 +29,21 @@
 
     <section id="view-report" class="view">
       <div class="wrap">
-        <p class="eyebrow">Warp benchmarks</p>
-        <div class="lede-grid">
-          <h1>Performance reports</h1>
-          <p class="lede">GET, PUT, and MIXED results from the RustFS warp runs. Bars start at zero. Nightly points are the dated 4-node runs. Named snapshots and MinIO references use other hardware.</p>
+        <h1>Nightly performance testing reports</h1>
+        <h2 class="section-title">Test methodology</h2>
+        <div class="table-wrap method">
+          <table>
+            <tbody>
+              <tr><th scope="row">Topology</th><td>4x4</td></tr>
+              <tr><th scope="row">Disk Storage</th><td>200GB NVMe SSD</td></tr>
+              <tr><th scope="row">EC configuration</th><td>Default</td></tr>
+              <tr><th scope="row">Node</th><td>4 Core, 8GB RAM</td></tr>
+              <tr><th scope="row">Method</th><td>GET / PUT / Mixed</td></tr>
+              <tr><th scope="row">Concurrency</th><td>64</td></tr>
+              <tr><th scope="row">Tool</th><td>Warp</td></tr>
+              <tr><th scope="row">Duration</th><td>5m</td></tr>
+            </tbody>
+          </table>
         </div>
         <div class="toolbar">
           <label>Set <select id="report-kind"></select></label>
@@ -51,7 +59,9 @@
         <div id="report-kpis" class="kpis"></div>
         <h2 id="report-finding" class="finding"></h2>
         <p id="report-meta" class="meta"></p>
+        <h2 class="section-title">Version</h2>
         <pre id="report-version" class="version" hidden></pre>
+        <p id="version-missing" class="meta" hidden>This report does not include <code>rustfs --version</code> output.</p>
         <div class="chart-grid">
           <figure class="panel">
             <figcaption>
@@ -87,6 +97,8 @@
         <div class="tabs" id="compare-metrics" role="tablist">
           <button type="button" class="tab is-on" data-metric="throughput">Throughput</button>
           <button type="button" class="tab" data-metric="objps">Objects / s</button>
+          <button type="button" class="tab" data-metric="p50_ms">P50</button>
+          <button type="button" class="tab" data-metric="p99_ms">P99</button>
         </div>
         <div class="tabs" id="compare-ops" role="tablist">
           <button type="button" class="tab is-on" data-op="get">GET</button>
@@ -101,6 +113,13 @@
             <span class="eyebrow" id="compare-unit">MiB/s</span>
           </figcaption>
           <div class="chart-frame chart-frame-lg"><canvas id="compare-chart"></canvas></div>
+        </figure>
+        <figure class="panel" id="compare-latency-panel">
+          <figcaption>
+            <span id="compare-latency-title" class="panel-title">P50 and P99 latency</span>
+            <span class="eyebrow">ms</span>
+          </figcaption>
+          <div class="chart-frame"><canvas id="compare-latency-chart"></canvas></div>
         </figure>
         <div id="compare-table" class="table-wrap"></div>
       </div>

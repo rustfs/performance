@@ -29,13 +29,17 @@ Add a Markdown file under `reports/`, then run `npm run build` and commit both t
 
 Nightly runs in [`rustfs/rustfs`](https://github.com/rustfs/rustfs) (`.github/workflows/rustfs-performance-test.yml`) still upload `reports/YYYY-MM-DD.md` to the private `rustfs/dashboard` repository. Point that upload at `rustfs/performance` when this site should update itself. Until then, copy the new Markdown here.
 
-A file named `YYYY-MM-DD.md` is a nightly point and is included in the trend. Any other name is a snapshot. A title that starts with `MinIO` is drawn as a neutral reference series, not as RustFS.
+The Reports page groups files with the Set selector:
+
+- `YYYY-MM-DD.md` is **Nightly build**, and those points are the trend.
+- Any other RustFS file is **Release**.
+- A title that starts with `MinIO` is **MinIO Baseline**, drawn in neutral grey.
 
 ### Report shape
 
 The builder reads the first GET, PUT, and MIXED table. Headings can be `## GET Results`, `## GET 结果`, or `### GET`. A dash means that cell was not measured.
 
-```markdown
+````markdown
 # RustFS nightly build performance testing report
 
 - **Date**: 2026-08-28
@@ -59,7 +63,28 @@ The builder reads the first GET, PUT, and MIXED table. Headings can be `## GET R
 | Object Size | Total Avg Throughput | Total Avg obj/s | MIXED GET Avg | MIXED PUT Avg |
 | --- | --- | --- | --- | --- |
 | 1MiB | 396.93 MiB/s | 661.51 | 50.4ms | 323.5ms |
+
+## RustFS version
+
+```text
+rustfs @759e104
+build time   : 2026-08-29 16:27:30 +00:00
+build profile: release
+build os     : linux-x86_64
+rust version : rustc 1.98.0 (88d9e12ae 2026-08-18)
+rust channel : stable-x86_64-unknown-linux-gnu
+git branch   : main
+git commit   : 759e1041bd47d26b6e5f5d1a321ed076d15b7f33
+git tag      :
+git status   :
 ```
+````
+
+The sample version above is the real `rustfs --version` text from `reports/2026-08-29.md`.
+
+`## RustFS version` is optional. Paste the stdout of `rustfs --version` and nothing else. The page shows that block when the fence starts with `rustfs` and includes `build time` or `git commit`. It does not fill in a version from a package name or a commit mentioned in prose.
+
+The nightly workflow in `rustfs/rustfs` (`.github/workflows/rustfs-performance-test.yml`) already collects this. "Collect RustFS version info" runs `rustfs --version`, and "Upload report to dashboard" appends the `## RustFS version` fence to `reports/YYYY-MM-DD.md` before the contents API PUT. That PUT still targets `repos/rustfs/dashboard/contents/reports/<date>.md`. Future nightlies on this site include the version once that same step writes `repos/rustfs/performance/contents/reports/<date>.md`.
 
 Do not put hostnames, IP addresses, access keys, or jump-host paths in these files. `npm test` fails the build if it finds them.
 

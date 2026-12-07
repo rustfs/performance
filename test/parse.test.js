@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
-const { parseReport, parseDurationMs, parseNum } = require('../build');
+const { parseReport, parseDurationMs, parseNum, extractVersion } = require('../build');
 
 test('parseNum strips commas and treats dashes as missing', () => {
   assert.equal(parseNum('1,401.00 MiB/s'), 1401);
@@ -107,6 +107,40 @@ test('heading level 3 and concurrency suffix', () => {
   assert.equal(r.get[0].throughput_mib, 11351.78);
   assert.equal(r.get[1].throughput_mib, 1477.99);
   assert.equal(r.get[1].avg_ms, 1430);
+});
+
+test('version is rustfs --version output and is omitted when absent', () => {
+  const withVersion = `# Sample
+
+## GET Results
+
+| Object Size | Avg Throughput | Avg obj/s | Avg Latency | P50 | P90 | P99 | TTFB Avg | TTFB P99 | TTFB Worst |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1KiB | 1 MiB/s | 1 | 1ms | 1ms | 1ms | 1ms | 1ms | 1ms | 1ms |
+
+## RustFS version
+
+\`\`\`text
+rustfs @abc123
+build time   : 2026-08-29 16:27:30 +00:00
+git commit   : abc123
+\`\`\`
+`;
+  const parsed = parseReport(withVersion, '2026-08-29.md');
+  assert.match(parsed.version, /^rustfs @abc123/);
+  assert.match(parsed.version, /git commit\s*:\s*abc123/);
+  assert.equal(extractVersion('# Note\n\n```\necho not a version\n```\n'), null);
+
+  const bare = parseReport(`# RustFS 1.0.7 — sample
+
+## GET Results
+
+| Object Size | Avg Throughput | Avg obj/s | Avg Latency | P50 | P90 | P99 | TTFB Avg | TTFB P99 | TTFB Worst |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1KiB | 1 MiB/s | 1 | 1ms | 1ms | 1ms | 1ms | 1ms | 1ms | 1ms |
+`, 'rustfs-1.0.7.md');
+  assert.equal(bare.kind, 'snapshot');
+  assert.equal(bare.version, null);
 });
 
 test('published reports all parse and minio titles stay minio', () => {
