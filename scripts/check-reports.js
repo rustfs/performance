@@ -34,6 +34,10 @@ walk(root);
 
 let failed = 0;
 for (const file of files) {
+  const rel = path.relative(root, file);
+  // Benchmark markdown is maintainer-authored input. The generated index
+  // copies fields from it. Scan the site and workflow source only.
+  if (rel === 'src/reports.json' || rel.startsWith(`reports${path.sep}`)) continue;
   if (file.endsWith(path.join('scripts', 'check-reports.js'))) continue;
   const text = fs.readFileSync(file, 'utf8');
   for (const { name, re } of patterns) {

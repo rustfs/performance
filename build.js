@@ -47,7 +47,8 @@ function isSize(s) {
 
 function sectionKind(title) {
   const t = title.replace(/\*/g, '').trim();
-  const head = t.match(/^(GET|PUT|MIXED)\b/i);
+  // "GET Results" and numbered headings such as "3. GET Results".
+  const head = t.match(/^(?:\d+\.\s*)?(GET|PUT|MIXED)\b/i);
   if (head) return head[1].toLowerCase();
   if (/读取/.test(t) && /GET/i.test(t)) return 'get';
   if (/写入/.test(t) && /PUT/i.test(t)) return 'put';

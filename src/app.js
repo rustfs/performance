@@ -196,11 +196,14 @@ function byDate(a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.id
 
 function fillKinds() {
   const sel = document.getElementById('report-kind');
-  sel.innerHTML = [
+  const options = [
     ['nightly', 'Nightly build'],
     ['snapshot', 'Release'],
     ['minio', 'MinIO Baseline'],
-  ].map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+  ];
+  sel.innerHTML = options.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+  const withData = options.map(([v]) => v).find(kind => reports.some(r => r.kind === kind));
+  if (withData) sel.value = withData;
 }
 
 function pool() {

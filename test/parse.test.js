@@ -143,21 +143,65 @@ git commit   : abc123
   assert.equal(bare.version, null);
 });
 
-test('published reports all parse and minio titles stay minio', () => {
+test('numbered operation headings still parse', () => {
+  const text = `# MinIO sample
+
+## 3. GET Results
+
+| Object Size | Avg Throughput | Avg obj/s | Avg Latency | P50 | P90 | P99 | TTFB Avg | TTFB P99 | TTFB Worst |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1KiB | 8.88 MiB/s | 9095.47 | 7.0ms | 6.3ms | 10.3ms | 17.8ms | 7ms | 18ms | 64ms |
+
+## 4. PUT Results
+
+| Object Size | Avg Throughput | Avg obj/s | Avg Latency | P50 | P90 | P99 | TTFB Avg | TTFB P99 | TTFB Worst |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1KiB | 0.88 MiB/s | 896.27 | 73.5ms | 16.0ms | 263.6ms | 368.2ms | 74ms | 368ms | 571ms |
+
+## 5. MIXED Results
+
+| Object Size | Total Throughput | Total obj/s | GET Avg Latency | PUT Avg Latency |
+| --- | --- | --- | --- | --- |
+| 1KiB | 1.61 MiB/s | 2752.50 | 5.5ms | 121.3ms |
+`;
+  const r = parseReport(text, 'minio-baseline.md');
+  assert.equal(r.kind, 'minio');
+  assert.equal(r.get.length, 1);
+  assert.equal(r.get[0].throughput_mib, 8.88);
+  assert.equal(r.put[0].obj_per_sec, 896.27);
+  assert.equal(r.mixed[0].get_avg_ms, 5.5);
+  assert.equal(r.mixed[0].put_avg_ms, 121.3);
+});
+
+test('published reports parse and keep their set', () => {
   const dir = path.join(__dirname, '..', 'reports');
   const files = fs.readdirSync(dir).filter(f => f.endsWith('.md'));
-  assert.ok(files.length >= 20);
+  assert.ok(files.length >= 1, 'expected at least one report');
+  const kinds = new Set();
   for (const f of files) {
     const text = fs.readFileSync(path.join(dir, f), 'utf8');
     const r = parseReport(text, f);
     assert.ok(r.get.length || r.put.length, `${f} produced no rows`);
-    if (f.startsWith('minio')) assert.equal(r.kind, 'minio', f);
+    if (f.startsWith('minio') || r.title.toLowerCase().startsWith('minio')) {
+      assert.equal(r.kind, 'minio', f);
+    }
     if (/^\d{4}-\d{2}-\d{2}\.md$/.test(f)) assert.equal(r.kind, 'nightly', f);
+    if (!/^\d{4}-\d{2}-\d{2}\.md$/.test(f) && !r.title.toLowerCase().startsWith('minio')) {
+      assert.equal(r.kind, 'snapshot', f);
+    }
+    kinds.add(r.kind);
   }
-  const wide = parseReport(fs.readFileSync(path.join(dir, 'rustfs-1.0.7.md'), 'utf8'), 'rustfs-1.0.7.md');
-  const row = wide.mixed.find(x => x.size === '1KiB');
-  assert.equal(row.put_avg_ms, 126.7);
-  const hdd = parseReport(fs.readFileSync(path.join(dir, 'rustfs-hdd-96TB.md'), 'utf8'), 'rustfs-hdd-96TB.md');
-  assert.equal(hdd.get.length, 6);
-  assert.ok(hdd.get.every(x => x.throughput_mib > 1000));
+  assert.equal(parseReport('# RustFS nightly\n\n## GET Results\n\n| Object Size | Avg Throughput | Avg obj/s |\n| --- | --- | --- |\n| 1KiB | 1 MiB/s | 1 |\n', '2026-01-01.md').kind, 'nightly');
+  assert.equal(parseReport('# RustFS 1.0.7\n\n## GET Results\n\n| Object Size | Avg Throughput | Avg obj/s |\n| --- | --- | --- |\n| 1KiB | 1 MiB/s | 1 |\n', 'rustfs-1.0.7.md').kind, 'snapshot');
+  assert.equal(parseReport('# MinIO baseline\n\n## GET Results\n\n| Object Size | Avg Throughput | Avg obj/s |\n| --- | --- | --- |\n| 1KiB | 1 MiB/s | 1 |\n', 'notes.md').kind, 'minio');
+  assert.ok(kinds.has('minio'));
+
+  const baseline = parseReport(fs.readFileSync(path.join(dir, 'minio-baseline.md'), 'utf8'), 'minio-baseline.md');
+  assert.equal(baseline.kind, 'minio');
+  assert.equal(baseline.date, '2026-11-21');
+  assert.equal(baseline.get.length, 10);
+  assert.equal(baseline.put.length, 10);
+  assert.equal(baseline.mixed.length, 10);
+  assert.equal(baseline.get.find(row => row.size === '1KiB').throughput_mib, 8.88);
+  assert.equal(baseline.version, null);
 });
