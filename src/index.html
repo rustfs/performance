@@ -12,15 +12,17 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#report" aria-label="RustFS">
-        <img src="assets/logo/rustfs-wordmark.svg" alt="RustFS" width="120" height="20">
-      </a>
-      <nav class="nav" aria-label="Views">
-        <a href="#report" data-view="report">Reports</a>
-        <a href="#compare" data-view="compare">Compare</a>
-        <a href="#trends" data-view="trends">Trends</a>
-        <a class="nav-ext" href="https://github.com/rustfs/rustfs">GitHub</a>
-      </nav>
+      <div class="topbar-start">
+        <a class="brand" href="#report" aria-label="RustFS">
+          <img src="assets/logo/rustfs-wordmark.svg" alt="RustFS" width="120" height="20">
+        </a>
+        <nav class="nav" aria-label="Views">
+          <a href="#report" data-view="report">Reports</a>
+          <a href="#compare" data-view="compare">Compare</a>
+          <a href="#trends" data-view="trends">Trends</a>
+        </nav>
+      </div>
+      <a class="nav-ext" href="https://github.com/rustfs/rustfs">GitHub</a>
     </div>
   </header>
 
@@ -34,17 +36,29 @@
         <div class="table-wrap method">
           <table>
             <tbody>
-              <tr><th scope="row">Topology</th><td>4x4</td></tr>
-              <tr><th scope="row">Disk Storage</th><td>200GB NVMe SSD</td></tr>
-              <tr><th scope="row">EC configuration</th><td>Default</td></tr>
-              <tr><th scope="row">Node</th><td>4 Core, 8GB RAM</td></tr>
-              <tr><th scope="row">Method</th><td>GET / PUT / Mixed</td></tr>
-              <tr><th scope="row">Concurrency</th><td>64</td></tr>
-              <tr><th scope="row">Tool</th><td>Warp</td></tr>
-              <tr><th scope="row">Duration</th><td>5m</td></tr>
+              <tr>
+                <th scope="row">Topology</th><td>4x4</td>
+                <th scope="row">Disk Storage</th><td>200GB NVMe SSD</td>
+              </tr>
+              <tr>
+                <th scope="row">EC configuration</th><td>Default</td>
+                <th scope="row">Node</th><td>4 Core, 8GB RAM</td>
+              </tr>
+              <tr>
+                <th scope="row">Method</th><td>GET / PUT / Mixed</td>
+                <th scope="row">Concurrency</th><td>64</td>
+              </tr>
+              <tr>
+                <th scope="row">Tool</th><td>Warp</td>
+                <th scope="row">Duration</th><td>5m</td>
+              </tr>
             </tbody>
           </table>
         </div>
+        <h2 class="section-title">Version info</h2>
+        <pre id="report-version" class="version" hidden></pre>
+        <p id="version-missing" class="meta" hidden>Version info not recorded for this run.</p>
+        <h2 class="section-title">Benchmark results</h2>
         <div class="toolbar">
           <label>Set <select id="report-kind"></select></label>
           <label>Year <select id="report-year"></select></label>
@@ -56,12 +70,6 @@
           <button type="button" class="tab" data-op="put">PUT</button>
           <button type="button" class="tab" data-op="mixed">MIXED</button>
         </div>
-        <div id="report-kpis" class="kpis"></div>
-        <h2 id="report-finding" class="finding"></h2>
-        <p id="report-meta" class="meta"></p>
-        <h2 class="section-title">Version</h2>
-        <pre id="report-version" class="version" hidden></pre>
-        <p id="version-missing" class="meta" hidden>This report does not include <code>rustfs --version</code> output.</p>
         <div class="chart-grid">
           <figure class="panel">
             <figcaption>

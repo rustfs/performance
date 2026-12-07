@@ -51,6 +51,12 @@ a:hover { color: var(--signal); }
   justify-content: space-between;
   gap: 24px;
 }
+.topbar-start {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  min-width: 0;
+}
 .brand { display: block; line-height: 0; flex: 0 0 auto; }
 .brand img { height: 20px; width: auto; }
 .eyebrow {
@@ -67,11 +73,12 @@ a:hover { color: var(--signal); }
 .nav {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   flex-wrap: wrap;
   gap: 4px;
-  margin-left: auto;
+  margin-left: 0;
 }
+.nav-ext { flex: 0 0 auto; }
 .nav a, .nav-ext {
   font-family: var(--sans);
   font-size: 14px;
@@ -110,9 +117,9 @@ h2.section-title {
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
-.method { max-width: 640px; margin-bottom: 28px; }
+.method { width: 100%; margin-bottom: 8px; }
 .method th {
-  width: 42%;
+  width: 18%;
   text-align: left;
   text-transform: none;
   letter-spacing: 0;
@@ -120,7 +127,9 @@ h2.section-title {
   font-size: 14px;
   font-weight: 600;
   color: var(--ink);
+  white-space: nowrap;
 }
+.method td { width: 32%; }
 .method td { font-variant-numeric: tabular-nums; }
 .lede { margin: 0; color: var(--subtle); }
 h2.finding {
@@ -264,6 +273,7 @@ td.num {
   line-height: 1.65;
   letter-spacing: 0;
   text-transform: none;
+  white-space: pre-wrap;
   overflow: auto;
 }
 .banner {

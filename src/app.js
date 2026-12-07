@@ -304,47 +304,25 @@ function valueOf(row, op, metric) {
   return row[metric] ?? null;
 }
 
-function peak(rows, key) {
-  let best = null;
-  rows.forEach(row => {
-    const v = row[key];
-    if (v == null) return;
-    if (!best || v > best.v) best = { size: row.size, v };
-  });
-  return best;
-}
-
 function renderReport() {
   const id = document.getElementById('report-select').value;
   const report = reports.find(r => r.id === id);
   const op = ops.report;
-  const box = document.getElementById('report-kpis');
+  const ver = document.getElementById('report-version');
+  const missing = document.getElementById('version-missing');
   if (!report) {
-    box.innerHTML = '';
-    document.getElementById('report-finding').textContent = 'No report in this set.';
+    ver.hidden = true;
+    ver.textContent = '';
+    missing.hidden = false;
+    document.getElementById('report-table').innerHTML = '';
     return;
   }
   const rows = rowsOf(report, op);
-  const best = peak(rows, 'throughput_mib');
   const opName = op.toUpperCase();
-  document.getElementById('report-finding').textContent = best
-    ? `${opName} throughput peaks at ${best.size} (${fmt(best.v, 2)} MiB/s).`
-    : `${opName} has no throughput rows in this report.`;
   document.getElementById('throughput-title').textContent = `${opName} throughput by object size`;
   document.getElementById('latency-title').textContent = op === 'mixed'
     ? 'MIXED average latency by object size'
     : `${opName} latency by object size`;
-
-  const bits = [];
-  if (report.environment) bits.push(report.environment);
-  if (report.config.concurrency) bits.push(`concurrency ${report.config.concurrency}`);
-  if (report.config.duration) bits.push(`round ${report.config.duration}`);
-  bits.push(`source ${report.id}.md`);
-  const run = safeGithub(report.run_url);
-  document.getElementById('report-meta').innerHTML = `${esc(bits.filter(Boolean).join(' · '))}${run ? ` · <a href="${esc(run)}">workflow run</a>` : ''} · <a href="https://github.com/rustfs/performance/blob/main/reports/${encodeURIComponent(report.id)}.md">markdown</a>`;
-
-  const ver = document.getElementById('report-version');
-  const missing = document.getElementById('version-missing');
   if (report.version) {
     ver.hidden = false;
     ver.textContent = report.version;
@@ -354,24 +332,9 @@ function renderReport() {
     ver.textContent = '';
     missing.hidden = false;
   }
-
-  const kindNote = report.kind === 'minio'
-    ? 'MinIO Baseline'
-    : report.kind === 'snapshot' ? 'Release' : 'Nightly build';
-  box.innerHTML = [
-    kpi('Report', report.date, false),
-    kpi('Set', kindNote, false),
-    kpi('Concurrency', report.config.concurrency ? String(report.config.concurrency) : '—', false),
-    kpi(`${opName} peak`, best ? fmt(best.v, best.v >= 100 ? 0 : 2) : '—', true),
-  ].join('');
-
   drawThroughput(rows, op);
   drawLatency(rows, op);
   document.getElementById('report-table').innerHTML = reportTable(rows, op);
-}
-
-function kpi(label, value, focal) {
-  return `<div class="kpi${focal ? ' focal' : ''}"><span class="eyebrow">${esc(label)}</span><b>${esc(value)}</b></div>`;
 }
 
 function drawThroughput(rows, op) {
