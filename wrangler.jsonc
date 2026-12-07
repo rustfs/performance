@@ -1,9 +1,11 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
+  "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "rustfs-performance",
-  "compatibility_date": "2026-12-07",
-  "workers_dev": true,
+  "compatibility_date": "2026-07-30",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Hash routes stay on index.html. Any other path is a missing page.
+    "not_found_handling": "404-page"
   }
 }

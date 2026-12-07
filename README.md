@@ -11,7 +11,7 @@ npm test          # parse every report and reject lab hostnames, addresses, and 
 npm run dev       # rebuild src/reports.json and serve http://localhost:3456
 ```
 
-Node.js 22 or newer is enough locally. CI uses Node.js 24, the same major as [docs.rustfs.com](https://github.com/rustfs/docs.rustfs.com). Open the three views from the header: Reports, Compare, and Trends.
+Node.js 22 or newer is enough locally. CI uses Node.js 24. Open the three views from the header: Reports, Compare, and Trends.
 
 ## Build and deploy
 
@@ -21,13 +21,13 @@ npm test
 npm run build     # reports/*.md → src/reports.json
 ```
 
-GitHub Actions (`.github/workflows/deploy.yml`) runs those commands on pull requests and on pushes to `main`. A push to `main`, or a manual run of that workflow, also copies `src/` to `dist/` and deploys `dist/` as the static assets of the Cloudflare Worker `rustfs-performance`.
+Deployment follows [rustfs/rustfs.com](https://github.com/rustfs/rustfs.com) `.github/workflows/deploy.yml`. Pull requests run `npm ci`, `npm test`, and `npm run build`. A push to `main`, or a manual run from the Actions tab on `main`, does that again, copies `src/` to `dist/`, checks `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, runs `npx wrangler whoami`, then `npx wrangler deploy`. Wrangler is the devDependency in this repo (`wrangler` 4.114.0), not `cloudflare/wrangler-action`.
 
-The Worker is created by the first successful `wrangler deploy`. It is not created by committing `wrangler.jsonc`. The workflow reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from GitHub Actions secrets. Do not commit either value.
+The first successful deploy creates the Worker `rustfs-performance`. Unknown paths serve `404.html` (`not_found_handling: 404-page`). Report links use hashes, so they stay on `index.html`.
 
-This is not a GitHub Pages site. `docs.rustfs.com` is different: its committed workflow uploads `dist/public/` to Aliyun OSS, and its `wrangler.jsonc` is generated at build time and gitignored. This repository commits `wrangler.jsonc` and deploys only to Cloudflare. There is no pull-request preview deployment.
+Add the two names as GitHub Actions repository secrets. Do not commit the token or the account id. There is no IndexNow step and no sitemap.
 
-After the secrets exist, the workers.dev hostname is `https://rustfs-performance.<account-subdomain>.workers.dev`. A custom hostname such as `performance.rustfs.com` is attached in the Cloudflare dashboard, the same way `docs.rustfs.com` is attached to the docs Worker. The `rustfs.com` zone has to be on that same Cloudflare account; adding the custom domain creates the proxied DNS record.
+After the secrets exist, the workers.dev hostname is `https://rustfs-performance.<account-subdomain>.workers.dev`. Attach `performance.rustfs.com` in the Cloudflare dashboard under the Worker's **Domains & Routes** only when the `rustfs.com` zone is on the same account. Cloudflare then creates the proxied DNS record.
 
 ## How performance data gets in
 
