@@ -1,28 +1,21 @@
-/* Archivo (Omnibus-Type), Geist, and Geist Mono (Vercel).
-   SIL Open Font License 1.1. Variable files, latin coverage. */
+/* Archivo (Omnibus-Type), Geist and Geist Mono (Vercel).
+   SIL Open Font License 1.1. Variable WOFF2, Latin subset.
+   Archivo carries both axes: wght 100–900 and wdth 62–125. */
 
 @font-face {
   font-family: "Archivo";
-  src: url("archivo.ttf") format("truetype");
+  src: url("archivo.woff2") format("woff2");
   font-weight: 100 900;
   font-stretch: 62% 125%;
   font-style: normal;
   font-display: swap;
 }
 
-@font-face {
-  font-family: "Archivo Headline";
-  src: url("archivo.ttf") format("truetype");
-  font-weight: 700;
-  font-stretch: 112%;
-  font-style: normal;
-  font-display: swap;
-}
-
+/* Canvas text cannot set font-stretch, so charts use these fixed-width faces. */
 @font-face {
   font-family: "Archivo Expanded";
-  src: url("archivo.ttf") format("truetype");
-  font-weight: 800;
+  src: url("archivo.woff2") format("woff2");
+  font-weight: 100 900;
   font-stretch: 125%;
   font-style: normal;
   font-display: swap;
@@ -30,7 +23,7 @@
 
 @font-face {
   font-family: "Geist";
-  src: url("geist.ttf") format("truetype");
+  src: url("geist.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -38,7 +31,7 @@
 
 @font-face {
   font-family: "Geist Mono";
-  src: url("geist-mono.ttf") format("truetype");
+  src: url("geist-mono.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;

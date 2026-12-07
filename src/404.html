@@ -3,27 +3,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Page not found — RustFS performance</title>
-  <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="style.css">
+  <title>Page not found · RustFS performance</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/logo/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+    (function () {
+      var mode = 'system';
+      try { mode = localStorage.getItem('rfs-theme') || 'system'; } catch (e) {}
+      var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.dataset.theme = mode;
+    })();
+  </script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="topbar-start">
-        <a class="brand" href="/" aria-label="RustFS">
-          <img src="assets/logo/rustfs-wordmark.svg" alt="RustFS" width="120" height="20">
-        </a>
-      </div>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="lockup" href="/" aria-label="RustFS Performance, reports">
+        <img class="logo logo-light" src="/assets/logo/rustfs-wordmark.svg" alt="" width="107" height="18">
+        <img class="logo logo-dark" src="/assets/logo/rustfs-wordmark-white.svg" alt="" width="107" height="18">
+        <span class="lockup-rule" aria-hidden="true"></span>
+        <span class="lockup-name">Performance</span>
+      </a>
     </div>
   </header>
-  <main>
-    <div class="wrap">
-      <h1>Page not found</h1>
-      <p class="lede">This address is not a performance report.</p>
-      <p class="lede"><a href="/">Back to reports</a></p>
+  <main id="main">
+    <div class="container notfound">
+      <p class="eyebrow"><span class="path">404</span><span class="sep" aria-hidden="true">·</span>Not found</p>
+      <h1>This address is not a performance report</h1>
+      <p class="lede">Reports, comparisons and trends live on the home page. Report links use a hash, for example <code>/#report?id=minio-baseline</code>.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/">Open reports</a>
+        <a class="btn btn-outline" href="https://github.com/rustfs/performance/tree/main/reports">Browse report files</a>
+      </div>
     </div>
   </main>
+  <footer class="site-footer">
+    <div class="container footer-base">
+      <span>© 2026 RustFS · Apache License 2.0</span>
+      <span>rustfs.com · github.com/rustfs/rustfs</span>
+    </div>
+  </footer>
 </body>
 </html>

@@ -5,10 +5,13 @@
     "title": "MinIO baseline benchmark (4x4 SSD, RELEASE.2025-09-07)",
     "kind": "minio",
     "config": {
-      "concurrency": null,
+      "concurrency": 64,
       "duration": null
     },
     "environment": "pf 4×4: rustfs-node1-4 × 4×200G SSD (PremiumV2, 5000 IOPS / 150 MBps per disk, Host caching None), AMD EPYC 9V45, 4 vCPU, 7.7 GiB RAM per node, XFS, 16-drive EC set (EC:4 default)",
+    "software": "MinIO RELEASE.2025-09-07T16-13-09Z (community edition, installed from the GitHub releases amd64 deb)",
+    "tool": "warp v1.8.2 (d9f7173e8c9b), single client, concurrency 64",
+    "method": "GET/PUT/Mixed × 10 sizes (1KiB–64MiB) × 5 min/round × 60s interval × 2500 staged GET objects",
     "note": null,
     "run_url": null,
     "version": "$ minio --version\nminio version RELEASE.2025-09-07T16-13-09Z (commit-id=07c3a429bfed433e49018cb0f78a52145d4bedeb)\nRuntime: go1.24.6 linux/amd64\nLicense: GNU AGPLv3 - https://www.gnu.org/licenses/agpl-3.0.html\nCopyright: 2015-2025 MinIO, Inc.\n\n$ warp version\nwarp version v1.8.2 - d9f7173e8c9b",

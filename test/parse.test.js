@@ -206,3 +206,32 @@ test('published reports parse and keep their set', () => {
   assert.match(baseline.version, /minio version RELEASE\.2025-09-07T16-13-09Z/);
   assert.match(baseline.version, /warp version v1\.8\.2/);
 });
+
+test('setup fields and bold labels are read', () => {
+  const text = `# MinIO sample
+
+- **Date**: 2026-11-21 (15:26-19:01 UTC)
+- **Software under test**: MinIO **RELEASE.2025-09-07T16-13-09Z**
+- **Benchmark tool**: warp v1.8.2, single client, concurrency 64
+- **Method**: GET/PUT/Mixed × 10 sizes
+- **Duration**: 5m
+
+## GET Results
+
+| Object Size | Avg Throughput | Avg obj/s | Avg Latency | P50 | P90 | P99 | TTFB Avg | TTFB P99 | TTFB Worst |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1MiB | 10 MiB/s | 10 | 1ms | 1ms | 1ms | 1ms | 1ms | 1ms | 1ms |
+`;
+  const r = parseReport(text, 'minio-sample.md');
+  assert.equal(r.date, '2026-11-21');
+  assert.equal(r.software, 'MinIO RELEASE.2025-09-07T16-13-09Z');
+  assert.equal(r.tool, 'warp v1.8.2, single client, concurrency 64');
+  assert.equal(r.method, 'GET/PUT/Mixed × 10 sizes');
+  assert.equal(r.config.concurrency, 64);
+  assert.equal(r.config.duration, '5m');
+});
+
+test('README-style bold concurrency label is read', () => {
+  const r = parseReport('# RustFS nightly\n\n- **Concurrency**: 32\n\n## GET Results\n\n| Object Size | Avg Throughput | Avg obj/s |\n| --- | --- | --- |\n| 1MiB | 1 MiB/s | 1 |\n', '2026-08-30.md');
+  assert.equal(r.config.concurrency, 32);
+});

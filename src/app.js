@@ -1,684 +1,1157 @@
-/* RustFS performance dashboard. Public, no login. */
-const SIGNAL = '#0062FF';
-const GREY = '#424853';
-const GREY2 = '#9AA0AC';
-const TEAL = '#00AEAE';
-const VIOLET = '#7D5BE6';
-const INK = '#0B0E14';
-const MUTED = '#5A616D';
-const GRID = '#DCE0E6';
+/* RustFS performance dashboard. Public, no login. Vanilla JS + Chart.js 4. */
+'use strict';
 
-const METRICS = [
-  { id: 'throughput', label: 'Throughput (MiB/s)', unit: 'MiB/s', higher: true },
-  { id: 'objps', label: 'Objects / s', unit: 'obj/s', higher: true },
-  { id: 'avg_ms', label: 'Average latency (ms)', unit: 'ms', higher: false },
-  { id: 'p50_ms', label: 'P50 latency (ms)', unit: 'ms', higher: false },
-  { id: 'p90_ms', label: 'P90 latency (ms)', unit: 'ms', higher: false },
-  { id: 'p99_ms', label: 'P99 latency (ms)', unit: 'ms', higher: false },
-  { id: 'ttfb_avg_ms', label: 'TTFB average (ms)', unit: 'ms', higher: false },
-  { id: 'ttfb_p99_ms', label: 'TTFB P99 (ms)', unit: 'ms', higher: false },
+const REPO = 'https://github.com/rustfs/performance';
+const KINDS = [
+  { id: 'nightly', label: 'Nightly', long: 'Nightly build' },
+  { id: 'snapshot', label: 'Release', long: 'Release' },
+  { id: 'minio', label: 'MinIO baseline', long: 'MinIO baseline' },
 ];
+const OPS = ['get', 'put', 'mixed'];
 
-const MONTHS = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/* Metric catalogue. `key` is the field in reports.json; MIXED uses its own latency fields. */
+const METRICS = {
+  throughput: { key: 'throughput_mib', name: 'throughput', short: 'MiB/s', unit: 'MiB/s', higher: true, digits: 2 },
+  objps: { key: 'obj_per_sec', name: 'object rate', short: 'obj/s', unit: 'obj/s', higher: true, digits: 2 },
+  avg_ms: { key: 'avg_ms', name: 'average latency', short: 'Avg', unit: 'ms', higher: false, digits: 1 },
+  p50_ms: { key: 'p50_ms', name: 'P50 latency', short: 'P50', unit: 'ms', higher: false, digits: 1 },
+  p90_ms: { key: 'p90_ms', name: 'P90 latency', short: 'P90', unit: 'ms', higher: false, digits: 1 },
+  p99_ms: { key: 'p99_ms', name: 'P99 latency', short: 'P99', unit: 'ms', higher: false, digits: 1 },
+  ttfb_avg_ms: { key: 'ttfb_avg_ms', name: 'TTFB average', short: 'TTFB avg', unit: 'ms', higher: false, digits: 1 },
+  ttfb_p99_ms: { key: 'ttfb_p99_ms', name: 'TTFB P99', short: 'TTFB P99', unit: 'ms', higher: false, digits: 1 },
+  get_avg_ms: { key: 'get_avg_ms', name: 'GET average latency', short: 'GET avg', unit: 'ms', higher: false, digits: 1 },
+  put_avg_ms: { key: 'put_avg_ms', name: 'PUT average latency', short: 'PUT avg', unit: 'ms', higher: false, digits: 1 },
+};
+const TREND_METRICS = {
+  get: ['throughput', 'objps', 'avg_ms', 'p50_ms', 'p90_ms', 'p99_ms', 'ttfb_avg_ms', 'ttfb_p99_ms'],
+  put: ['throughput', 'objps', 'avg_ms', 'p50_ms', 'p90_ms', 'p99_ms', 'ttfb_avg_ms', 'ttfb_p99_ms'],
+  mixed: ['throughput', 'objps', 'get_avg_ms', 'put_avg_ms'],
+};
+
+/* Standard nightly lab setup, shown only when a report does not record its own environment. */
+const STANDARD_SETUP = {
+  topology: '4 nodes × 4 drives',
+  disk: '200 GB NVMe SSD',
+  node: '4 cores · 8 GB RAM',
+  ec: 'Default',
+  method: 'GET / PUT / MIXED',
+  concurrency: 64,
+  tool: 'warp',
+  duration: '5m',
+};
+
+const FONT_MONO = '"Geist Mono", ui-monospace, Menlo, monospace';
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 let reports = [];
-let view = 'report';
-let ops = { report: 'get', compare: 'get', trends: 'get' };
-let compareMetric = 'throughput';
-let throughputChart;
-let latencyChart;
-let compareChart;
-let compareLatencyChart;
-let trendChart;
+const state = {
+  view: 'report',
+  op: { report: 'get', compare: 'get', trends: 'get' },
+  kind: null,
+  id: null,
+  unit: 'mib',
+  a: null,
+  b: null,
+  ref: null,
+  metric: 'throughput',
+  tMetric: 'throughput',
+  tSize: null,
+};
+const charts = {};
+const $ = id => document.getElementById(id);
 
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-Chart.defaults.color = MUTED;
-Chart.defaults.borderColor = GRID;
-Chart.defaults.font.family = 'Geist, sans-serif';
-Chart.defaults.font.size = 12;
-if (reduceMotion) Chart.defaults.animation = false;
+/* ---------------- Boot ---------------- */
 
 document.addEventListener('DOMContentLoaded', () => {
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(init);
-  else init();
+  bindChrome();
+  const fonts = document.fonts
+    ? Promise.all([
+      document.fonts.load('500 12px "Geist Mono"'),
+      document.fonts.load('400 14px Geist'),
+      document.fonts.load('600 14px Geist'),
+    ]).catch(() => {})
+    : Promise.resolve();
+  Promise.all([fonts, loadReports()]).then(([, ok]) => {
+    $('load-state').hidden = true;
+    if (!ok) {
+      $('load-error').hidden = false;
+      return;
+    }
+    bindViews();
+    applyRoute();
+    window.addEventListener('hashchange', applyRoute);
+  });
 });
 
-async function init() {
-  bind();
+async function loadReports() {
   try {
-    const res = await fetch('reports.json');
+    const res = await fetch('reports.json', { cache: 'no-cache' });
     if (!res.ok) throw new Error(String(res.status));
-    reports = await res.json();
+    reports = (await res.json()).slice().sort(byDate);
+    return true;
   } catch {
-    document.getElementById('load-error').hidden = false;
-    return;
+    return false;
   }
-  fillKinds();
-  fillTrendMetrics();
-  fillCompare();
-  applyRoute();
-  window.addEventListener('hashchange', applyRoute);
 }
 
-function bind() {
-  document.querySelectorAll('.nav a').forEach(a => {
-    a.addEventListener('click', () => { /* hashchange renders */ });
+/* ---------------- Theme, menu ---------------- */
+
+function bindChrome() {
+  const root = document.documentElement;
+  const toggle = $('theme-toggle');
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  const labels = { system: 'system', light: 'light', dark: 'dark' };
+  const apply = mode => {
+    root.dataset.theme = mode;
+    root.classList.toggle('dark', mode === 'dark' || (mode === 'system' && media.matches));
+    toggle.setAttribute('aria-label', `Colour theme: ${labels[mode]}. Switch theme`);
+    toggle.title = `Theme: ${labels[mode]}`;
+    if (reports.length) render();
+  };
+  toggle.addEventListener('click', () => {
+    const order = ['system', 'light', 'dark'];
+    const next = order[(order.indexOf(root.dataset.theme || 'system') + 1) % order.length];
+    try { localStorage.setItem('rfs-theme', next); } catch { /* private mode */ }
+    apply(next);
   });
-  document.getElementById('report-kind').addEventListener('change', () => {
-    fillReportDates();
-    renderReport();
-  });
-  document.getElementById('report-year').addEventListener('change', () => {
-    fillReportMonths();
-    renderReport();
-  });
-  document.getElementById('report-month').addEventListener('change', () => {
-    fillReportSelect();
-    renderReport();
-  });
-  document.getElementById('report-select').addEventListener('change', () => {
-    writeHash();
-    renderReport();
-  });
-  bindTabs('report-ops', 'report');
-  bindTabs('compare-ops', 'compare');
-  bindTabs('trend-ops', 'trends');
-  document.querySelectorAll('#compare-metrics .tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('#compare-metrics .tab').forEach(t => t.classList.remove('is-on'));
-      tab.classList.add('is-on');
-      compareMetric = tab.dataset.metric;
-      renderCompare();
-    });
-  });
-  ['compare-a', 'compare-b', 'compare-ref'].forEach(id => {
-    document.getElementById(id).addEventListener('change', () => {
-      writeHash();
-      renderCompare();
-    });
-  });
-  document.getElementById('trend-metric').addEventListener('change', () => { writeHash(); renderTrends(); });
-  document.getElementById('trend-size').addEventListener('change', () => { writeHash(); renderTrends(); });
+  media.addEventListener('change', () => { if ((root.dataset.theme || 'system') === 'system') apply('system'); });
+  apply(root.dataset.theme || 'system');
+
+  const menu = $('menu-toggle');
+  const panel = $('mobile-nav');
+  const setMenu = open => {
+    menu.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    panel.hidden = !open;
+  };
+  menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
+  panel.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { setMenu(false); menu.focus(); } });
+  window.matchMedia('(min-width: 768px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
 }
 
-function bindTabs(id, key) {
-  document.querySelectorAll(`#${id} .tab`).forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll(`#${id} .tab`).forEach(t => t.classList.remove('is-on'));
-      tab.classList.add('is-on');
-      ops[key] = tab.dataset.op;
-      writeHash();
-      if (key === 'report') renderReport();
-      else if (key === 'compare') renderCompare();
-      else renderTrends();
+/* ---------------- Controls ---------------- */
+
+function bindViews() {
+  // Reports
+  $('report-kind').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-kind]');
+    if (!btn || btn.disabled) return;
+    state.kind = btn.dataset.kind;
+    state.id = latestOf(state.kind)?.id || null;
+    commit();
+  });
+  $('report-select').addEventListener('change', e => { state.id = e.target.value; commit(); });
+  $('report-prev').addEventListener('click', () => stepReport(-1));
+  $('report-next').addEventListener('click', () => stepReport(1));
+  $('report-unit').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-unit]');
+    if (!btn) return;
+    state.unit = btn.dataset.unit;
+    commit();
+  });
+  $('version-copy').addEventListener('click', copyVersion);
+
+  // Compare
+  $('compare-a').addEventListener('change', e => { state.a = e.target.value; commit(); });
+  $('compare-b').addEventListener('change', e => { state.b = e.target.value; commit(); });
+  $('compare-ref').addEventListener('change', e => { state.ref = e.target.value; commit(); });
+  $('compare-swap').addEventListener('click', () => { [state.a, state.b] = [state.b, state.a]; commit(); });
+  $('compare-metrics').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-metric]');
+    if (!btn || btn.disabled) return;
+    state.metric = btn.dataset.metric;
+    commit();
+  });
+
+  // Trends
+  $('trend-metric').addEventListener('change', e => { state.tMetric = e.target.value; commit(); });
+  $('trend-size').addEventListener('change', e => { state.tSize = e.target.value; commit(); });
+
+  // Operation tabs
+  [['report-ops', 'report'], ['compare-ops', 'compare'], ['trend-ops', 'trends']].forEach(([id, key]) => {
+    $(id).addEventListener('click', e => {
+      const btn = e.target.closest('button[data-op]');
+      if (!btn || btn.disabled) return;
+      state.op[key] = btn.dataset.op;
+      commit();
+    });
+  });
+
+  // Arrow keys move through tabs and segmented controls (roving tabindex).
+  document.querySelectorAll('[role="tablist"], [role="radiogroup"]').forEach(group => {
+    group.addEventListener('keydown', e => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      const items = [...group.querySelectorAll('button:not(:disabled)')];
+      const i = items.indexOf(document.activeElement);
+      if (i < 0) return;
+      e.preventDefault();
+      const next = e.key === 'Home' ? 0
+        : e.key === 'End' ? items.length - 1
+          : (i + (e.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length;
+      items[next].click();
+      // The click re-renders the group; focus the button with the same value.
+      const sel = items[next].dataset;
+      const attr = Object.keys(sel)[0];
+      const again = group.querySelector(`button[data-${attr}="${sel[attr]}"]`);
+      (again || items[next]).focus();
     });
   });
 }
+
+function stepReport(dir) {
+  const list = reportsOf(state.kind);
+  const i = list.findIndex(r => r.id === state.id);
+  const next = list[i + dir];
+  if (next) { state.id = next.id; commit(); }
+}
+
+/* ---------------- Routing ---------------- */
 
 function applyRoute() {
   const raw = (location.hash || '#report').slice(1);
   const [name, query] = raw.split('?');
-  view = ['report', 'compare', 'trends'].includes(name) ? name : 'report';
-  const params = new URLSearchParams(query || '');
-  document.querySelectorAll('.nav a').forEach(a => {
-    a.classList.toggle('is-on', a.dataset.view === view);
-  });
-  document.querySelectorAll('.view').forEach(el => {
-    el.hidden = el.id !== `view-${view}`;
-  });
-  if (params.get('op')) setOp(view, params.get('op'));
-  if (view === 'report') {
-    if (params.get('kind')) document.getElementById('report-kind').value = params.get('kind');
-    fillReportDates();
-    const id = params.get('id');
-    if (id && reports.some(r => r.id === id)) {
-      const report = reports.find(r => r.id === id);
-      document.getElementById('report-kind').value = report.kind;
-      fillReportDates();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(report.date)) {
-        document.getElementById('report-year').value = report.date.slice(0, 4);
-        fillReportMonths();
-        document.getElementById('report-month').value = report.date.slice(5, 7);
-        fillReportSelect();
-      }
-      document.getElementById('report-select').value = id;
-    }
-    renderReport();
-  } else if (view === 'compare') {
-    if (params.get('a')) document.getElementById('compare-a').value = params.get('a');
-    if (params.get('b')) document.getElementById('compare-b').value = params.get('b');
-    if (params.get('ref')) document.getElementById('compare-ref').value = params.get('ref');
-    if (params.get('metric')) {
-      compareMetric = params.get('metric');
-      document.querySelectorAll('#compare-metrics .tab').forEach(t => {
-        t.classList.toggle('is-on', t.dataset.metric === compareMetric);
-      });
-    }
-    renderCompare();
+  state.view = ['report', 'compare', 'trends'].includes(name) ? name : 'report';
+  const p = new URLSearchParams(query || '');
+  const op = p.get('op');
+  if (OPS.includes(op)) state.op[state.view] = op;
+  if (state.view === 'report') {
+    const byId = p.get('id') && reports.find(r => r.id === p.get('id'));
+    if (byId) { state.kind = byId.kind; state.id = byId.id; }
+    else if (KINDS.some(k => k.id === p.get('kind'))) { state.kind = p.get('kind'); state.id = null; }
+    if (['mib', 'obj'].includes(p.get('unit'))) state.unit = p.get('unit');
+  } else if (state.view === 'compare') {
+    if (p.has('a')) state.a = p.get('a');
+    if (p.has('b')) state.b = p.get('b');
+    if (p.has('ref')) state.ref = p.get('ref');
+    if (['throughput', 'objps', 'p50_ms', 'p99_ms'].includes(p.get('metric'))) state.metric = p.get('metric');
   } else {
-    if (params.get('metric')) document.getElementById('trend-metric').value = params.get('metric');
-    fillTrendSizes();
-    if (params.get('size')) document.getElementById('trend-size').value = params.get('size');
-    renderTrends();
+    if (METRICS[p.get('metric')]) state.tMetric = p.get('metric');
+    if (p.get('size')) state.tSize = p.get('size');
   }
-}
-
-function setOp(key, op) {
-  if (!['get', 'put', 'mixed'].includes(op)) return;
-  ops[key] = op;
-  const map = { report: 'report-ops', compare: 'compare-ops', trends: 'trend-ops' };
-  document.querySelectorAll(`#${map[key]} .tab`).forEach(t => {
-    t.classList.toggle('is-on', t.dataset.op === op);
-  });
+  render();
 }
 
 function writeHash() {
-  const params = new URLSearchParams();
-  params.set('op', ops[view]);
-  if (view === 'report') {
-    params.set('kind', document.getElementById('report-kind').value);
-    const id = document.getElementById('report-select').value;
-    if (id) params.set('id', id);
-  } else if (view === 'compare') {
-    params.set('a', document.getElementById('compare-a').value);
-    params.set('b', document.getElementById('compare-b').value);
-    params.set('ref', document.getElementById('compare-ref').value);
-    params.set('metric', compareMetric);
+  const p = new URLSearchParams();
+  p.set('op', state.op[state.view]);
+  if (state.view === 'report') {
+    if (state.kind) p.set('kind', state.kind);
+    if (state.id) p.set('id', state.id);
+    if (state.unit !== 'mib') p.set('unit', state.unit);
+  } else if (state.view === 'compare') {
+    if (state.a) p.set('a', state.a);
+    if (state.b) p.set('b', state.b);
+    p.set('ref', state.ref || '');
+    p.set('metric', state.metric);
   } else {
-    params.set('metric', document.getElementById('trend-metric').value);
-    params.set('size', document.getElementById('trend-size').value);
+    p.set('metric', state.tMetric);
+    if (state.tSize) p.set('size', state.tSize);
   }
-  const next = `#${view}?${params}`;
+  const next = `#${state.view}?${p}`;
   if (location.hash !== next) history.replaceState(null, '', next);
 }
 
+function commit() {
+  render();
+  writeHash();
+}
+
+function render() {
+  document.querySelectorAll('.nav a, .mobile-nav a[data-view]').forEach(a => {
+    if (a.dataset.view === state.view) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('.view').forEach(el => { el.hidden = el.id !== `view-${state.view}`; });
+  const names = { report: 'Reports', compare: 'Compare', trends: 'Trends' };
+  document.title = `${names[state.view]} · RustFS performance`;
+  if (state.view === 'report') renderReport();
+  else if (state.view === 'compare') renderCompare();
+  else renderTrends();
+}
+
+/* ---------------- Data helpers ---------------- */
+
 function byDate(a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.id < b.id ? -1 : 1; }
-
-function fillKinds() {
-  const sel = document.getElementById('report-kind');
-  const options = [
-    ['nightly', 'Nightly build'],
-    ['snapshot', 'Release'],
-    ['minio', 'MinIO Baseline'],
-  ];
-  sel.innerHTML = options.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
-  const withData = options.map(([v]) => v).find(kind => reports.some(r => r.kind === kind));
-  if (withData) sel.value = withData;
-}
-
-function pool() {
-  const kind = document.getElementById('report-kind').value || 'nightly';
-  return reports.filter(r => r.kind === kind).sort(byDate);
-}
-
-function fillReportDates() {
-  const list = pool();
-  const years = [...new Set(list.map(r => r.date.slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort();
-  const yearSel = document.getElementById('report-year');
-  yearSel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
-  yearSel.disabled = !years.length;
-  if (years.length) yearSel.value = years[years.length - 1];
-  fillReportMonths();
-}
-
-function fillReportMonths() {
-  const year = document.getElementById('report-year').value;
-  const list = pool().filter(r => r.date.startsWith(year));
-  const months = [...new Set(list.map(r => r.date.slice(5, 7)).filter(m => /^\d{2}$/.test(m)))].sort();
-  const monthSel = document.getElementById('report-month');
-  monthSel.innerHTML = months.map(m => `<option value="${m}">${MONTHS[parseInt(m, 10)] || m}</option>`).join('');
-  monthSel.disabled = !months.length;
-  if (months.length) monthSel.value = months[months.length - 1];
-  fillReportSelect();
-}
-
-function fillReportSelect() {
-  const year = document.getElementById('report-year').value;
-  const month = document.getElementById('report-month').value;
-  let list = pool();
-  if (year && month) {
-    const dated = list.filter(r => r.date.startsWith(`${year}-${month}`));
-    if (dated.length) list = dated;
+function reportsOf(kind) { return reports.filter(r => r.kind === kind); }
+function latestOf(kind) { const list = reportsOf(kind); return list[list.length - 1]; }
+function nightlies() { return reports.filter(r => r.kind === 'nightly' && isDate(r.date)); }
+function calendar(from, to) {
+  const out = [];
+  const end = Date.parse(`${to}T00:00:00Z`);
+  for (let t = Date.parse(`${from}T00:00:00Z`); t <= end && out.length < 3660; t += 86400000) {
+    out.push(new Date(t).toISOString().slice(0, 10));
   }
-  const sel = document.getElementById('report-select');
-  sel.innerHTML = list.map(r => `<option value="${esc(r.id)}">${esc(r.id)}</option>`).join('');
-  if (list.length) sel.value = list[list.length - 1].id;
+  return out;
 }
-
-function fillCompare() {
-  const groups = [
-    ['Nightly build', reports.filter(r => r.kind === 'nightly').sort(byDate)],
-    ['Release', reports.filter(r => r.kind === 'snapshot').sort(byDate)],
-    ['MinIO Baseline', reports.filter(r => r.kind === 'minio').sort(byDate)],
-  ];
-  const html = groups.map(([label, list]) => {
-    if (!list.length) return '';
-    return `<optgroup label="${label}">${list.map(r => `<option value="${esc(r.id)}">${esc(optionLabel(r))}</option>`).join('')}</optgroup>`;
-  }).join('');
-  document.getElementById('compare-a').innerHTML = html;
-  document.getElementById('compare-b').innerHTML = html;
-  const nightlies = reports.filter(r => r.kind === 'nightly').sort(byDate);
-  if (nightlies.length > 1) {
-    document.getElementById('compare-a').value = nightlies[nightlies.length - 2].id;
-    document.getElementById('compare-b').value = nightlies[nightlies.length - 1].id;
-  }
-  const refs = reports.filter(r => r.kind === 'minio').sort(byDate);
-  document.getElementById('compare-ref').innerHTML = `<option value="">None</option>` + refs.map(r => `<option value="${esc(r.id)}">${esc(optionLabel(r))}</option>`).join('');
-  if (refs.length) document.getElementById('compare-ref').value = refs[refs.length - 1].id;
-}
-
-function fillTrendMetrics() {
-  document.getElementById('trend-metric').innerHTML = METRICS.map(m => `<option value="${m.id}">${m.label}</option>`).join('');
-  fillTrendSizes();
-}
-
-function fillTrendSizes() {
-  const sizes = new Set();
-  nightlies().forEach(r => rowsOf(r, 'get').forEach(row => sizes.add(row.size)));
-  const ordered = [...sizes].sort(sizeCompare);
-  const sel = document.getElementById('trend-size');
-  const prev = sel.value;
-  sel.innerHTML = ordered.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
-  if (ordered.includes(prev)) sel.value = prev;
-  else if (ordered.includes('1MiB')) sel.value = '1MiB';
-}
-
-function nightlies() {
-  return reports.filter(r => r.kind === 'nightly' && /^\d{4}-\d{2}-\d{2}$/.test(r.date)).sort(byDate);
-}
-
-function optionLabel(r) {
-  const title = r.title.length > 64 ? `${r.title.slice(0, 62)}…` : r.title;
-  return /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? `${r.date}  ${title}` : title;
-}
-
-function rowsOf(report, op) {
-  return (report && report[op]) || [];
-}
-
-function valueOf(row, op, metric) {
+function isDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s); }
+function rowsOf(report, op) { return (report && report[op]) || []; }
+function rowAt(report, op, size) { return rowsOf(report, op).find(r => r.size === size) || null; }
+function val(row, metricId) {
   if (!row) return null;
-  if (metric === 'throughput') return row.throughput_mib;
-  if (metric === 'objps') return row.obj_per_sec;
-  if (op === 'mixed') {
-    if (metric === 'avg_ms' || metric === 'get_avg') return row.get_avg_ms;
-    if (metric === 'put_avg') return row.put_avg_ms;
-  }
-  return row[metric] ?? null;
+  const v = row[METRICS[metricId].key];
+  return v == null ? null : v;
 }
+function valueAt(report, op, size, metricId) { return val(rowAt(report, op, size), metricId); }
+function kindLabel(kind, long) { const k = KINDS.find(x => x.id === kind); return k ? (long ? k.long : k.label) : kind; }
 
-function renderReport() {
-  const id = document.getElementById('report-select').value;
-  const report = reports.find(r => r.id === id);
-  const op = ops.report;
-  const ver = document.getElementById('report-version');
-  const missing = document.getElementById('version-missing');
-  if (!report) {
-    ver.hidden = true;
-    ver.textContent = '';
-    missing.hidden = false;
-    document.getElementById('report-table').innerHTML = '';
-    return;
-  }
-  const rows = rowsOf(report, op);
-  const opName = op.toUpperCase();
-  document.getElementById('throughput-title').textContent = `${opName} throughput by object size`;
-  document.getElementById('latency-title').textContent = op === 'mixed'
-    ? 'MIXED average latency by object size'
-    : `${opName} latency by object size`;
-  if (report.version) {
-    ver.hidden = false;
-    ver.textContent = report.version;
-    missing.hidden = true;
-  } else {
-    ver.hidden = true;
-    ver.textContent = '';
-    missing.hidden = false;
-  }
-  drawThroughput(rows, op);
-  drawLatency(rows, op);
-  document.getElementById('report-table').innerHTML = reportTable(rows, op);
+function sizeBytes(label) {
+  const m = String(label).match(/(\d+(?:\.\d+)?)\s*(KiB|MiB|GiB)/i);
+  if (!m) return Number.MAX_SAFE_INTEGER;
+  const mul = { kib: 1024, mib: 1024 ** 2, gib: 1024 ** 3 }[m[2].toLowerCase()];
+  return parseFloat(m[1]) * mul;
 }
-
-function drawThroughput(rows, op) {
-  const ctx = document.getElementById('throughput-chart');
-  if (throughputChart) throughputChart.destroy();
-  throughputChart = new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels: rows.map(r => r.size),
-      datasets: [{
-        label: 'Throughput (MiB/s)',
-        data: rows.map(r => r.throughput_mib),
-        backgroundColor: SIGNAL,
-        borderColor: SIGNAL,
-        borderWidth: 0,
-        borderRadius: 0,
-      }],
-    },
-    options: chartOptions('Object size', 'Throughput (MiB/s)'),
-  });
-}
-
-function drawLatency(rows, op) {
-  const ctx = document.getElementById('latency-chart');
-  if (latencyChart) latencyChart.destroy();
-  const datasets = op === 'mixed'
-    ? [
-      lineSet('GET average (ms)', rows.map(r => r.get_avg_ms), TEAL),
-      lineSet('PUT average (ms)', rows.map(r => r.put_avg_ms), VIOLET),
-    ]
-    : [
-      lineSet('Average (ms)', rows.map(r => r.avg_ms), TEAL),
-      lineSet('P99 (ms)', rows.map(r => r.p99_ms), VIOLET),
-    ];
-  latencyChart = new Chart(ctx, {
-    type: 'line',
-    data: { labels: rows.map(r => r.size), datasets },
-    options: chartOptions('Object size', 'Latency (ms)'),
-  });
-}
-
-function lineSet(label, data, color) {
-  return {
-    label,
-    data,
-    borderColor: color,
-    backgroundColor: color,
-    pointStyle: 'rect',
-    pointRadius: 4,
-    pointHoverRadius: 5,
-    borderWidth: 2,
-    tension: 0,
-    fill: false,
-  };
-}
-
-function chartOptions(xTitle, yTitle) {
-  return {
-    responsive: true,
-    maintainAspectRatio: false,
-    animation: reduceMotion ? false : undefined,
-    interaction: { mode: 'index', intersect: false },
-    plugins: {
-      legend: { labels: { usePointStyle: true, pointStyle: 'rect', boxWidth: 10, boxHeight: 10, color: INK } },
-      tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.parsed.y == null ? '—' : fmt(c.parsed.y, 2)}` } },
-    },
-    scales: {
-      x: {
-        title: { display: true, text: xTitle, color: MUTED },
-        grid: { display: false },
-        ticks: { color: MUTED, font: { family: 'Archivo Expanded, Archivo, sans-serif' } },
-      },
-      y: {
-        beginAtZero: true,
-        title: { display: true, text: yTitle, color: MUTED },
-        grid: { color: GRID },
-        ticks: { color: MUTED, font: { family: 'Archivo Expanded, Archivo, sans-serif' } },
-      },
-    },
-  };
-}
-
-function reportTable(rows, op) {
-  if (!rows.length) return '<p class="meta">No rows for this operation.</p>';
-  if (op === 'mixed') {
-    return `<table><thead><tr>
-      <th>Object size</th><th class="num">Throughput (MiB/s)</th><th class="num">obj/s</th>
-      <th class="num">GET avg (ms)</th><th class="num">PUT avg (ms)</th>
-    </tr></thead><tbody>${rows.map(r => `<tr>
-      <td>${esc(r.size)}</td>
-      <td class="num">${fmtCell(r.throughput_mib, 2)}</td>
-      <td class="num">${fmtCell(r.obj_per_sec, 2)}</td>
-      <td class="num">${fmtCell(r.get_avg_ms, 1)}</td>
-      <td class="num">${fmtCell(r.put_avg_ms, 1)}</td>
-    </tr>`).join('')}</tbody></table>`;
-  }
-  return `<table><thead><tr>
-    <th>Object size</th><th class="num">Throughput (MiB/s)</th><th class="num">obj/s</th>
-    <th class="num">Avg (ms)</th><th class="num">P50</th><th class="num">P90</th><th class="num">P99</th>
-    <th class="num">TTFB avg</th><th class="num">TTFB P99</th>
-  </tr></thead><tbody>${rows.map(r => `<tr>
-    <td>${esc(r.size)}</td>
-    <td class="num">${fmtCell(r.throughput_mib, 2)}</td>
-    <td class="num">${fmtCell(r.obj_per_sec, 2)}</td>
-    <td class="num">${fmtCell(r.avg_ms, 1)}</td>
-    <td class="num">${fmtCell(r.p50_ms, 1)}</td>
-    <td class="num">${fmtCell(r.p90_ms, 1)}</td>
-    <td class="num">${fmtCell(r.p99_ms, 1)}</td>
-    <td class="num">${fmtCell(r.ttfb_avg_ms, 1)}</td>
-    <td class="num">${fmtCell(r.ttfb_p99_ms, 1)}</td>
-  </tr>`).join('')}</tbody></table>`;
-}
-
-function renderCompare() {
-  const a = reports.find(r => r.id === document.getElementById('compare-a').value);
-  const b = reports.find(r => r.id === document.getElementById('compare-b').value);
-  const refId = document.getElementById('compare-ref').value;
-  const ref = refId ? reports.find(r => r.id === refId) : null;
-  const op = ops.compare;
-  const metric = METRICS.find(m => m.id === compareMetric) || METRICS[0];
-  if (!a || !b) return;
-  const sizes = unionSizes(rowsOf(a, op), rowsOf(b, op), ref ? rowsOf(ref, op) : []);
-  const series = [a, b, ref].filter(Boolean);
-  let rustCount = 0;
-  const datasets = series.map(report => {
-    const data = sizes.map(size => {
-      const row = rowsOf(report, op).find(r => r.size === size);
-      return valueOf(row, op, metric.id);
-    });
-    let color = GREY2;
-    if (report.kind !== 'minio') color = rustCount++ === 0 ? SIGNAL : GREY;
-    return {
-      label: legend(report),
-      data,
-      backgroundColor: color,
-      borderColor: color,
-      borderWidth: 0,
-      borderRadius: 0,
-    };
-  });
-  const va = metricValue(a, op, '1MiB', metric.id);
-  const vb = metricValue(b, op, '1MiB', metric.id);
-  const delta = pct(va, vb);
-  document.getElementById('compare-finding').textContent = delta == null
-    ? `${op.toUpperCase()} ${metric.label} for ${legend(a)} and ${legend(b)}.`
-    : `At 1 MiB, ${legend(b)} is ${delta > 0 ? '+' : '−'}${fmt(Math.abs(delta), 1)}% versus ${legend(a)} on ${op.toUpperCase()} ${metric.unit}.`;
-  document.getElementById('compare-title').textContent = `${op.toUpperCase()} ${metric.label} by object size`;
-  document.getElementById('compare-unit').textContent = metric.unit;
-  document.getElementById('compare-meta').textContent = 'Change is report B relative to report A. Higher object rate is a gain. Higher P50 and P99 are slower. MIXED rows do not record P50 or P99.';
-
-  if (compareChart) compareChart.destroy();
-  compareChart = new Chart(document.getElementById('compare-chart'), {
-    type: 'bar',
-    data: { labels: sizes, datasets },
-    options: chartOptions('Object size', metric.unit),
-  });
-  drawCompareLatency(sizes, a, b, ref, op, metric);
-  document.getElementById('compare-table').innerHTML = compareTable(sizes, a, b, ref, op, metric);
-}
-
-function drawCompareLatency(sizes, a, b, ref, op, metric) {
-  const showBoth = metric.id !== 'p50_ms' && metric.id !== 'p99_ms';
-  const specs = showBoth
-    ? [{ id: 'p50_ms', name: 'P50' }, { id: 'p99_ms', name: 'P99' }]
-    : [{ id: metric.id === 'p50_ms' ? 'p99_ms' : 'p50_ms', name: metric.id === 'p50_ms' ? 'P99' : 'P50' }];
-  document.getElementById('compare-latency-title').textContent = showBoth
-    ? `${op.toUpperCase()} P50 and P99 latency`
-    : `${op.toUpperCase()} ${specs[0].name} latency`;
-  const datasets = [];
-  specs.forEach(spec => {
-    [a, b, ref].filter(Boolean).forEach(report => {
-      const color = report.kind === 'minio'
-        ? (spec.name === 'P99' ? '#C4C9D2' : GREY2)
-        : spec.name === 'P99'
-          ? (report === a ? TEAL : VIOLET)
-          : (report === a ? SIGNAL : GREY);
-      datasets.push({
-        label: `${legend(report)} ${spec.name}`,
-        data: sizes.map(size => metricValue(report, op, size, spec.id)),
-        backgroundColor: color,
-        borderColor: color,
-        borderWidth: 0,
-        borderRadius: 0,
-      });
-    });
-  });
-  if (compareLatencyChart) compareLatencyChart.destroy();
-  compareLatencyChart = new Chart(document.getElementById('compare-latency-chart'), {
-    type: 'bar',
-    data: { labels: sizes, datasets },
-    options: chartOptions('Object size', 'Latency (ms)'),
-  });
-}
-
-function metricValue(report, op, size, metricId) {
-  const key = metricId === 'throughput' ? 'throughput_mib'
-    : metricId === 'objps' ? 'obj_per_sec'
-    : metricId;
-  return valueAt(report, op, size, key);
-}
-
-function deltaCell(from, to, higher) {
-  const d = pct(from, to);
-  const cls = d == null || Math.abs(d) <= 1 ? 'flat' : (d > 0) === higher ? 'up' : 'down';
-  const text = d == null ? '—' : `${d > 0 ? '+' : '−'}${fmt(Math.abs(d), 1)}%`;
-  return `<td class="num ${cls}">${text}</td>`;
-}
-
-function compareTable(sizes, a, b, ref, op, metric) {
-  const groups = [];
-  if (metric.id === 'throughput') groups.push({ id: 'throughput', label: 'MiB/s', digits: 2, higher: true });
-  groups.push(
-    { id: 'objps', label: 'obj/s', digits: 2, higher: true },
-    { id: 'p50_ms', label: 'P50 ms', digits: 1, higher: false },
-    { id: 'p99_ms', label: 'P99 ms', digits: 1, higher: false },
-  );
-  const head = ['<th>Object size</th>'];
-  groups.forEach(group => {
-    head.push(`<th class="num">${esc(legend(a))}<br>${group.label}</th>`);
-    head.push(`<th class="num">${esc(legend(b))}<br>${group.label}</th>`);
-    head.push(`<th class="num">Δ ${group.label}</th>`);
-    if (ref) head.push(`<th class="num">${esc(legend(ref))}<br>${group.label}</th>`);
-  });
-  const body = sizes.map(size => {
-    const cells = [`<td>${esc(size)}</td>`];
-    groups.forEach(group => {
-      const va = metricValue(a, op, size, group.id);
-      const vb = metricValue(b, op, size, group.id);
-      cells.push(`<td class="num">${fmtCell(va, group.digits)}</td>`);
-      cells.push(`<td class="num">${fmtCell(vb, group.digits)}</td>`);
-      cells.push(deltaCell(va, vb, group.higher));
-      if (ref) cells.push(`<td class="num">${fmtCell(metricValue(ref, op, size, group.id), group.digits)}</td>`);
-    });
-    return `<tr>${cells.join('')}</tr>`;
-  }).join('');
-  return `<table><thead><tr>${head.join('')}</tr></thead><tbody>${body}</tbody></table>`;
-}
-
-function renderTrends() {
-  const metric = METRICS.find(m => m.id === document.getElementById('trend-metric').value) || METRICS[0];
-  const size = document.getElementById('trend-size').value;
-  const op = ops.trends;
-  const series = nightlies();
-  const values = series.map(r => valueAt(r, op, size, metric.id === 'throughput' ? 'throughput_mib' : metric.id === 'objps' ? 'obj_per_sec' : metric.id));
-  const present = values.filter(v => v != null);
-  const last = present.length ? present[present.length - 1] : null;
-  const first = present.length ? present[0] : null;
-  document.getElementById('trend-finding').textContent = last == null
-    ? `No nightly ${op.toUpperCase()} ${size} points for this metric.`
-    : `${op.toUpperCase()} ${size} ${metric.label} moves from ${fmt(first, 2)} to ${fmt(last, 2)} ${metric.unit} across ${present.length} nightly points.`;
-  document.getElementById('trend-title').textContent = `${op.toUpperCase()} ${size} — ${metric.label}`;
-  document.getElementById('trend-unit').textContent = metric.unit;
-  document.getElementById('trend-meta').textContent = 'Dated nightly runs only. The axis starts at zero. A missing night is a gap, not a zero.';
-
-  if (trendChart) trendChart.destroy();
-  trendChart = new Chart(document.getElementById('trend-chart'), {
-    type: 'line',
-    data: {
-      labels: series.map(r => r.date),
-      datasets: [lineSet(metric.label, values, SIGNAL)],
-    },
-    options: chartOptions('Date', `${metric.label}`),
-  });
-
-  document.getElementById('trend-table').innerHTML = `<table><thead><tr><th>Date</th><th class="num">${esc(metric.label)}</th><th class="num">Vs previous</th></tr></thead><tbody>${
-    series.map((r, i) => {
-      const v = values[i];
-      const prev = i > 0 ? values[i - 1] : null;
-      const d = pct(prev, v);
-      const cls = d == null || Math.abs(d) <= 1 ? 'flat' : (d > 0) === metric.higher ? 'up' : 'down';
-      const dText = d == null ? '—' : `${d > 0 ? '+' : '−'}${fmt(Math.abs(d), 1)}%`;
-      return `<tr><td>${esc(r.date)}</td><td class="num">${fmtCell(v, 2)}</td><td class="num ${cls}">${dText}</td></tr>`;
-    }).join('')
-  }</tbody></table>`;
-}
-
-function valueAt(report, op, size, key) {
-  const row = rowsOf(report, op).find(r => r.size === size);
-  if (!row) return null;
-  if (key === 'throughput' || key === 'throughput_mib') return row.throughput_mib;
-  if (key === 'objps' || key === 'obj_per_sec') return row.obj_per_sec;
-  if (op === 'mixed' && key === 'avg_ms') return row.get_avg_ms;
-  return row[key] ?? null;
-}
-
+function sizeCompare(a, b) { return sizeBytes(a) - sizeBytes(b); }
 function unionSizes(...lists) {
   const set = new Set();
   lists.forEach(rows => rows.forEach(r => set.add(r.size)));
   return [...set].sort(sizeCompare);
 }
+/* "1MiB" → "1 MiB": a space before units. */
+function sizeText(s) { return String(s).replace(/^(\d+(?:\.\d+)?)\s*(KiB|MiB|GiB)/i, '$1 $2'); }
 
-function sizeCompare(a, b) {
-  return sizeBytes(a) - sizeBytes(b);
-}
-
-function sizeBytes(label) {
-  const m = String(label).match(/(\d+(?:\.\d+)?)\s*(KiB|MiB|GiB)/i);
-  if (!m) return Number.MAX_SAFE_INTEGER;
-  const n = parseFloat(m[1]);
-  const unit = m[2].toLowerCase();
-  const mul = unit === 'kib' ? 1024 : unit === 'mib' ? 1024 ** 2 : 1024 ** 3;
-  const c = String(label).match(/(\d+)\s*c\b/i);
-  return n * mul + (c ? parseInt(c[1], 10) / 1000 : 0);
+/* Prefer 1 MiB as the headline size; otherwise the middle size that has data. */
+function headlineSize(sizes) {
+  if (sizes.includes('1MiB')) return '1MiB';
+  return sizes[Math.floor((sizes.length - 1) / 2)] || null;
 }
 
 function legend(r) {
+  if (!r) return '';
   if (r.kind === 'nightly') return r.date;
-  if (r.kind === 'minio') return /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? `${r.date} MinIO` : 'MinIO';
-  return r.title.length > 36 ? `${r.title.slice(0, 34)}…` : r.title;
+  if (r.kind === 'minio') return isDate(r.date) ? `MinIO ${r.date}` : 'MinIO';
+  return r.title.length > 40 ? `${r.title.slice(0, 38)}…` : r.title;
 }
+function optionLabel(r) {
+  if (r.kind === 'nightly') return r.date;
+  const title = r.title.length > 72 ? `${r.title.slice(0, 70)}…` : r.title;
+  return isDate(r.date) ? `${r.date} · ${title}` : title;
+}
+function sourceUrl(r) { return `${REPO}/blob/main/reports/${encodeURIComponent(r.id)}.md`; }
+function safeGithub(url) {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && u.hostname === 'github.com' ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/* ---------------- Formatting ---------------- */
 
 function pct(from, to) {
   if (from == null || to == null || from === 0) return null;
   return ((to - from) / from) * 100;
 }
-
 function fmt(v, digits) {
   if (v == null || Number.isNaN(v)) return '—';
-  return Number(v).toLocaleString('en-US', {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
+  return Number(v).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+/* Precision that scales with magnitude, for headline numbers. */
+function fmtAuto(v) {
+  if (v == null || Number.isNaN(v)) return '—';
+  const a = Math.abs(v);
+  return fmt(v, a >= 1000 ? 0 : a >= 10 ? 1 : 2);
+}
+function fmtTick(v) {
+  const a = Math.abs(v);
+  if (a >= 1e6) return `${fmt(v / 1e6, a % 1e6 ? 1 : 0)}M`;
+  if (a >= 1e4) return `${fmt(v / 1e3, 0)}k`;
+  return Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
+}
+/* Bar labels: at most four significant characters (8.88, 34.7, 127, 3.2k, 14k). */
+function fmtCompact(v) {
+  if (v == null) return '';
+  const a = Math.abs(v);
+  if (a >= 1e6) return `${fmt(v / 1e6, a >= 1e7 ? 0 : 1)}M`;
+  if (a >= 1e3) return `${fmt(v / 1e3, a >= 1e4 ? 0 : 1)}k`;
+  if (a >= 100) return fmt(v, 0);
+  if (a >= 10) return fmt(v, 1);
+  return fmt(v, 2);
+}
+function fmtCell(v, digits) { return v == null ? '<span class="dim">—</span>' : esc(fmt(v, digits)); }
+function deltaInfo(d, higher) {
+  if (d == null) return { cls: 'flat', text: '—', word: null };
+  const cls = Math.abs(d) <= 1 ? 'flat' : (d > 0) === higher ? 'up' : 'down';
+  const arrow = Math.abs(d) <= 1 ? '' : d > 0 ? '↑ ' : '↓ ';
+  const text = `${arrow}${d > 0 ? '+' : d < 0 ? '−' : '±'}${fmt(Math.abs(d), 1)}%`;
+  const word = cls === 'flat' ? 'unchanged' : cls === 'up' ? 'better' : 'worse';
+  return { cls, text, word };
+}
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+/* Headline text: escape, then keep dates and "1 MiB"-style sizes on one line. */
+function headline(text) {
+  return esc(text).replace(/(\d{4}-\d{2}-\d{2}|\d+(?:\.\d+)? (?:KiB|MiB|GiB)(?:\/s)?)/g, '<span class="nowrap">$1</span>');
+}
+/* Mono labels are uppercase, but units keep their exact case (KiB, MiB/s, obj/s, ms, 5m). */
+function lbl(text) {
+  return esc(text).replace(/(\d+(?:\.\d+)?\s?(?:KiB|MiB|GiB|m|s|ms)\b|MiB\/s|obj\/s|\bms\b)/g, '<span class="u">$1</span>');
+}
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* ---------------- Shared UI builders ---------------- */
+
+function renderOpTabs(id, key, counts) {
+  const current = state.op[key];
+  $(id).innerHTML = OPS.map(op => {
+    const n = counts[op] || 0;
+    const on = op === current;
+    return `<button type="button" class="tab" role="tab" data-op="${op}" aria-selected="${on}" tabindex="${on ? 0 : -1}"${n ? '' : ' disabled'}>${op.toUpperCase()}<span class="count" aria-label="${n} object sizes">${n}</span></button>`;
+  }).join('');
+}
+
+/* If the selected operation has no rows, fall back to the first one that does. */
+function ensureOp(key, counts) {
+  if (!counts[state.op[key]]) {
+    const first = OPS.find(op => counts[op]);
+    if (first) state.op[key] = first;
+  }
+}
+
+function setRadios(groupId, attr, value) {
+  $(groupId).querySelectorAll(`button[data-${attr}]`).forEach(btn => {
+    const on = btn.dataset[attr] === value;
+    btn.setAttribute('aria-checked', String(on));
+    btn.tabIndex = on ? 0 : -1;
   });
 }
 
-function fmtCell(v, digits) {
-  return v == null ? '—' : esc(fmt(v, digits));
+function tile({ label, value, unit, foot, key, missing }) {
+  return `<div class="tile${missing ? ' is-missing' : ''}">
+    <p class="tile-label">${key ? `<i class="key" style="background:${key}" aria-hidden="true"></i>` : ''}${lbl(label)}</p>
+    <p class="tile-value"><b>${value}</b>${unit ? `<span class="unit">${esc(unit)}</span>` : ''}</p>
+    ${foot ? `<p class="tile-foot">${foot}</p>` : ''}
+  </div>`;
 }
 
-function esc(s) {
-  return String(s ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  }[c]));
-}
-
-function safeGithub(url) {
-  if (!url) return null;
-  try {
-    const u = new URL(url);
-    if (u.protocol !== 'https:' || u.hostname !== 'github.com') return null;
-    return u.href;
-  } catch {
-    return null;
+function emptyState({ title, text, href, action }) {
+  const cells = [];
+  for (let y = 0; y < 3; y++) {
+    for (let x = 0; x < 8; x++) cells.push(`<rect x="${x * 13 + 0.5}" y="${y * 13 + 0.5}" width="10" height="10"/>`);
   }
+  return `<div class="empty">
+    <svg viewBox="0 0 102 37" width="102" height="37" aria-hidden="true">${cells.join('')}</svg>
+    <h2>${esc(title)}</h2>
+    <p>${text}</p>
+    ${href ? `<a class="btn btn-primary" href="${href}">${esc(action)}</a>` : ''}
+  </div>`;
+}
+
+function sourceLine(rs) {
+  const parts = [];
+  const list = rs.filter(Boolean);
+  const one = list.length === 1 ? list[0] : null;
+  if (one) {
+    const tool = one.tool ? one.tool.split(/[ ,(]/)[0] + (/v\d/.test(one.tool) ? ` ${(one.tool.match(/v[\d.]+/) || [''])[0]}` : '') : 'warp';
+    parts.push(esc(tool));
+    if (one.config?.concurrency) parts.push(`concurrency ${one.config.concurrency}`);
+    if (one.config?.duration) parts.push(esc(one.config.duration));
+    if (isDate(one.date)) parts.push(`<span class="nowrap">${one.date}</span>`);
+  }
+  parts.push(list.map(r => `<a href="${sourceUrl(r)}">reports/${esc(r.id)}.md</a>`).join(', '));
+  return `Source · ${parts.join(' · ')}`;
+}
+
+/* ---------------- Chart setup ---------------- */
+
+function theme() {
+  const cs = getComputedStyle(document.documentElement);
+  const v = n => cs.getPropertyValue(n).trim();
+  const dark = document.documentElement.classList.contains('dark');
+  return {
+    dark,
+    text: v('--muted'),
+    strongText: v('--subtle'),
+    grid: v('--border'),
+    axis: v('--strong'),
+    card: v('--card'),
+    brand: '#0062FF',
+    // A neutral for the second RustFS run, a lighter one for MinIO reference series.
+    neutralA: dark ? '#9AA0AC' : '#424853',
+    neutralRef: dark ? '#5A616D' : '#9AA0AC',
+    // Percentile tones: P50 (dashed), P90, P99. RustFS stays in Signal, MinIO in neutral.
+    blueTones: dark ? ['#5C99FF', '#0062FF', '#C3DBFE'] : ['#5C99FF', '#0062FF', '#062F8C'],
+    greyTones: dark ? ['#757C88', '#9AA0AC', '#EAEDF2'] : ['#9AA0AC', '#5A616D', '#0B0E14'],
+    tooltipBg: dark ? '#1E232B' : '#0B0E14',
+    tooltipBorder: dark ? '#2B313A' : '#0B0E14',
+  };
+}
+
+/* Draws each bar's value above it when there is room. */
+const valueLabels = {
+  id: 'valueLabels',
+  afterDatasetsDraw(chart, _args, opts) {
+    if (!opts || !opts.display) return;
+    const { ctx } = chart;
+    ctx.save();
+    ctx.font = `500 10px ${FONT_MONO}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = opts.color;
+    // All or nothing: label every bar only when every label fits its bar.
+    const marks = [];
+    let fits = true;
+    chart.data.datasets.forEach((ds, di) => {
+      const meta = chart.getDatasetMeta(di);
+      if (meta.hidden) return;
+      meta.data.forEach((bar, i) => {
+        const v = ds.data[i];
+        if (v == null) return;
+        const text = fmtCompact(v);
+        if (bar.width < Math.max(20, ctx.measureText(text).width + 2)) fits = false;
+        marks.push([text, bar]);
+      });
+    });
+    if (fits) marks.forEach(([text, bar]) => ctx.fillText(text, bar.x, bar.y - 4));
+    ctx.restore();
+  },
+};
+
+function makeChart(id, config) {
+  if (charts[id]) charts[id].destroy();
+  const canvas = $(id);
+  charts[id] = new Chart(canvas, config);
+  return charts[id];
+}
+
+function chartOptions({ unit, labels = false, xDates = false, digits = 2 }) {
+  const t = theme();
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: reduceMotion.matches ? false : { duration: 420, easing: 'easeOutQuart' },
+    interaction: { mode: 'index', intersect: false },
+    layout: { padding: { top: labels ? 18 : 6, right: 8 } },
+    plugins: {
+      legend: { display: false },
+      valueLabels: { display: labels, color: t.strongText },
+      tooltip: {
+        backgroundColor: t.tooltipBg,
+        borderColor: t.tooltipBorder,
+        borderWidth: 1,
+        cornerRadius: 0,
+        padding: { x: 12, y: 10 },
+        caretSize: 0,
+        titleColor: '#F4F6F9',
+        bodyColor: '#C4C9D2',
+        titleFont: { family: FONT_MONO, size: 11, weight: '500' },
+        bodyFont: { family: FONT_MONO, size: 12 },
+        titleMarginBottom: 8,
+        bodySpacing: 6,
+        usePointStyle: true,
+        boxWidth: 8,
+        boxHeight: 8,
+        boxPadding: 6,
+        callbacks: {
+          title: items => (items.length ? (xDates ? items[0].label : sizeText(items[0].label)) : ''),
+          label: c => ` ${c.dataset.label}  ${c.parsed.y == null ? '—' : fmt(c.parsed.y, digits)} ${unit}`,
+          labelPointStyle: () => ({ pointStyle: 'rect', rotation: 0 }),
+        },
+      },
+    },
+    scales: {
+      x: {
+        grid: { display: false },
+        border: { color: t.axis },
+        ticks: {
+          color: t.text,
+          font: { family: FONT_MONO, size: 11 },
+          maxRotation: 0,
+          autoSkip: true,
+          autoSkipPadding: 12,
+          callback(value) { const l = this.getLabelForValue(value); return xDates ? l.slice(5) : sizeText(l); },
+        },
+      },
+      y: {
+        beginAtZero: true,
+        grace: labels ? '6%' : 0,
+        grid: { color: t.grid, drawTicks: false },
+        border: { display: false },
+        title: { display: true, text: unit, color: t.text, font: { family: FONT_MONO, size: 11 }, padding: { bottom: 8 } },
+        ticks: { color: t.text, font: { family: FONT_MONO, size: 11 }, padding: 8, maxTicksLimit: 6, callback: v => fmtTick(v) },
+      },
+    },
+  };
+}
+
+function lineSet(label, data, color, { dashed = false, emphasizeLast = false } = {}) {
+  const n = data.length;
+  return {
+    label,
+    data,
+    borderColor: color,
+    backgroundColor: color,
+    borderWidth: 2,
+    borderDash: dashed ? [5, 4] : [],
+    pointStyle: 'rect',
+    pointRadius: emphasizeLast ? data.map((_, i) => (i === n - 1 ? 5 : n > 40 ? 0 : 3)) : 3,
+    pointHoverRadius: 5,
+    pointBorderWidth: 0,
+    tension: 0,
+    spanGaps: false,
+    fill: false,
+  };
+}
+function barSet(label, data, color) {
+  return {
+    label, data,
+    backgroundColor: color,
+    hoverBackgroundColor: color,
+    borderWidth: 0,
+    borderRadius: 0,
+    categoryPercentage: 0.72,
+    barPercentage: 0.9,
+  };
+}
+
+function legendHtml(items) {
+  return items.map(i => `<li><i class="${i.dashed ? 'dash' : ''}" style="${i.dashed ? `border-color:${i.color}` : `background:${i.color}`}" aria-hidden="true"></i>${esc(i.label)}</li>`).join('');
+}
+
+/* ---------------- Reports view ---------------- */
+
+function renderReport() {
+  if (!state.kind || !reportsOf(state.kind).length) {
+    state.kind = (KINDS.find(k => reportsOf(k.id).length) || KINDS[0]).id;
+  }
+  const list = reportsOf(state.kind);
+  let report = list.find(r => r.id === state.id);
+  if (!report) report = list[list.length - 1];
+  state.id = report ? report.id : null;
+
+  // Set control with counts.
+  $('report-kind').innerHTML = KINDS.map(k => {
+    const n = reportsOf(k.id).length;
+    const on = k.id === state.kind;
+    return `<button type="button" role="radio" data-kind="${k.id}" aria-checked="${on}" tabindex="${on ? 0 : -1}"${n ? '' : ' disabled'}>${k.label}<span class="count">${n}</span></button>`;
+  }).join('');
+
+  // Report picker lists file names (without .md), newest first; nightly runs are grouped by month.
+  const sel = $('report-select');
+  const newest = list.slice().reverse();
+  if (state.kind === 'nightly') {
+    const months = [...new Set(newest.map(r => r.date.slice(0, 7)))];
+    sel.innerHTML = months.map(m => `<optgroup label="${esc(m)}">${newest.filter(r => r.date.startsWith(m)).map(r => `<option value="${esc(r.id)}">${esc(r.id)}</option>`).join('')}</optgroup>`).join('');
+  } else {
+    sel.innerHTML = newest.map(r => `<option value="${esc(r.id)}">${esc(r.id)}</option>`).join('');
+  }
+  sel.disabled = list.length < 2;
+  if (report) sel.value = report.id;
+  const idx = list.indexOf(report);
+  $('report-prev').disabled = idx <= 0;
+  $('report-next').disabled = idx < 0 || idx >= list.length - 1;
+
+  if (!report) return;
+  const counts = { get: report.get.length, put: report.put.length, mixed: report.mixed.length };
+  ensureOp('report', counts);
+  const op = state.op.report;
+  const OP = op.toUpperCase();
+  const rows = rowsOf(report, op);
+  const minio = report.kind === 'minio';
+
+  // Head
+  const path = $('report-path');
+  path.innerHTML = `<a href="${sourceUrl(report)}">reports/${esc(report.id)}.md</a>`;
+  $('report-eyebrow').textContent = `Report · ${kindLabel(report.kind, true)}`;
+  $('report-title').innerHTML = headline(report.title);
+  const run = safeGithub(report.run_url);
+  const chips = [
+    `<span class="chip"><i class="mark${minio ? ' mark-neutral' : ''}" aria-hidden="true"></i>${esc(kindLabel(report.kind, true))}</span>`,
+    isDate(report.date) ? `<span class="chip">${report.date}</span>` : '',
+    report.config?.concurrency ? `<span class="chip">Concurrency ${report.config.concurrency}</span>` : '',
+    report.config?.duration ? `<span class="chip">${lbl(report.config.duration)} per round</span>` : '',
+    run ? `<a class="chip chip-link" href="${esc(run)}">Workflow run<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h10v10M18 6L6 18"/></svg></a>` : '',
+  ];
+  $('report-chips').innerHTML = chips.join('');
+  $('report-lede').textContent = report.software ? `Software under test: ${report.software}.` : (report.note || '');
+
+  renderOpTabs('report-ops', 'report', counts);
+  $('report-tiles').innerHTML = reportTiles(rows, op);
+
+  // Throughput / object-rate chart
+  setRadios('report-unit', 'unit', state.unit);
+  const mId = state.unit === 'obj' ? 'objps' : 'throughput';
+  const m = METRICS[mId];
+  const t = theme();
+  const color = minio ? t.neutralA : t.brand;
+  const tpTitle = rangeFinding(rows, mId, `${OP} ${m.name}`);
+  $('throughput-eyebrow').innerHTML = lbl(`${m.name} · ${m.unit}`);
+  $('throughput-title').innerHTML = headline(tpTitle);
+  $('throughput-source').innerHTML = sourceLine([report]);
+  const tp = makeChart('throughput-chart', {
+    type: 'bar',
+    data: { labels: rows.map(r => r.size), datasets: [barSet(m.short, rows.map(r => val(r, mId)), color)] },
+    options: chartOptions({ unit: m.unit, labels: true, digits: m.digits }),
+    plugins: [valueLabels],
+  });
+  tp.canvas.setAttribute('aria-label', `${tpTitle}. Values are listed in the table below.`);
+
+  // Latency chart
+  const tones = minio ? t.greyTones : t.blueTones;
+  const specs = op === 'mixed'
+    ? [{ id: 'get_avg_ms', label: 'GET avg', color: tones[1] }, { id: 'put_avg_ms', label: 'PUT avg', color: tones[2] }]
+    : [
+      { id: 'p50_ms', label: 'P50', color: tones[0], dashed: true },
+      { id: 'p90_ms', label: 'P90', color: tones[1] },
+      { id: 'p99_ms', label: 'P99', color: tones[2] },
+    ];
+  const focus = op === 'mixed' ? 'put_avg_ms' : 'p99_ms';
+  const latTitle = rangeFinding(rows, focus, `${op === 'mixed' ? 'MIXED' : OP} ${METRICS[focus].name}`);
+  $('latency-eyebrow').innerHTML = lbl(op === 'mixed' ? 'Latency · average · ms' : 'Latency · percentiles · ms');
+  $('latency-title').innerHTML = headline(latTitle);
+  $('latency-legend').innerHTML = legendHtml(specs);
+  $('latency-source').innerHTML = sourceLine([report]);
+  const lat = makeChart('latency-chart', {
+    type: 'line',
+    data: { labels: rows.map(r => r.size), datasets: specs.map(s => lineSet(s.label, rows.map(r => val(r, s.id)), s.color, { dashed: s.dashed })) },
+    options: chartOptions({ unit: 'ms', digits: 1 }),
+  });
+  lat.canvas.setAttribute('aria-label', `${latTitle}. Values are listed in the table below.`);
+
+  $('report-table').innerHTML = reportTable(rows, op);
+  renderSetup(report);
+  renderVersion(report);
+}
+
+/* "GET throughput rises from 8.88 MiB/s at 1 KiB to 1,234 MiB/s at 64 MiB" */
+function rangeFinding(rows, metricId, subject) {
+  const m = METRICS[metricId];
+  const pts = rows.map(r => ({ size: r.size, v: val(r, metricId) })).filter(p => p.v != null);
+  if (!pts.length) return `${subject}: not recorded for this run`;
+  if (pts.length === 1) return `${subject} is ${fmtAuto(pts[0].v)} ${m.unit} at ${sizeText(pts[0].size)}`;
+  const a = pts[0];
+  const b = pts[pts.length - 1];
+  const verb = b.v > a.v ? 'rises' : b.v < a.v ? 'falls' : 'holds';
+  return `${subject} ${verb} from ${fmtAuto(a.v)} ${m.unit} at ${sizeText(a.size)} to ${fmtAuto(b.v)} ${m.unit} at ${sizeText(b.size)}`;
+}
+
+function reportTiles(rows, op) {
+  if (!rows.length) return '';
+  const OP = op.toUpperCase();
+  const withTp = rows.filter(r => r.throughput_mib != null);
+  const withObj = rows.filter(r => r.obj_per_sec != null);
+  const small = withObj[0];
+  const large = withTp[withTp.length - 1];
+  const midSize = headlineSize(rows.map(r => r.size));
+  const mid = rows.find(r => r.size === midSize);
+  const sep = '<span class="sep">·</span>';
+  const out = [];
+  out.push(tile({
+    label: `${OP} · obj/s · ${sizeText(small?.size || '—')}`,
+    value: fmtAuto(small?.obj_per_sec), unit: 'obj/s', missing: !small,
+    foot: small ? `${fmtAuto(small.throughput_mib)} MiB/s` : 'Not recorded',
+  }));
+  out.push(tile({
+    label: `${OP} · Throughput · ${sizeText(midSize || '—')}`,
+    value: fmtAuto(mid?.throughput_mib), unit: 'MiB/s', missing: mid?.throughput_mib == null,
+    foot: mid ? `${fmtAuto(mid.obj_per_sec)} obj/s` : 'Not recorded',
+  }));
+  if (op === 'mixed') {
+    out.push(tile({
+      label: `MIXED · GET avg · ${sizeText(midSize || '—')}`,
+      value: fmtAuto(mid?.get_avg_ms), unit: 'ms', missing: mid?.get_avg_ms == null,
+      foot: 'Average GET latency inside the mix',
+    }));
+    out.push(tile({
+      label: `MIXED · PUT avg · ${sizeText(midSize || '—')}`,
+      value: fmtAuto(mid?.put_avg_ms), unit: 'ms', missing: mid?.put_avg_ms == null,
+      foot: 'Average PUT latency inside the mix',
+    }));
+  } else {
+    out.push(tile({
+      label: `${OP} · Throughput · ${sizeText(large?.size || '—')}`,
+      value: fmtAuto(large?.throughput_mib), unit: 'MiB/s', missing: !large,
+      foot: large ? `${fmtAuto(large.obj_per_sec)} obj/s` : 'Not recorded',
+    }));
+    out.push(tile({
+      label: `${OP} · P99 latency · ${sizeText(midSize || '—')}`,
+      value: fmtAuto(mid?.p99_ms), unit: 'ms', missing: mid?.p99_ms == null,
+      foot: mid ? `P50 ${fmt(mid.p50_ms, 1)} ms${sep}P90 ${fmt(mid.p90_ms, 1)} ms` : 'Not recorded',
+    }));
+  }
+  return out.join('');
+}
+
+function reportTable(rows, op) {
+  if (!rows.length) return '<p class="table-empty">No rows recorded for this operation.</p>';
+  const h = (label, unit) => `<th class="num" scope="col">${label}<span class="sub">${unit}</span></th>`;
+  if (op === 'mixed') {
+    return `<table><thead><tr><th scope="col">Object size</th>${h('Throughput', 'MiB/s')}${h('Objects', 'obj/s')}${h('GET avg', 'ms')}${h('PUT avg', 'ms')}</tr></thead><tbody>${
+      rows.map(r => `<tr><td class="size">${esc(sizeText(r.size))}</td><td class="num">${fmtCell(r.throughput_mib, 2)}</td><td class="num">${fmtCell(r.obj_per_sec, 2)}</td><td class="num">${fmtCell(r.get_avg_ms, 1)}</td><td class="num">${fmtCell(r.put_avg_ms, 1)}</td></tr>`).join('')
+    }</tbody></table>`;
+  }
+  return `<table><thead><tr><th scope="col">Object size</th>${h('Throughput', 'MiB/s')}${h('Objects', 'obj/s')}${h('Avg', 'ms')}${h('P50', 'ms')}${h('P90', 'ms')}${h('P99', 'ms')}${h('TTFB avg', 'ms')}${h('TTFB P99', 'ms')}${h('TTFB worst', 'ms')}</tr></thead><tbody>${
+    rows.map(r => `<tr><td class="size">${esc(sizeText(r.size))}</td><td class="num">${fmtCell(r.throughput_mib, 2)}</td><td class="num">${fmtCell(r.obj_per_sec, 2)}</td><td class="num">${fmtCell(r.avg_ms, 1)}</td><td class="num">${fmtCell(r.p50_ms, 1)}</td><td class="num">${fmtCell(r.p90_ms, 1)}</td><td class="num">${fmtCell(r.p99_ms, 1)}</td><td class="num">${fmtCell(r.ttfb_avg_ms, 1)}</td><td class="num">${fmtCell(r.ttfb_p99_ms, 1)}</td><td class="num">${fmtCell(r.ttfb_worst_ms, 1)}</td></tr>`).join('')
+  }</tbody></table>`;
+}
+
+function renderSetup(report) {
+  const item = (label, value, cls = '') => `<div class="${cls}"><dt>${label}</dt><dd>${value}</dd></div>`;
+  const run = safeGithub(report.run_url);
+  const runHtml = run ? `<a href="${esc(run)}">${esc(run.replace('https://github.com/', ''))}</a>` : '<span class="dim">Not recorded</span>';
+  const src = `<a href="${sourceUrl(report)}">reports/${esc(report.id)}.md</a>`;
+  const conc = report.config?.concurrency;
+  const dur = report.config?.duration;
+  let html;
+  if (report.environment) {
+    $('setup-note').textContent = 'As recorded in the report.';
+    html = [
+      item('Date', esc(isDate(report.date) ? report.date : '—')),
+      item('Concurrency', conc ? String(conc) : '<span class="dim">Not recorded</span>'),
+      dur ? item('Duration per round', esc(dur)) : '',
+      item('Source', src, dur ? '' : 'wide'),
+      report.software ? item('Software under test', esc(report.software), 'wide') : '',
+      item('Benchmark tool', esc(report.tool || 'warp'), 'wide'),
+      report.method ? item('Method', esc(report.method), 'full') : '',
+      item('Environment', esc(report.environment), 'full'),
+      run ? item('Workflow run', runHtml, 'full') : '',
+    ];
+  } else {
+    $('setup-note').textContent = 'This report does not record its own environment. The values below are the standard nightly setup; concurrency and duration come from the report when it states them.';
+    html = [
+      item('Topology', STANDARD_SETUP.topology),
+      item('Disk', STANDARD_SETUP.disk),
+      item('Node', STANDARD_SETUP.node),
+      item('EC configuration', STANDARD_SETUP.ec),
+      item('Method', esc(report.method || STANDARD_SETUP.method)),
+      item('Tool', esc(report.tool || STANDARD_SETUP.tool)),
+      item('Concurrency', String(conc || STANDARD_SETUP.concurrency)),
+      item('Duration per round', esc(dur || STANDARD_SETUP.duration)),
+      item('Date', esc(isDate(report.date) ? report.date : '—')),
+      item('Source', src),
+      item('Workflow run', runHtml, 'wide'),
+    ];
+  }
+  $('report-setup').innerHTML = html.join('');
+}
+
+function renderVersion(report) {
+  const wrap = $('report-version-wrap');
+  const missing = $('version-missing');
+  if (!report.version) {
+    wrap.hidden = true;
+    missing.hidden = false;
+    return;
+  }
+  wrap.hidden = false;
+  missing.hidden = true;
+  const lines = report.version.split('\n');
+  const firstCmd = lines.find(l => l.startsWith('$ '));
+  $('report-version-name').textContent = firstCmd ? firstCmd.slice(2) : (report.kind === 'minio' ? 'minio --version' : 'rustfs --version');
+  $('report-version').innerHTML = lines.map(l => (l.startsWith('$ ')
+    ? `<span class="prompt">$ </span><span class="cmd">${esc(l.slice(2))}</span>`
+    : `<span class="out">${esc(l)}</span>`)).join('\n');
+  const btn = $('version-copy');
+  btn.dataset.copied = 'false';
+  btn.querySelector('.code-copy-label').textContent = 'Copy';
+}
+
+async function copyVersion() {
+  const report = reports.find(r => r.id === state.id);
+  if (!report?.version) return;
+  const btn = $('version-copy');
+  const label = btn.querySelector('.code-copy-label');
+  // The $ prompt is never copied.
+  const text = report.version.split('\n').map(l => l.replace(/^\$ /, '')).join('\n');
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.dataset.copied = 'true';
+    label.textContent = 'Copied';
+  } catch {
+    label.textContent = 'Copy failed';
+  }
+  clearTimeout(copyVersion.t);
+  copyVersion.t = setTimeout(() => { btn.dataset.copied = 'false'; label.textContent = 'Copy'; }, 1600);
+}
+
+/* ---------------- Compare view ---------------- */
+
+function compareOptions(includeNone) {
+  const groups = KINDS.map(k => [k.long, reportsOf(k.id).slice().reverse()]);
+  return (includeNone ? '<option value="">None</option>' : '') + groups.map(([label, list]) => (list.length
+    ? `<optgroup label="${esc(label)}">${list.map(r => `<option value="${esc(r.id)}">${esc(optionLabel(r))}</option>`).join('')}</optgroup>`
+    : '')).join('');
+}
+
+function pickCompareDefaults() {
+  const ids = new Set(reports.map(r => r.id));
+  const valid = id => id && ids.has(id);
+  if (!valid(state.a) || !valid(state.b)) {
+    const n = nightlies();
+    const rust = reports.filter(r => r.kind !== 'minio');
+    const pool = n.length > 1 ? n : rust.length > 1 ? rust : reports;
+    state.a = pool[pool.length - 2]?.id || pool[0]?.id || null;
+    state.b = pool[pool.length - 1]?.id || null;
+  }
+  if (state.ref == null || (state.ref && !valid(state.ref))) {
+    const refs = reportsOf('minio').filter(r => r.id !== state.a && r.id !== state.b);
+    state.ref = refs.length ? refs[refs.length - 1].id : '';
+  }
+}
+
+function renderCompare() {
+  const distinct = reports.length;
+  const body = $('compare-body');
+  const empty = $('compare-empty');
+  ['compare-a', 'compare-b', 'compare-ref', 'compare-swap'].forEach(id => { $(id).disabled = distinct < 2; });
+  if (distinct < 2) {
+    body.hidden = true;
+    empty.hidden = false;
+    const only = reports[0];
+    $('compare-a').innerHTML = compareOptions(false);
+    $('compare-b').innerHTML = compareOptions(false);
+    $('compare-ref').innerHTML = compareOptions(true);
+    empty.innerHTML = emptyState({
+      title: 'Compare needs two reports',
+      text: only
+        ? `One report is published so far: ${esc(only.title)}. A second run, such as a RustFS nightly build, unlocks the side-by-side view.`
+        : 'No reports are published yet. Add Markdown files under reports/ and run the build.',
+      href: only ? `#report?kind=${only.kind}&id=${encodeURIComponent(only.id)}` : null,
+      action: 'Open the report',
+    });
+    return;
+  }
+  body.hidden = false;
+  empty.hidden = true;
+
+  pickCompareDefaults();
+  $('compare-a').innerHTML = compareOptions(false);
+  $('compare-b').innerHTML = compareOptions(false);
+  $('compare-ref').innerHTML = compareOptions(true);
+  $('compare-a').value = state.a;
+  $('compare-b').value = state.b;
+  $('compare-ref').value = state.ref || '';
+
+  const a = reports.find(r => r.id === state.a);
+  const b = reports.find(r => r.id === state.b);
+  const ref = state.ref ? reports.find(r => r.id === state.ref) : null;
+  const series = [a, b, ref].filter(Boolean);
+  const counts = {};
+  OPS.forEach(op => { counts[op] = unionSizes(...series.map(r => rowsOf(r, op))).length; });
+  ensureOp('compare', counts);
+  const op = state.op.compare;
+  const OP = op.toUpperCase();
+
+  // MIXED runs record averages only, so P50 and P99 are unavailable there.
+  const latencyOk = op !== 'mixed';
+  $('compare-metrics').querySelectorAll('button').forEach(btn => {
+    btn.disabled = !latencyOk && /^p\d/.test(btn.dataset.metric);
+  });
+  if (!latencyOk && /^p\d/.test(state.metric)) state.metric = 'throughput';
+  setRadios('compare-metrics', 'metric', state.metric);
+  const m = METRICS[state.metric];
+
+  // Colours: the first RustFS run among B, A is Signal Blue; the other RustFS run is a strong neutral; MinIO is light neutral.
+  const t = theme();
+  const colors = new Map();
+  let blueUsed = false;
+  [b, a, ref].forEach(r => {
+    if (!r || colors.has(r)) return;
+    if (r.kind === 'minio') colors.set(r, t.neutralRef);
+    else if (!blueUsed) { colors.set(r, t.brand); blueUsed = true; } else colors.set(r, t.neutralA);
+  });
+  const key = r => colors.get(r);
+  document.querySelector('#view-compare .key-a').style.background = key(a);
+  document.querySelector('#view-compare .key-b').style.background = key(b);
+  document.querySelector('#view-compare .key-ref').style.background = ref ? key(ref) : 'transparent';
+  document.querySelector('#view-compare .key-ref').style.outline = ref ? '' : `1px solid ${t.axis}`;
+
+  const sizes = unionSizes(...series.map(r => rowsOf(r, op)));
+  const shared = sizes.filter(s => rowAt(a, op, s) && rowAt(b, op, s));
+  const hs = headlineSize(shared.length ? shared : sizes);
+  const va = valueAt(a, op, hs, state.metric);
+  const vb = valueAt(b, op, hs, state.metric);
+  const d = pct(va, vb);
+  const info = deltaInfo(d, m.higher);
+
+  // Finding
+  let finding;
+  if (a === b) finding = 'Report A and report B are the same run. Pick two different runs.';
+  else if (d == null) finding = `${OP} ${m.name} for ${legend(b)} and ${legend(a)}`;
+  else if (Math.abs(d) <= 1) finding = `At ${sizeText(hs)}, ${OP} ${m.name} of ${legend(b)} is within 1% of ${legend(a)}`;
+  else finding = `At ${sizeText(hs)}, ${OP} ${m.name} of ${legend(b)} is ${fmt(Math.abs(d), 1)}% ${d > 0 ? 'higher' : 'lower'} than ${legend(a)}`;
+  $('compare-finding').innerHTML = headline(finding);
+  $('compare-eyebrow').innerHTML = lbl(`${OP} · ${m.unit}`);
+  $('compare-meta').textContent = `B relative to A, matched by object size on one zero-based scale.${ref ? ` ${legend(ref)} is drawn in grey as a reference.` : ''} Each report keeps its own environment; check the setup of each before reading a gap as a regression.`;
+
+  renderOpTabs('compare-ops', 'compare', counts);
+
+  const sep = '<span class="sep">·</span>';
+  const tiles = [
+    tile({ label: `A · ${legend(a)}`, key: key(a), value: fmtAuto(va), unit: m.unit, missing: va == null, foot: `${OP}${sep}${esc(sizeText(hs || '—'))}` }),
+    tile({ label: `B · ${legend(b)}`, key: key(b), value: fmtAuto(vb), unit: m.unit, missing: vb == null, foot: `${OP}${sep}${esc(sizeText(hs || '—'))}` }),
+    tile({ label: 'Change · B vs A', value: `<span class="${info.cls}">${info.text}</span>`, missing: d == null, foot: info.word ? `${m.higher ? 'Higher' : 'Lower'} is better${sep}${info.word}` : 'Needs both values' }),
+  ];
+  if (ref) {
+    const vr = valueAt(ref, op, hs, state.metric);
+    tiles.push(tile({ label: `Ref · ${legend(ref)}`, key: key(ref), value: fmtAuto(vr), unit: m.unit, missing: vr == null, foot: `${OP}${sep}${esc(sizeText(hs || '—'))}` }));
+  } else {
+    tiles.push(tile({ label: 'Object sizes', value: String(shared.length), unit: `of ${sizes.length}`, foot: 'Measured in both A and B' }));
+  }
+  $('compare-tiles').innerHTML = tiles.join('');
+
+  // Main chart
+  const title = `${OP} ${m.name} by object size`;
+  $('compare-eyebrow-2').innerHTML = lbl(`${m.name} · ${m.unit}`);
+  $('compare-title').textContent = title;
+  $('compare-legend').innerHTML = legendHtml(series.map((r, i) => ({ label: `${['A', 'B', 'Ref'][i]} · ${legend(r)}`, color: key(r) })));
+  $('compare-source').innerHTML = sourceLine(series);
+  const main = makeChart('compare-chart', {
+    type: 'bar',
+    data: { labels: sizes, datasets: series.map(r => barSet(legend(r), sizes.map(s => valueAt(r, op, s, state.metric)), key(r))) },
+    options: chartOptions({ unit: m.unit, labels: true, digits: m.digits }),
+    plugins: [valueLabels],
+  });
+  main.canvas.setAttribute('aria-label', `${finding}. Values are listed in the table below.`);
+
+  // Latency companion chart
+  const latId = op === 'mixed' ? 'put_avg_ms' : state.metric === 'p99_ms' ? 'p50_ms' : 'p99_ms';
+  const lm = METRICS[latId];
+  const latTitle = `${op === 'mixed' ? 'MIXED' : OP} ${lm.name} by object size`;
+  $('compare-latency-title').textContent = latTitle;
+  $('compare-latency-source').innerHTML = sourceLine(series);
+  const lat = makeChart('compare-latency-chart', {
+    type: 'bar',
+    data: { labels: sizes, datasets: series.map(r => barSet(legend(r), sizes.map(s => valueAt(r, op, s, latId)), key(r))) },
+    options: chartOptions({ unit: 'ms', labels: true, digits: 1 }),
+    plugins: [valueLabels],
+  });
+  lat.canvas.setAttribute('aria-label', `${latTitle}. Values are listed in the table below.`);
+
+  $('compare-table').innerHTML = compareTable(sizes, a, b, ref, op);
+}
+
+function compareTable(sizes, a, b, ref, op) {
+  const ids = op === 'mixed' ? ['throughput', 'objps', 'get_avg_ms', 'put_avg_ms'] : ['throughput', 'objps', 'p50_ms', 'p99_ms'];
+  // The selected metric leads.
+  const ordered = ids.includes(state.metric) ? [state.metric, ...ids.filter(i => i !== state.metric)] : ids;
+  const span = ref ? 4 : 3;
+  const top = [`<th rowspan="2" scope="col">Object size</th>`].concat(ordered.map(id => {
+    const m = METRICS[id];
+    return `<th colspan="${span}" class="group-start" scope="colgroup">${esc(m.short === 'MiB/s' ? 'Throughput' : m.short === 'obj/s' ? 'Objects' : m.short)} <span class="sub" style="display:inline">${m.unit}</span></th>`;
+  }));
+  const sub = [];
+  ordered.forEach(() => {
+    sub.push(`<th class="num group-start" scope="col">A</th><th class="num" scope="col">B</th><th class="num" scope="col">Change</th>`);
+    if (ref) sub.push('<th class="num" scope="col">Ref</th>');
+  });
+  const body = sizes.map(size => {
+    const cells = [`<td class="size">${esc(sizeText(size))}</td>`];
+    ordered.forEach(id => {
+      const m = METRICS[id];
+      const va = valueAt(a, op, size, id);
+      const vb = valueAt(b, op, size, id);
+      const info = deltaInfo(pct(va, vb), m.higher);
+      cells.push(`<td class="num group-start">${fmtCell(va, m.digits)}</td><td class="num lead">${fmtCell(vb, m.digits)}</td><td class="num ${info.cls}">${info.text}</td>`);
+      if (ref) cells.push(`<td class="num dim">${fmtCell(valueAt(ref, op, size, id), m.digits)}</td>`);
+    });
+    return `<tr>${cells.join('')}</tr>`;
+  }).join('');
+  return `<table><thead><tr class="group">${top.join('')}</tr><tr>${sub.join('')}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+/* ---------------- Trends view ---------------- */
+
+function renderTrends() {
+  const series = nightlies();
+  const body = $('trend-body');
+  const empty = $('trend-empty');
+  $('trend-metric').disabled = !series.length;
+  $('trend-size').disabled = !series.length;
+  if (!series.length) {
+    body.hidden = true;
+    empty.hidden = false;
+    $('trend-metric').innerHTML = '<option>Throughput</option>';
+    $('trend-size').innerHTML = '<option>1 MiB</option>';
+    const latest = reports[reports.length - 1];
+    empty.innerHTML = emptyState({
+      title: 'No nightly runs published yet',
+      text: 'Trend points come from dated nightly reports, <code>reports/YYYY-MM-DD.md</code>. Each night adds one point per object size once the nightly workflow uploads here.',
+      href: latest ? `#report?kind=${latest.kind}&id=${encodeURIComponent(latest.id)}` : null,
+      action: 'Open the latest report',
+    });
+    return;
+  }
+  body.hidden = false;
+  empty.hidden = true;
+
+  const counts = {};
+  OPS.forEach(op => { counts[op] = unionSizes(...series.map(r => rowsOf(r, op))).length; });
+  ensureOp('trends', counts);
+  const op = state.op.trends;
+  const OP = op.toUpperCase();
+
+  const allowed = TREND_METRICS[op];
+  if (!allowed.includes(state.tMetric)) state.tMetric = 'throughput';
+  $('trend-metric').innerHTML = allowed.map(id => {
+    const m = METRICS[id];
+    return `<option value="${id}">${esc(cap(m.name))} (${m.unit})</option>`;
+  }).join('');
+  $('trend-metric').value = state.tMetric;
+
+  const sizes = unionSizes(...series.map(r => rowsOf(r, op)));
+  if (!sizes.includes(state.tSize)) state.tSize = sizes.includes('1MiB') ? '1MiB' : sizes[0];
+  $('trend-size').innerHTML = sizes.map(s => `<option value="${esc(s)}">${esc(sizeText(s))}</option>`).join('');
+  $('trend-size').value = state.tSize;
+
+  const m = METRICS[state.tMetric];
+  const size = state.tSize;
+  const values = series.map(r => valueAt(r, op, size, state.tMetric));
+  const points = series.map((r, i) => ({ r, v: values[i] })).filter(p => p.v != null);
+  // One slot per calendar day, so a night without a report is a real gap in the line.
+  const days = calendar(series[0].date, series[series.length - 1].date);
+  const byDay = new Map(series.map((r, i) => [r.date, values[i]]));
+  const dayValues = days.map(d => (byDay.has(d) ? byDay.get(d) : null));
+  const last = points[points.length - 1];
+  const prev = points[points.length - 2];
+  const d = last && prev ? pct(prev.v, last.v) : null;
+  const info = deltaInfo(d, m.higher);
+  const subject = `${OP} ${m.name} at ${sizeText(size)}`;
+
+  let finding;
+  if (!last) finding = `No nightly ${OP} points at ${sizeText(size)} for this metric`;
+  else if (!prev) finding = `${subject}: ${fmtAuto(last.v)} ${m.unit} on ${last.r.date}, the only nightly point so far`;
+  else if (Math.abs(d) <= 1) finding = `${subject} holds at ${fmtAuto(last.v)} ${m.unit} on ${last.r.date}, within 1% of the previous night`;
+  else finding = `${subject} is ${fmtAuto(last.v)} ${m.unit} on ${last.r.date}, ${fmt(Math.abs(d), 1)}% ${d > 0 ? 'higher' : 'lower'} than the previous night`;
+  $('trend-finding').innerHTML = headline(finding);
+  $('trend-eyebrow').innerHTML = lbl(`${OP} · ${sizeText(size)} · ${series.length} ${series.length === 1 ? 'night' : 'nights'}`);
+
+  renderOpTabs('trend-ops', 'trends', counts);
+
+  const sep = '<span class="sep">·</span>';
+  const lo = points.reduce((x, p) => (!x || p.v < x.v ? p : x), null);
+  const hi = points.reduce((x, p) => (!x || p.v > x.v ? p : x), null);
+  $('trend-tiles').innerHTML = [
+    tile({ label: 'Latest', value: fmtAuto(last?.v), unit: m.unit, missing: !last, foot: last ? last.r.date : 'No data' }),
+    tile({ label: 'Vs previous night', value: `<span class="${info.cls}">${info.text}</span>`, missing: d == null, foot: prev ? `${prev.r.date}${sep}${fmtAuto(prev.v)} ${m.unit}` : 'Needs two nights' }),
+    tile({ label: 'Lowest', value: fmtAuto(lo?.v), unit: m.unit, missing: !lo, foot: lo ? lo.r.date : 'No data' }),
+    tile({ label: 'Highest', value: fmtAuto(hi?.v), unit: m.unit, missing: !hi, foot: hi ? hi.r.date : 'No data' }),
+  ].join('');
+
+  const title = `${subject} per nightly run`;
+  $('trend-panel-eyebrow').innerHTML = lbl(`${m.name} · ${m.unit}`);
+  $('trend-title').textContent = title;
+  const first = series[0];
+  const missingNights = days.length - series.length;
+  $('trend-source').innerHTML = `Source · ${missingNights > 0 ? `${missingNights} ${missingNights === 1 ? 'night' : 'nights'} without a report · ` : ''}${series.length} nightly ${series.length === 1 ? 'report' : 'reports'} · <span class="nowrap">${first.date} to ${series[series.length - 1].date}</span> · <a href="${REPO}/tree/main/reports">reports/</a>`;
+  const t = theme();
+  const chart = makeChart('trend-chart', {
+    type: 'line',
+    data: { labels: days, datasets: [lineSet(m.short, dayValues, t.brand, { emphasizeLast: true })] },
+    options: chartOptions({ unit: m.unit, xDates: true, digits: m.digits }),
+  });
+  chart.canvas.setAttribute('aria-label', `${finding}. Values are listed in the table below.`);
+
+  const rowsHtml = series.map((r, i) => {
+    const v = values[i];
+    let p = null;
+    for (let j = i - 1; j >= 0; j--) { if (values[j] != null) { p = values[j]; break; } }
+    const di = deltaInfo(pct(p, v), m.higher);
+    const run = safeGithub(r.run_url);
+    return `<tr><td><a href="#report?kind=nightly&id=${encodeURIComponent(r.id)}&op=${op}">${esc(r.date)}</a></td><td class="num">${fmtCell(v, m.digits)}</td><td class="num ${di.cls}">${di.text}</td><td>${run ? `<a href="${esc(run)}">Run</a>` : '<span class="dim">—</span>'}</td></tr>`;
+  }).reverse().join('');
+  $('trend-table').innerHTML = `<table><thead><tr><th scope="col">Date</th><th class="num" scope="col">${esc(cap(m.name))}<span class="sub">${m.unit}</span></th><th class="num" scope="col">Vs previous</th><th scope="col">Workflow</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
 }
