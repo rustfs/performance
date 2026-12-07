@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RustFS performance</title>
+  <meta name="description" content="Nightly and hardware-run warp results for RustFS object storage.">
+  <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#report">
+        <img src="assets/logo/rustfs-wordmark-white.svg" alt="RustFS" width="166" height="28">
+      </a>
+      <p class="eyebrow on-dark">Performance</p>
+    </div>
+    <div class="topbar-inner nav-row">
+      <nav class="nav" aria-label="Views">
+        <a href="#report" data-view="report">Reports</a>
+        <a href="#compare" data-view="compare">Compare</a>
+        <a href="#trends" data-view="trends">Trends</a>
+      </nav>
+      <a class="nav-ext" href="https://github.com/rustfs/performance">GitHub</a>
+    </div>
+  </header>
+
+  <main>
+    <p id="load-error" class="banner" hidden>The report index could not be loaded. Run <code>npm run build</code> and reload this page.</p>
+
+    <section id="view-report" class="view">
+      <div class="wrap">
+        <p class="eyebrow">Warp benchmarks</p>
+        <div class="lede-grid">
+          <h1>Performance reports</h1>
+          <p class="lede">GET, PUT, and MIXED results from the RustFS warp runs. Bars start at zero. Nightly points are the dated 4-node runs. Named snapshots and MinIO references use other hardware.</p>
+        </div>
+        <div class="toolbar">
+          <label>Set <select id="report-kind"></select></label>
+          <label>Year <select id="report-year"></select></label>
+          <label>Month <select id="report-month"></select></label>
+          <label class="grow">Report <select id="report-select"></select></label>
+        </div>
+        <div class="tabs" id="report-ops" role="tablist">
+          <button type="button" class="tab is-on" data-op="get">GET</button>
+          <button type="button" class="tab" data-op="put">PUT</button>
+          <button type="button" class="tab" data-op="mixed">MIXED</button>
+        </div>
+        <div id="report-kpis" class="kpis"></div>
+        <h2 id="report-finding" class="finding"></h2>
+        <p id="report-meta" class="meta"></p>
+        <pre id="report-version" class="version" hidden></pre>
+        <div class="chart-grid">
+          <figure class="panel">
+            <figcaption>
+              <span id="throughput-title" class="panel-title"></span>
+              <span class="eyebrow">MiB/s</span>
+            </figcaption>
+            <div class="chart-frame"><canvas id="throughput-chart"></canvas></div>
+          </figure>
+          <figure class="panel">
+            <figcaption>
+              <span id="latency-title" class="panel-title"></span>
+              <span class="eyebrow">ms</span>
+            </figcaption>
+            <div class="chart-frame"><canvas id="latency-chart"></canvas></div>
+          </figure>
+        </div>
+        <div id="report-table" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <section id="view-compare" class="view" hidden>
+      <div class="wrap">
+        <p class="eyebrow">Side by side</p>
+        <div class="lede-grid">
+          <h1>Compare runs</h1>
+          <p class="lede">Two reports, one metric, one scale. A MinIO series is optional and is not assumed to match the RustFS hardware. RustFS is Signal Blue. Reference series are neutral.</p>
+        </div>
+        <div class="toolbar">
+          <label class="grow">Report A <select id="compare-a"></select></label>
+          <label class="grow">Report B <select id="compare-b"></select></label>
+          <label class="grow">Reference <select id="compare-ref"></select></label>
+        </div>
+        <div class="tabs" id="compare-metrics" role="tablist">
+          <button type="button" class="tab is-on" data-metric="throughput">Throughput</button>
+          <button type="button" class="tab" data-metric="objps">Objects / s</button>
+        </div>
+        <div class="tabs" id="compare-ops" role="tablist">
+          <button type="button" class="tab is-on" data-op="get">GET</button>
+          <button type="button" class="tab" data-op="put">PUT</button>
+          <button type="button" class="tab" data-op="mixed">MIXED</button>
+        </div>
+        <h2 id="compare-finding" class="finding"></h2>
+        <p id="compare-meta" class="meta"></p>
+        <figure class="panel">
+          <figcaption>
+            <span id="compare-title" class="panel-title"></span>
+            <span class="eyebrow" id="compare-unit">MiB/s</span>
+          </figcaption>
+          <div class="chart-frame chart-frame-lg"><canvas id="compare-chart"></canvas></div>
+        </figure>
+        <div id="compare-table" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <section id="view-trends" class="view" hidden>
+      <div class="wrap">
+        <p class="eyebrow">Nightly only</p>
+        <div class="lede-grid">
+          <h1>Trend</h1>
+          <p class="lede">One metric and one object size across dated nightly runs, oldest to newest. Hardware snapshots and MinIO references stay off this line because the machines differ.</p>
+        </div>
+        <div class="toolbar">
+          <label class="grow">Metric <select id="trend-metric"></select></label>
+          <label>Object size <select id="trend-size"></select></label>
+        </div>
+        <div class="tabs" id="trend-ops" role="tablist">
+          <button type="button" class="tab is-on" data-op="get">GET</button>
+          <button type="button" class="tab" data-op="put">PUT</button>
+          <button type="button" class="tab" data-op="mixed">MIXED</button>
+        </div>
+        <h2 id="trend-finding" class="finding"></h2>
+        <p id="trend-meta" class="meta"></p>
+        <figure class="panel">
+          <figcaption>
+            <span id="trend-title" class="panel-title"></span>
+            <span class="eyebrow" id="trend-unit"></span>
+          </figcaption>
+          <div class="chart-frame chart-frame-lg"><canvas id="trend-chart"></canvas></div>
+        </figure>
+        <div id="trend-table" class="table-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <svg class="stripe" viewBox="0 0 91.2 12" width="91" height="12" aria-hidden="true">
+        <rect x="0" y="0" width="12" height="12" fill="#0062FF"/>
+        <rect x="15.84" y="0" width="12" height="12" fill="#0062FF"/>
+        <rect x="31.68" y="0" width="12" height="12" fill="#0062FF"/>
+        <rect x="47.52" y="0" width="12" height="12" fill="#0062FF"/>
+        <rect x="63.36" y="0" width="12" height="12" fill="#FF5E14"/>
+        <rect x="79.2" y="0" width="12" height="12" fill="#FF5E14"/>
+      </svg>
+      <p class="brand-line">AI infrastructure, accounted for byte by byte.</p>
+      <p class="footer-links">
+        <a href="https://rustfs.com">rustfs.com</a>
+        <a href="https://github.com/rustfs/rustfs">github.com/rustfs/rustfs</a>
+      </p>
+    </div>
+  </footer>
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+/* Archivo (Omnibus-Type), Geist, and Geist Mono (Vercel).
+   SIL Open Font License 1.1. Variable files, latin coverage. */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("archivo.ttf") format("truetype");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Archivo Headline";
+  src: url("archivo.ttf") format("truetype");
+  font-weight: 700;
+  font-stretch: 112%;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Archivo Expanded";
+  src: url("archivo.ttf") format("truetype");
+  font-weight: 800;
+  font-stretch: 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist";
+  src: url("geist.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("geist-mono.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}

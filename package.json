@@ -1,0 +1,10 @@
+{
+  "name": "rustfs-performance",
+  "private": true,
+  "description": "Public RustFS performance dashboard",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test && node scripts/check-reports.js",
+    "dev": "node build.js && node scripts/check-reports.js && python3 -m http.server 3456 --directory src"
+  }
+}

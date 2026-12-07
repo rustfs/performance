@@ -1,0 +1,244 @@
+#!/usr/bin/env node
+/**
+ * Read reports/*.md and write src/reports.json for the performance site.
+ * Nightly files use the warp table format published by rustfs/rustfs.
+ */
+const fs = require('fs');
+const path = require('path');
+
+const REPORTS_DIR = path.join(__dirname, 'reports');
+const OUT_FILE = path.join(__dirname, 'src', 'reports.json');
+
+function normHeader(h) {
+  return String(h).replace(/\*/g, '').replace(/<br\s*\/?>/gi, ' ').trim().toLowerCase();
+}
+
+function splitRow(line) {
+  const parts = line.split('|');
+  if (parts.length && parts[0].trim() === '') parts.shift();
+  if (parts.length && parts[parts.length - 1].trim() === '') parts.pop();
+  return parts.map(c => c.trim());
+}
+
+function parseNum(s) {
+  if (s == null) return null;
+  const t = String(s).replace(/\*/g, '').replace(/,/g, '').trim();
+  if (!t || t === '-' || t === '—' || t === '–' || /^n\/a$/i.test(t)) return null;
+  const m = t.match(/-?\d+(?:\.\d+)?/);
+  return m ? parseFloat(m[0]) : null;
+}
+
+function parseDurationMs(s) {
+  if (s == null) return null;
+  const t = String(s).replace(/\*/g, '').trim();
+  if (!t || t === '-' || t === '—' || t === '–' || /^n\/a$/i.test(t)) return null;
+  if (/mib|kib|gib|\/s/i.test(t)) return null;
+  const compound = t.match(/(\d+(?:\.\d+)?)m(\d+(?:\.\d+)?)s/i);
+  if (compound) return parseFloat(compound[1]) * 60000 + parseFloat(compound[2]) * 1000;
+  if (/ms$/i.test(t)) return parseFloat(t);
+  if (/s$/i.test(t)) return parseFloat(t) * 1000;
+  const n = parseFloat(t.replace(/,/g, ''));
+  return Number.isFinite(n) ? n : null;
+}
+
+function isSize(s) {
+  return /^\d+(?:\.\d+)?\s*(?:KiB|MiB|GiB)\b/i.test(String(s).replace(/\*/g, '').trim());
+}
+
+function sectionKind(title) {
+  const t = title.replace(/\*/g, '').trim();
+  const head = t.match(/^(GET|PUT|MIXED)\b/i);
+  if (head) return head[1].toLowerCase();
+  if (/读取/.test(t) && /GET/i.test(t)) return 'get';
+  if (/写入/.test(t) && /PUT/i.test(t)) return 'put';
+  if (/混合/.test(t) && /MIXED/i.test(t)) return 'mixed';
+  return null;
+}
+
+function tablesIn(lines) {
+  const found = [];
+  for (let i = 0; i < lines.length - 1; i++) {
+    if (!lines[i].trim().startsWith('|')) continue;
+    if (!/^[\s|:-]+$/.test(lines[i + 1]) || !lines[i + 1].includes('-')) continue;
+    const header = splitRow(lines[i]);
+    const rows = [];
+    let j = i + 2;
+    for (; j < lines.length; j++) {
+      if (!lines[j].trim().startsWith('|')) break;
+      rows.push(splitRow(lines[j]));
+    }
+    found.push({ header, rows });
+    i = j;
+  }
+  return found;
+}
+
+function col(headers, pred) {
+  return headers.map(normHeader).findIndex(pred);
+}
+
+function rowsFromTable(kind, table) {
+  const h = table.header;
+  const tp = col(h, x => (/throughput|吞吐/.test(x)) && !/obj/.test(x));
+  if (tp < 0) return null;
+  // "Object Size" contains "obj"; the rate column is "obj/s".
+  const obj = col(h, x => /obj/.test(x) && !/size/.test(x));
+  const avg = col(h, x => (/avg/.test(x) && /lat|延迟/.test(x)) || x === 'avg');
+  const p50 = col(h, x => /^p50\b/.test(x));
+  const p90 = col(h, x => /^p90\b/.test(x));
+  const p99 = col(h, x => /^p99\b/.test(x) && !/ttfb/.test(x));
+  const ttfbAvg = col(h, x => /ttfb/.test(x) && /avg|平均/.test(x) && !/p99|99|worst|最差/.test(x));
+  const ttfbP99 = col(h, x => /ttfb/.test(x) && /p99|99/.test(x));
+  const ttfbWorst = col(h, x => /ttfb/.test(x) && /worst|最差/.test(x));
+  // "throughput" contains the letters "put", so the match has to be a whole word.
+  const getAvg = col(h, x => /\bget\b/.test(x) && /avg|平均/.test(x));
+  const putAvg = col(h, x => /\bput\b/.test(x) && /avg|平均/.test(x));
+
+  const at = (row, i, parser) => (i >= 0 && i < row.length ? parser(row[i]) : null);
+  const out = [];
+  const seen = new Set();
+  for (const row of table.rows) {
+    const size = String(row[0] || '').replace(/\*/g, '').replace(/†/g, '').trim();
+    if (!isSize(size) || seen.has(size)) continue;
+    seen.add(size);
+    const item = {
+      size,
+      throughput_mib: at(row, tp, parseNum),
+      obj_per_sec: at(row, obj, parseNum),
+    };
+    if (kind === 'mixed') {
+      item.get_avg_ms = at(row, getAvg, parseDurationMs);
+      item.put_avg_ms = at(row, putAvg, parseDurationMs);
+    } else {
+      item.avg_ms = at(row, avg, parseDurationMs);
+      item.p50_ms = at(row, p50, parseDurationMs);
+      item.p90_ms = at(row, p90, parseDurationMs);
+      item.p99_ms = at(row, p99, parseDurationMs);
+      item.ttfb_avg_ms = at(row, ttfbAvg, parseDurationMs);
+      item.ttfb_p99_ms = at(row, ttfbP99, parseDurationMs);
+      item.ttfb_worst_ms = at(row, ttfbWorst, parseDurationMs);
+    }
+    out.push(item);
+  }
+  return out.length ? out : null;
+}
+
+function extractOps(text) {
+  const lines = text.split(/\n/);
+  const sections = [];
+  let current = { title: '', lines: [] };
+  for (const line of lines) {
+    const h = line.match(/^#{1,6}\s+(.+)$/);
+    if (h) {
+      sections.push(current);
+      current = { title: h[1].trim(), lines: [] };
+    } else {
+      current.lines.push(line);
+    }
+  }
+  sections.push(current);
+
+  const ops = {};
+  for (const section of sections) {
+    const kind = sectionKind(section.title);
+    if (!kind || ops[kind]) continue;
+    for (const table of tablesIn(section.lines)) {
+      const rows = rowsFromTable(kind, table);
+      if (rows) {
+        ops[kind] = rows;
+        break;
+      }
+    }
+  }
+  return {
+    get: ops.get || [],
+    put: ops.put || [],
+    mixed: ops.mixed || [],
+  };
+}
+
+function field(text, labels) {
+  const re = new RegExp(
+    `^[-*]\\s*\\**\\s*(?:${labels.join('|')})\\**\\s*[:：]\\s*(.+)$`,
+    'im',
+  );
+  const m = text.match(re);
+  return m ? m[1].trim() : undefined;
+}
+
+function kindOf(title, filename) {
+  const t = title.trim().toLowerCase();
+  if (t.startsWith('minio')) return 'minio';
+  if (/^\d{4}-\d{2}-\d{2}\.md$/.test(filename)) return 'nightly';
+  return 'snapshot';
+}
+
+function parseReport(text, filename) {
+  const titleMatch = text.match(/^#\s+(.+)$/m);
+  const title = titleMatch ? titleMatch[1].trim() : filename.replace(/\.md$/, '');
+  const dateLine = field(text, ['日期', 'Date']);
+  const dateFromName = filename.match(/^(\d{4}-\d{2}-\d{2})\.md$/);
+  const date = (dateLine && dateLine.match(/\d{4}-\d{2}-\d{2}/) || [])[0]
+    || (dateFromName ? dateFromName[1] : filename.replace(/\.md$/, ''));
+
+  const conc = text.match(/(?:并发|concurrency)\s*[:：]\s*(\d+)/i);
+  const dur = text.match(/(?:单轮|duration)\s*[:：]\s*(\d+\s*[hms]+)/i);
+  const run = text.match(/https:\/\/github\.com\/[^\s)]+/);
+  const ver = text.match(/```[a-z]*\n([\s\S]*?)```/i);
+  const note = field(text, ['Note']);
+  const environment = field(text, ['Environment', 'Topology', '环境', '目标', 'Target']);
+  const ops = extractOps(text);
+
+  const report = {
+    id: filename.replace(/\.md$/, ''),
+    date,
+    title,
+    kind: kindOf(title, filename),
+    config: {
+      concurrency: conc ? parseInt(conc[1], 10) : null,
+      duration: dur ? dur[1].replace(/\s+/g, '') : null,
+    },
+    environment: environment || null,
+    note: note || null,
+    run_url: run ? run[0] : null,
+    version: ver ? ver[1].replace(/^[ ]{2}/gm, '').trim() : null,
+    get: ops.get,
+    put: ops.put,
+    mixed: ops.mixed,
+  };
+  if (!report.version) report.version = null;
+  return report;
+}
+
+function buildReports(dir = REPORTS_DIR) {
+  const files = fs.readdirSync(dir).filter(f => f.endsWith('.md')).sort();
+  const reports = [];
+  for (const f of files) {
+    const text = fs.readFileSync(path.join(dir, f), 'utf8');
+    const report = parseReport(text, f);
+    if (!report.get.length && !report.put.length) {
+      console.log(`  skip  ${f}: no GET/PUT table`);
+      continue;
+    }
+    reports.push(report);
+    console.log(`  ok    ${f}  GET:${report.get.length} PUT:${report.put.length} MIXED:${report.mixed.length}  ${report.kind}`);
+  }
+  return reports;
+}
+
+function main() {
+  const reports = buildReports();
+  fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
+  fs.writeFileSync(OUT_FILE, JSON.stringify(reports, null, 2) + '\n');
+  console.log(`\n  wrote ${OUT_FILE} (${reports.length} reports)`);
+}
+
+module.exports = {
+  parseReport,
+  parseNum,
+  parseDurationMs,
+  extractOps,
+  buildReports,
+};
+
+if (require.main === module) main();
