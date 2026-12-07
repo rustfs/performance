@@ -4,174 +4,349 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RustFS performance</title>
-  <meta name="description" content="Nightly and hardware-run warp results for RustFS object storage.">
+  <meta name="description" content="Warp benchmark results for RustFS object storage: single reports, side-by-side comparisons and the nightly trend.">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B0E14" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="style.css">
+  <script>
+    /* Apply the saved theme before first paint so the page does not flash. */
+    (function () {
+      var mode = 'system';
+      try { mode = localStorage.getItem('rfs-theme') || 'system'; } catch (e) {}
+      var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.dataset.theme = mode;
+    })();
+  </script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="topbar-start">
-        <a class="brand" href="#report" aria-label="RustFS">
-          <img src="assets/logo/rustfs-wordmark.svg" alt="RustFS" width="120" height="20">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="lockup" href="#report" aria-label="RustFS Performance, reports">
+        <img class="logo logo-light" src="assets/logo/rustfs-wordmark.svg" alt="" width="107" height="18">
+        <img class="logo logo-dark" src="assets/logo/rustfs-wordmark-white.svg" alt="" width="107" height="18">
+        <span class="lockup-rule" aria-hidden="true"></span>
+        <span class="lockup-name">Performance</span>
+      </a>
+      <nav class="nav" aria-label="Views">
+        <a href="#report" data-view="report">Reports</a>
+        <a href="#compare" data-view="compare">Compare</a>
+        <a href="#trends" data-view="trends">Trends</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Colour theme: system">
+          <svg class="i-system" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.75h18v12H3zM8 20.25h8M12 16.75v3.5"/></svg>
+          <svg class="i-light" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h8v8H8zM12 2.75v2.5M12 18.75v2.5M2.75 12h2.5M18.75 12h2.5M5.5 5.5l1.75 1.75M16.75 16.75l1.75 1.75M5.5 18.5l1.75-1.75M16.75 7.25L18.5 5.5"/></svg>
+          <svg class="i-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.75 14.5A8.25 8.25 0 0 1 9.5 4.25a8.25 8.25 0 1 0 10.25 10.25z"/></svg>
+        </button>
+        <a class="btn btn-outline btn-sm gh-link" href="https://github.com/rustfs/performance">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M12 2.5a9.5 9.5 0 0 0-3 18.52c.47 .09 .65-.2 .65-.46v-1.6c-2.65 .58-3.2-1.27-3.2-1.27-.44-1.1-1.06-1.4-1.06-1.4-.87-.6 .06-.58 .06-.58 .96 .07 1.46 .98 1.46 .98 .85 1.46 2.23 1.04 2.78 .8 .08-.62 .33-1.04 .6-1.28-2.11-.24-4.33-1.06-4.33-4.7 0-1.04 .37-1.9 .98-2.56-.1-.24-.43-1.21 .09-2.52 0 0 .8-.26 2.62 .98a9 9 0 0 1 4.76 0c1.81-1.24 2.61-.98 2.61-.98 .52 1.31 .2 2.28 .1 2.52 .6 .67 .97 1.52 .97 2.56 0 3.65-2.22 4.46-4.34 4.7 .34 .29 .65 .87 .65 1.76v2.6c0 .26 .17 .56 .66 .46A9.5 9.5 0 0 0 12 2.5z"/></svg>
+          <span>GitHub</span>
         </a>
-        <nav class="nav" aria-label="Views">
-          <a href="#report" data-view="report">Reports</a>
-          <a href="#compare" data-view="compare">Compare</a>
-          <a href="#trends" data-view="trends">Trends</a>
-        </nav>
+        <button type="button" class="icon-btn menu-btn" id="menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+          <svg class="i-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
       </div>
-      <a class="nav-ext" href="https://github.com/rustfs/rustfs">GitHub</a>
     </div>
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Views" hidden>
+      <a href="#report" data-view="report">Reports<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg></a>
+      <a href="#compare" data-view="compare">Compare<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg></a>
+      <a href="#trends" data-view="trends">Trends<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg></a>
+      <a href="https://github.com/rustfs/performance">GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h10v10M18 6L6 18"/></svg></a>
+    </nav>
   </header>
 
-  <main>
-    <p id="load-error" class="banner" hidden>The report index could not be loaded. Run <code>npm run build</code> and reload this page.</p>
+  <main id="main" tabindex="-1">
+    <div id="load-state" class="container load-state" role="status">
+      <span class="write" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="label">Loading report index</span>
+    </div>
 
-    <section id="view-report" class="view">
-      <div class="wrap">
-        <h1>Nightly performance testing reports</h1>
-        <h2 class="section-title">Test methodology</h2>
-        <div class="table-wrap method">
-          <table>
-            <tbody>
-              <tr>
-                <th scope="row">Topology</th><td>4x4</td>
-                <th scope="row">Disk Storage</th><td>200GB NVMe SSD</td>
-              </tr>
-              <tr>
-                <th scope="row">EC configuration</th><td>Default</td>
-                <th scope="row">Node</th><td>4 Core, 8GB RAM</td>
-              </tr>
-              <tr>
-                <th scope="row">Method</th><td>GET / PUT / Mixed</td>
-                <th scope="row">Concurrency</th><td>64</td>
-              </tr>
-              <tr>
-                <th scope="row">Tool</th><td>Warp</td>
-                <th scope="row">Duration</th><td>5m</td>
-              </tr>
-            </tbody>
-          </table>
+    <div id="load-error" class="container" hidden>
+      <div class="alert alert-error" role="alert">
+        <i class="mark" aria-hidden="true"></i>
+        <div>
+          <p class="alert-title">The report index did not load.</p>
+          <p>The page reads <code>reports.json</code>, which <code>npm run build</code> writes from <code>reports/*.md</code>. Run the build, then reload this page.</p>
         </div>
-        <h2 class="section-title">Version info</h2>
-        <pre id="report-version" class="version" hidden></pre>
-        <p id="version-missing" class="meta" hidden>Version info not recorded for this run.</p>
-        <h2 class="section-title">Benchmark results</h2>
-        <div class="toolbar">
-          <label>Set <select id="report-kind"></select></label>
-          <label>Year <select id="report-year"></select></label>
-          <label>Month <select id="report-month"></select></label>
-          <label class="grow">Report <select id="report-select"></select></label>
+      </div>
+    </div>
+
+    <!-- ============ Reports ============ -->
+    <section id="view-report" class="view" aria-labelledby="report-title" hidden>
+      <div class="control-strip">
+        <div class="container controls">
+          <div class="field">
+            <span class="field-label" id="report-kind-label">Set</span>
+            <div class="segmented" id="report-kind" role="radiogroup" aria-labelledby="report-kind-label"></div>
+          </div>
+          <div class="field field-grow">
+            <label class="field-label" for="report-select">Report</label>
+            <div class="picker">
+              <button type="button" class="icon-btn icon-btn-bordered" id="report-prev" aria-label="Older report">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 7l-5 5 5 5"/></svg>
+              </button>
+              <span class="select"><select id="report-select"></select></span>
+              <button type="button" class="icon-btn icon-btn-bordered" id="report-next" aria-label="Newer report">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg>
+              </button>
+            </div>
+          </div>
         </div>
-        <div class="tabs" id="report-ops" role="tablist">
-          <button type="button" class="tab is-on" data-op="get">GET</button>
-          <button type="button" class="tab" data-op="put">PUT</button>
-          <button type="button" class="tab" data-op="mixed">MIXED</button>
-        </div>
+      </div>
+
+      <div class="container">
+        <header class="page-head">
+          <p class="eyebrow"><span class="path" id="report-path"></span><span class="sep" aria-hidden="true">·</span><span id="report-eyebrow"></span></p>
+          <h1 id="report-title"></h1>
+          <div class="chips" id="report-chips"></div>
+          <p class="lede" id="report-lede"></p>
+        </header>
+
+        <div class="tabs" id="report-ops" role="tablist" aria-label="Operation"></div>
+
+        <div class="tiles" id="report-tiles"></div>
+
         <div class="chart-grid">
           <figure class="panel">
-            <figcaption>
-              <span id="throughput-title" class="panel-title"></span>
-              <span class="eyebrow">MiB/s</span>
-            </figcaption>
-            <div class="chart-frame"><canvas id="throughput-chart"></canvas></div>
+            <div class="panel-head">
+              <div>
+                <p class="panel-eyebrow" id="throughput-eyebrow"></p>
+                <h2 class="panel-title" id="throughput-title"></h2>
+              </div>
+              <div class="segmented segmented-sm" id="report-unit" role="radiogroup" aria-label="Throughput unit">
+                <button type="button" role="radio" data-unit="mib">MiB/s</button>
+                <button type="button" role="radio" data-unit="obj">obj/s</button>
+              </div>
+            </div>
+            <div class="chart-frame"><canvas id="throughput-chart" role="img"></canvas></div>
+            <figcaption class="source" id="throughput-source"></figcaption>
           </figure>
           <figure class="panel">
-            <figcaption>
-              <span id="latency-title" class="panel-title"></span>
-              <span class="eyebrow">ms</span>
-            </figcaption>
-            <div class="chart-frame"><canvas id="latency-chart"></canvas></div>
+            <div class="panel-head">
+              <div>
+                <p class="panel-eyebrow" id="latency-eyebrow"></p>
+                <h2 class="panel-title" id="latency-title"></h2>
+              </div>
+              <ul class="legend" id="latency-legend"></ul>
+            </div>
+            <div class="chart-frame"><canvas id="latency-chart" role="img"></canvas></div>
+            <figcaption class="source" id="latency-source"></figcaption>
           </figure>
         </div>
-        <div id="report-table" class="table-wrap"></div>
+
+        <section class="block" aria-labelledby="report-table-title">
+          <div class="block-head">
+            <p class="eyebrow">Results</p>
+            <h2 class="block-title" id="report-table-title">By object size</h2>
+          </div>
+          <div id="report-table" class="table-wrap"></div>
+        </section>
+
+        <section class="block" aria-labelledby="setup-title">
+          <div class="block-head">
+            <p class="eyebrow">Method</p>
+            <h2 class="block-title" id="setup-title">Test setup</h2>
+            <p class="block-note" id="setup-note"></p>
+          </div>
+          <dl class="spec" id="report-setup"></dl>
+        </section>
+
+        <section class="block" aria-labelledby="version-title">
+          <div class="block-head">
+            <p class="eyebrow">Build</p>
+            <h2 class="block-title" id="version-title">Version info</h2>
+          </div>
+          <div class="code" id="report-version-wrap">
+            <div class="code-bar">
+              <span class="code-name" id="report-version-name">rustfs --version</span>
+              <button type="button" class="code-copy" id="version-copy" aria-label="Copy version info">
+                <svg class="i-copy" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.75 8.75h10.5v10.5H8.75zM15.25 8.75v-4H4.75v10.5h4"/></svg>
+                <svg class="i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                <span class="code-copy-label">Copy</span>
+              </button>
+            </div>
+            <pre id="report-version"></pre>
+          </div>
+          <p id="version-missing" class="empty-line" hidden>Version info not recorded for this run.</p>
+        </section>
       </div>
     </section>
 
-    <section id="view-compare" class="view" hidden>
-      <div class="wrap">
-        <h1>Compare runs</h1>
-        <div class="toolbar">
-          <label class="grow">Report A <select id="compare-a"></select></label>
-          <label class="grow">Report B <select id="compare-b"></select></label>
-          <label class="grow">Reference <select id="compare-ref"></select></label>
+    <!-- ============ Compare ============ -->
+    <section id="view-compare" class="view" aria-labelledby="compare-finding" hidden>
+      <div class="control-strip">
+        <div class="container controls">
+          <div class="field field-grow">
+            <label class="field-label" for="compare-a"><i class="key key-a" aria-hidden="true"></i>Report A · before</label>
+            <span class="select"><select id="compare-a"></select></span>
+          </div>
+          <button type="button" class="icon-btn icon-btn-bordered swap" id="compare-swap" aria-label="Swap report A and report B">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h15M15 4.5l4 4-4 4M20 15.5H5M9 11.5l-4 4 4 4"/></svg>
+          </button>
+          <div class="field field-grow">
+            <label class="field-label" for="compare-b"><i class="key key-b" aria-hidden="true"></i>Report B · after</label>
+            <span class="select"><select id="compare-b"></select></span>
+          </div>
+          <div class="field field-grow">
+            <label class="field-label" for="compare-ref"><i class="key key-ref" aria-hidden="true"></i>Reference</label>
+            <span class="select"><select id="compare-ref"></select></span>
+          </div>
         </div>
-        <div class="tabs" id="compare-metrics" role="tablist">
-          <button type="button" class="tab is-on" data-metric="throughput">Throughput</button>
-          <button type="button" class="tab" data-metric="objps">Objects / s</button>
-          <button type="button" class="tab" data-metric="p50_ms">P50</button>
-          <button type="button" class="tab" data-metric="p99_ms">P99</button>
+      </div>
+
+      <div class="container">
+        <div id="compare-empty" hidden></div>
+        <div id="compare-body">
+          <header class="page-head">
+            <p class="eyebrow"><span class="path">compare/</span><span class="sep" aria-hidden="true">·</span><span id="compare-eyebrow"></span></p>
+            <h1 id="compare-finding" class="finding"></h1>
+            <p class="lede" id="compare-meta"></p>
+          </header>
+
+          <div class="tabs" id="compare-ops" role="tablist" aria-label="Operation"></div>
+
+          <div class="tiles" id="compare-tiles"></div>
+
+          <figure class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="panel-eyebrow" id="compare-eyebrow-2"></p>
+                <h2 class="panel-title" id="compare-title"></h2>
+              </div>
+              <div class="segmented segmented-sm" id="compare-metrics" role="radiogroup" aria-label="Metric">
+                <button type="button" role="radio" data-metric="throughput">MiB/s</button>
+                <button type="button" role="radio" data-metric="objps">obj/s</button>
+                <button type="button" role="radio" data-metric="p50_ms">P50</button>
+                <button type="button" role="radio" data-metric="p99_ms">P99</button>
+              </div>
+            </div>
+            <ul class="legend legend-row" id="compare-legend"></ul>
+            <div class="chart-frame chart-frame-lg"><canvas id="compare-chart" role="img"></canvas></div>
+            <figcaption class="source" id="compare-source"></figcaption>
+          </figure>
+
+          <figure class="panel" id="compare-latency-panel">
+            <div class="panel-head">
+              <div>
+                <p class="panel-eyebrow">Latency</p>
+                <h2 class="panel-title" id="compare-latency-title"></h2>
+              </div>
+            </div>
+            <div class="chart-frame"><canvas id="compare-latency-chart" role="img"></canvas></div>
+            <figcaption class="source" id="compare-latency-source"></figcaption>
+          </figure>
+
+          <section class="block" aria-labelledby="compare-table-title">
+            <div class="block-head">
+              <p class="eyebrow">Results</p>
+              <h2 class="block-title" id="compare-table-title">By object size</h2>
+              <p class="block-note">Change is B relative to A. Green is better, red is worse, changes within ±1% are grey. MIXED runs do not record P50 or P99.</p>
+            </div>
+            <div id="compare-table" class="table-wrap"></div>
+          </section>
         </div>
-        <div class="tabs" id="compare-ops" role="tablist">
-          <button type="button" class="tab is-on" data-op="get">GET</button>
-          <button type="button" class="tab" data-op="put">PUT</button>
-          <button type="button" class="tab" data-op="mixed">MIXED</button>
-        </div>
-        <h2 id="compare-finding" class="finding"></h2>
-        <p id="compare-meta" class="meta"></p>
-        <figure class="panel">
-          <figcaption>
-            <span id="compare-title" class="panel-title"></span>
-            <span class="eyebrow" id="compare-unit">MiB/s</span>
-          </figcaption>
-          <div class="chart-frame chart-frame-lg"><canvas id="compare-chart"></canvas></div>
-        </figure>
-        <figure class="panel" id="compare-latency-panel">
-          <figcaption>
-            <span id="compare-latency-title" class="panel-title">P50 and P99 latency</span>
-            <span class="eyebrow">ms</span>
-          </figcaption>
-          <div class="chart-frame"><canvas id="compare-latency-chart"></canvas></div>
-        </figure>
-        <div id="compare-table" class="table-wrap"></div>
       </div>
     </section>
 
-    <section id="view-trends" class="view" hidden>
-      <div class="wrap">
-        <h1>Trend</h1>
-        <div class="toolbar">
-          <label class="grow">Metric <select id="trend-metric"></select></label>
-          <label>Object size <select id="trend-size"></select></label>
+    <!-- ============ Trends ============ -->
+    <section id="view-trends" class="view" aria-labelledby="trend-finding" hidden>
+      <div class="control-strip">
+        <div class="container controls">
+          <div class="field field-grow">
+            <label class="field-label" for="trend-metric">Metric</label>
+            <span class="select"><select id="trend-metric"></select></span>
+          </div>
+          <div class="field">
+            <label class="field-label" for="trend-size">Object size</label>
+            <span class="select"><select id="trend-size"></select></span>
+          </div>
         </div>
-        <div class="tabs" id="trend-ops" role="tablist">
-          <button type="button" class="tab is-on" data-op="get">GET</button>
-          <button type="button" class="tab" data-op="put">PUT</button>
-          <button type="button" class="tab" data-op="mixed">MIXED</button>
+      </div>
+
+      <div class="container">
+        <div id="trend-empty" hidden></div>
+        <div id="trend-body">
+          <header class="page-head">
+            <p class="eyebrow"><span class="path">trends/nightly</span><span class="sep" aria-hidden="true">·</span><span id="trend-eyebrow"></span></p>
+            <h1 id="trend-finding" class="finding"></h1>
+            <p class="lede">Dated nightly runs only. The axis starts at zero. A missing night is a gap in the line, not a zero.</p>
+          </header>
+
+          <div class="tabs" id="trend-ops" role="tablist" aria-label="Operation"></div>
+
+          <div class="tiles" id="trend-tiles"></div>
+
+          <figure class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="panel-eyebrow" id="trend-panel-eyebrow"></p>
+                <h2 class="panel-title" id="trend-title"></h2>
+              </div>
+            </div>
+            <div class="chart-frame chart-frame-lg"><canvas id="trend-chart" role="img"></canvas></div>
+            <figcaption class="source" id="trend-source"></figcaption>
+          </figure>
+
+          <section class="block" aria-labelledby="trend-table-title">
+            <div class="block-head">
+              <p class="eyebrow">Nightly runs</p>
+              <h2 class="block-title" id="trend-table-title">Newest first</h2>
+            </div>
+            <div id="trend-table" class="table-wrap"></div>
+          </section>
         </div>
-        <h2 id="trend-finding" class="finding"></h2>
-        <p id="trend-meta" class="meta"></p>
-        <figure class="panel">
-          <figcaption>
-            <span id="trend-title" class="panel-title"></span>
-            <span class="eyebrow" id="trend-unit"></span>
-          </figcaption>
-          <div class="chart-frame chart-frame-lg"><canvas id="trend-chart"></canvas></div>
-        </figure>
-        <div id="trend-table" class="table-wrap"></div>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="wrap footer-inner">
-      <svg class="stripe" viewBox="0 0 91.2 12" width="91" height="12" aria-hidden="true">
-        <rect x="0" y="0" width="12" height="12" fill="#0062FF"/>
-        <rect x="15.84" y="0" width="12" height="12" fill="#0062FF"/>
-        <rect x="31.68" y="0" width="12" height="12" fill="#0062FF"/>
-        <rect x="47.52" y="0" width="12" height="12" fill="#0062FF"/>
-        <rect x="63.36" y="0" width="12" height="12" fill="#FF5E14"/>
-        <rect x="79.2" y="0" width="12" height="12" fill="#FF5E14"/>
-      </svg>
-      <p class="brand-line">AI infrastructure, accounted for byte by byte.</p>
-      <p class="footer-links">
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <img class="logo logo-light" src="assets/logo/rustfs-wordmark.svg" alt="RustFS" width="107" height="18">
+        <img class="logo logo-dark" src="assets/logo/rustfs-wordmark-white.svg" alt="RustFS" width="107" height="18">
+        <p>AI infrastructure, accounted for byte by byte.</p>
+        <svg class="stripe" viewBox="0 0 91.2 12" width="91" height="12" role="img" aria-label="EC 4+2 stripe: four data shards, two parity shards">
+          <rect x="0" y="0" width="12" height="12" class="d"/>
+          <rect x="15.84" y="0" width="12" height="12" class="d"/>
+          <rect x="31.68" y="0" width="12" height="12" class="d"/>
+          <rect x="47.52" y="0" width="12" height="12" class="d"/>
+          <rect x="63.36" y="0" width="12" height="12" class="p"/>
+          <rect x="79.2" y="0" width="12" height="12" class="p"/>
+        </svg>
+      </div>
+      <nav aria-labelledby="f-views">
+        <h2 id="f-views">Views</h2>
+        <a href="#report">Reports</a>
+        <a href="#compare">Compare</a>
+        <a href="#trends">Trends</a>
+      </nav>
+      <nav aria-labelledby="f-data">
+        <h2 id="f-data">Data</h2>
+        <a href="https://github.com/rustfs/performance/tree/main/reports">Report sources</a>
+        <a href="https://github.com/rustfs/performance#report-shape">Report format</a>
+        <a href="https://github.com/minio/warp">warp benchmark tool</a>
+      </nav>
+      <nav aria-labelledby="f-rustfs">
+        <h2 id="f-rustfs">RustFS</h2>
         <a href="https://rustfs.com">rustfs.com</a>
+        <a href="https://docs.rustfs.com">Documentation</a>
         <a href="https://github.com/rustfs/rustfs">github.com/rustfs/rustfs</a>
-      </p>
+      </nav>
+    </div>
+    <div class="container footer-base">
+      <span>© 2026 RustFS · Apache License 2.0</span>
+      <span>Numbers are as recorded by each run and are not normalised across hardware.</span>
     </div>
   </footer>
+
   <script src="vendor/chart.umd.min.js"></script>
   <script src="app.js"></script>
 </body>

@@ -164,7 +164,7 @@ function field(text, labels) {
     'im',
   );
   const m = text.match(re);
-  return m ? m[1].trim() : undefined;
+  return m ? m[1].replace(/\*\*/g, '').trim() : undefined;
 }
 
 function kindOf(title, filename) {
@@ -216,11 +216,14 @@ function parseReport(text, filename) {
   const date = (dateLine && dateLine.match(/\d{4}-\d{2}-\d{2}/) || [])[0]
     || (dateFromName ? dateFromName[1] : filename.replace(/\.md$/, ''));
 
-  const conc = text.match(/(?:并发|concurrency)\s*[:：]\s*(\d+)/i);
-  const dur = text.match(/(?:单轮|duration)\s*[:：]\s*(\d+\s*[hms]+)/i);
+  const conc = text.match(/(?:并发|concurrency)\**\s*[:：]?\s*(\d+)/i);
+  const dur = text.match(/(?:单轮|duration)\**\s*[:：]?\s*(\d+\s*[hms]+)/i);
   const run = text.match(/https:\/\/github\.com\/[^\s)]+/);
   const note = field(text, ['Note']);
   const environment = field(text, ['Environment', 'Topology', '环境', '目标', 'Target']);
+  const software = field(text, ['Software under test', 'Software']);
+  const tool = field(text, ['Benchmark tool', 'Tool']);
+  const method = field(text, ['Method']);
   const ops = extractOps(text);
 
   const report = {
@@ -233,6 +236,9 @@ function parseReport(text, filename) {
       duration: dur ? dur[1].replace(/\s+/g, '') : null,
     },
     environment: environment || null,
+    software: software || null,
+    tool: tool || null,
+    method: method || null,
     note: note || null,
     run_url: run ? run[0] : null,
     version: extractVersion(text),
