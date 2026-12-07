@@ -2,16 +2,16 @@
   {
     "id": "minio-baseline",
     "date": "2026-11-21",
-    "title": "MinIO 基线压测报告（4×4 SSD，RELEASE.2025-09-07）",
+    "title": "MinIO baseline benchmark (4x4 SSD, RELEASE.2025-09-07)",
     "kind": "minio",
     "config": {
       "concurrency": null,
       "duration": null
     },
-    "environment": "pf 4×4：rustfs-node1-4 × 4×200G SSD（PremiumV2，单盘 5000 IOPS / 150 MBps，Host caching None），AMD EPYC 9V45 · 4 vCPU · 7.7 GiB RAM/节点，XFS，16-drive EC set（EC:4 默认）",
+    "environment": "pf 4×4: rustfs-node1-4 × 4×200G SSD (PremiumV2, 5000 IOPS / 150 MBps per disk, Host caching None), AMD EPYC 9V45, 4 vCPU, 7.7 GiB RAM per node, XFS, 16-drive EC set (EC:4 default)",
     "note": null,
     "run_url": null,
-    "version": null,
+    "version": "$ minio --version\nminio version RELEASE.2025-09-07T16-13-09Z (commit-id=07c3a429bfed433e49018cb0f78a52145d4bedeb)\nRuntime: go1.24.6 linux/amd64\nLicense: GNU AGPLv3 - https://www.gnu.org/licenses/agpl-3.0.html\nCopyright: 2015-2025 MinIO, Inc.\n\n$ warp version\nwarp version v1.8.2 - d9f7173e8c9b",
     "get": [
       {
         "size": "1KiB",

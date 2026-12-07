@@ -241,7 +241,7 @@ function fillReportSelect() {
     if (dated.length) list = dated;
   }
   const sel = document.getElementById('report-select');
-  sel.innerHTML = list.map(r => `<option value="${esc(r.id)}">${esc(optionLabel(r))}</option>`).join('');
+  sel.innerHTML = list.map(r => `<option value="${esc(r.id)}">${esc(r.id)}.md</option>`).join('');
   if (list.length) sel.value = list[list.length - 1].id;
 }
 

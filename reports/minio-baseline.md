@@ -1,12 +1,12 @@
-# MinIO 基线压测报告（4×4 SSD，RELEASE.2025-09-07）
+# MinIO baseline benchmark (4x4 SSD, RELEASE.2025-09-07)
 
-- **日期**: 2026-11-21（15:26–19:01 UTC，30/30 轮零失败）
-- **被测软件**: MinIO **RELEASE.2025-09-07T16-13-09Z**（社区版，GitHub releases amd64 deb 安装）
-- **环境**: pf 4×4：rustfs-node1-4 × 4×200G SSD（PremiumV2，单盘 5000 IOPS / 150 MBps，Host caching None），AMD EPYC 9V45 · 4 vCPU · 7.7 GiB RAM/节点，XFS，16-drive EC set（EC:4 默认）
-- **测试工具**: warp v1.8.2（d9f7173e8c9b），单客户端，64 并发
-- **方法**: GET/PUT/Mixed × 10 sizes（1KiB–64MiB）× 5 min/轮 × 60s 间隔 × 2500 staged GET objects
+- **Date**: 2026-11-21 (15:26-19:01 UTC, 30/30 rounds, zero failures)
+- **Software under test**: MinIO **RELEASE.2025-09-07T16-13-09Z** (community edition, installed from the GitHub releases amd64 deb)
+- **Environment**: pf 4×4: rustfs-node1-4 × 4×200G SSD (PremiumV2, 5000 IOPS / 150 MBps per disk, Host caching None), AMD EPYC 9V45, 4 vCPU, 7.7 GiB RAM per node, XFS, 16-drive EC set (EC:4 default)
+- **Benchmark tool**: warp v1.8.2 (d9f7173e8c9b), single client, concurrency 64
+- **Method**: GET/PUT/Mixed × 10 sizes (1KiB–64MiB) × 5 min/round × 60s interval × 2500 staged GET objects
 
-## 1. Version 信息
+## 1. Version info
 
 ```
 $ minio --version
@@ -21,7 +21,7 @@ $ warp version
 warp version v1.8.2 - d9f7173e8c9b
 ```
 
-## 2. 配置信息（/etc/default/minio，4 节点一致）
+## 2. Configuration (/etc/default/minio, identical on all 4 nodes)
 
 ```ini
 MINIO_ROOT_USER=minioadmin
@@ -31,9 +31,9 @@ MINIO_OPTS="--address :9000 --console-address :9001"
 MINIO_BROWSER="on"
 ```
 
-（MINIO_STORAGE_CLASS_STANDARD 未设置 = 默认；16-drive EC set 默认 parity 为 EC:4。凭据为专用压测集群凭据，非互联网暴露。）
+(MINIO_STORAGE_CLASS_STANDARD is unset, which means the default. A 16-drive EC set defaults to parity EC:4. Credentials are for a dedicated benchmark cluster and are not exposed to the internet.)
 
-压测启动命令：
+Benchmark launch command:
 
 ```bash
 cd /root/minio-bench && \
@@ -74,7 +74,7 @@ setsid nohup bash rustfs_performance_testing.sh > run.log 2>&1 < /dev/null &
 | 32MiB | 846.26 MiB/s | 26.45 | 2422.7ms | 2393.0ms | 2994.7ms | 3562.8ms | 1.416s | 2.27s | 3.059s |
 | 64MiB | 845.69 MiB/s | 13.21 | 4845.6ms | 4832.2ms | 5916.9ms | 6967.6ms | 2.778s | 4.412s | 6.545s |
 
-## 5. MIXED Results（warp 默认混合：GET/PUT/DELETE/STAT）
+## 5. MIXED Results (warp default mix: GET/PUT/DELETE/STAT)
 
 | Object Size | Total Throughput | Total obj/s | GET Avg Latency | PUT Avg Latency |
 |-------------|------------------|-------------|-----------------|-----------------|
@@ -89,11 +89,11 @@ setsid nohup bash rustfs_performance_testing.sh > run.log 2>&1 < /dev/null &
 | 32MiB | 2163.26 MiB/s | 112.69 | 312.9ms | 2267.0ms |
 | 64MiB | 2122.93 MiB/s | 55.27 | 755.3ms | 4413.3ms |
 
-## 6. 复测记录（2026-12-06，环境重置后）
+## 6. Retest record (2026-12-06, after environment reset)
 
-2026-12-06 在同一套环境（VMSS 重建后）以相同方法复测 GET 1KiB–32MiB 共 9 轮（其余 21 轮因切换测试对象中断，数据完整可用部分如下）：
+On 2026-12-06, after the same environment was rebuilt (VMSS rebuilt), GET 1KiB–32MiB was retested with the same method for 9 rounds (the other 21 rounds were interrupted while switching the test target; the complete usable portion is below):
 
-| GET | 重置前（11-21） | 重置后（12-06） | 差异 |
+| GET | Before reset (11-21) | After reset (12-06) | Difference |
 |---|---|---|---|
 | 1KiB | 8.88 MiB/s | 8.43 MiB/s | -5% |
 | 4KiB | 34.66 MiB/s | 33.55 MiB/s | -3% |
@@ -103,9 +103,9 @@ setsid nohup bash rustfs_performance_testing.sh > run.log 2>&1 < /dev/null &
 | 4MiB | 7145.57 MiB/s | 7031.39 MiB/s | -2% |
 | 8MiB | 6640.45 MiB/s | 5801.18 MiB/s | -13% |
 
-重置前后差异为 -2~-5%（噪声级），证实环境在 VMSS 重建前后保持一致，可作为 rustfs 对比的稳定基线。
+The difference before and after the reset is -2~-5% (noise). This confirms the environment stayed consistent across the VMSS rebuild and can be used as a stable baseline for RustFS comparisons.
 
-## 7. 原始数据
+## 7. Raw data
 
-- pf 跳板机 `/root/minio-bench/results-minio-retest-4x4/`（30 轮 warp 全量输出 + summary.tsv/md + master.log + ENVIRONMENT_RECORD.txt）
-- 2026-12-06 复测（部分）：`/root/minio-bench/results-minio-retest-4x4-PRESET/`
+- pf jump host `/root/minio-bench/results-minio-retest-4x4/` (full warp output for 30 rounds + summary.tsv/md + master.log + ENVIRONMENT_RECORD.txt)
+- 2026-12-06 retest (partial): `/root/minio-bench/results-minio-retest-4x4-PRESET/`

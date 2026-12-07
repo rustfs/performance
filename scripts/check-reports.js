@@ -48,8 +48,21 @@ for (const file of files) {
   }
 }
 
+const reportsDir = path.join(root, 'reports');
+if (fs.existsSync(reportsDir)) {
+  const cjk = /[\u3400-\u9FFF\uF900-\uFAFF\u3040-\u30FF\u3000-\u303F\uFF00-\uFFEF]/;
+  for (const name of fs.readdirSync(reportsDir)) {
+    if (!name.endsWith('.md')) continue;
+    const text = fs.readFileSync(path.join(reportsDir, name), 'utf8');
+    if (cjk.test(text)) {
+      console.error(`reports/${name}: report markdown must be English (CJK character found)`);
+      failed += 1;
+    }
+  }
+}
+
 if (failed) {
-  console.error(`\n${failed} sensitive match(es).`);
+  console.error(`\n${failed} check(s) failed.`);
   process.exit(1);
 }
 console.log(`checked ${files.length} files`);

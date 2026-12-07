@@ -70,7 +70,7 @@ The builder reads the first GET, PUT, and MIXED table. Headings can be `## GET R
 | --- | --- | --- | --- | --- |
 | 1MiB | 396.93 MiB/s | 661.51 | 50.4ms | 323.5ms |
 
-## RustFS version
+## Version info
 
 ```text
 rustfs @759e104
@@ -86,13 +86,13 @@ git status   :
 ```
 ````
 
-The sample version above is the real `rustfs --version` text from `reports/2026-08-29.md`.
+`## Version info` is optional. A numbered heading such as `## 1. Version info` is the same section. Put the command output in one or more fenced blocks (or as plain text) under that heading and stop at the next heading. The page copies that section into the Version info code block and does not keep a separate version table. `## RustFS version` is accepted as the same section. If the heading is missing, the page says "Version info not recorded for this run."
 
-`## RustFS version` is optional. Paste the stdout of `rustfs --version` and nothing else. The page shows that block when the fence starts with `rustfs` and includes `build time` or `git commit`. It does not fill in a version from a package name or a commit mentioned in prose.
+Every file in `reports/` must be English. `npm test` fails if a report contains CJK characters. Keep numbers, units, and the table layout unchanged when translating a report.
 
-The nightly workflow in `rustfs/rustfs` (`.github/workflows/rustfs-performance-test.yml`) already collects this. "Collect RustFS version info" runs `rustfs --version`, and "Upload report to dashboard" appends the `## RustFS version` fence to `reports/YYYY-MM-DD.md` before the contents API PUT. That PUT still targets `repos/rustfs/dashboard/contents/reports/<date>.md`. Future nightlies on this site include the version once that same step writes `repos/rustfs/performance/contents/reports/<date>.md`.
+The nightly workflow in `rustfs/rustfs` (`.github/workflows/rustfs-performance-test.yml`) collects `rustfs --version`. Point its report upload at `repos/rustfs/performance/contents/reports/<date>.md` and place that output under `## Version info`.
 
-Do not put hostnames, IP addresses, access keys, or jump-host paths in these files. `npm test` fails the build if it finds them.
+Do not put hostnames, IP addresses, access keys, or jump-host paths in these files. `npm test` fails the build if it finds them outside `reports/`.
 
 Charts use one scale, start at zero, and draw RustFS in Signal Blue. MinIO is grey. The numbers are whatever the report recorded. They are not normalized across hardware.
 

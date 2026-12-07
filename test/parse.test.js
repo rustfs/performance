@@ -203,5 +203,6 @@ test('published reports parse and keep their set', () => {
   assert.equal(baseline.put.length, 10);
   assert.equal(baseline.mixed.length, 10);
   assert.equal(baseline.get.find(row => row.size === '1KiB').throughput_mib, 8.88);
-  assert.equal(baseline.version, null);
+  assert.match(baseline.version, /minio version RELEASE\.2025-09-07T16-13-09Z/);
+  assert.match(baseline.version, /warp version v1\.8\.2/);
 });

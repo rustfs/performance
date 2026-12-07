@@ -174,25 +174,38 @@ function kindOf(title, filename) {
   return 'snapshot';
 }
 
-function looksLikeRustfsVersion(body) {
-  const text = String(body || '').replace(/^[ ]{2}/gm, '').trim();
-  if (!/^rustfs\b/im.test(text)) return false;
-  return /build time\s*:/i.test(text) || /git commit\s*:/i.test(text);
+function isVersionHeading(title) {
+  const t = String(title).replace(/^\d+\.\s*/, '').trim();
+  return /^version info$/i.test(t) || /^rustfs version$/i.test(t);
 }
 
 function extractVersion(text) {
+  const lines = String(text).split('\n');
+  let start = -1;
+  for (let i = 0; i < lines.length; i++) {
+    const heading = lines[i].match(/^#{1,6}\s+(.+)$/);
+    if (heading && isVersionHeading(heading[1])) {
+      start = i + 1;
+      break;
+    }
+  }
+  if (start < 0) return null;
+  const section = [];
+  for (let i = start; i < lines.length; i++) {
+    if (/^#{1,6}\s+/.test(lines[i])) break;
+    section.push(lines[i]);
+  }
+  const sectionText = section.join('\n');
   const fences = [];
   const re = /```[a-z]*\n([\s\S]*?)```/gi;
   let match;
-  while ((match = re.exec(text))) {
+  while ((match = re.exec(sectionText))) {
     const body = match[1].replace(/^[ ]{2}/gm, '').trim();
-    if (!looksLikeRustfsVersion(body)) continue;
-    const before = text.slice(0, match.index);
-    const heading = before.match(/#{1,6}[^\n]*(?:version|版本)[^\n]*\s*$/i);
-    fences.push({ body, preferred: Boolean(heading) });
+    if (body) fences.push(body);
   }
-  const chosen = fences.find(f => f.preferred) || fences[0];
-  return chosen ? chosen.body : null;
+  if (fences.length) return fences.join('\n\n');
+  const plain = sectionText.trim();
+  return plain || null;
 }
 
 function parseReport(text, filename) {
