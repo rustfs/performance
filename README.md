@@ -106,4 +106,12 @@ Charts use one scale, start at zero, and draw RustFS in Signal Blue. MinIO is gr
 
 ## Design
 
-Signal Blue `#0062FF`, Ink `#0B0E14`, Paper `#F4F6F9`, square corners, Archivo for headlines and numerals, Geist for text, Geist Mono for labels. The wordmark and favicon are the official SVG files. The footer stripe is the EC 4+2 mark (four Signal squares, two Oxide squares) and is the only Oxide on the page.
+The rules that keep the site on-brand are in [`AGENTS.md`](AGENTS.md), and `npm test` enforces them through `scripts/check-design.js`. For UI changes, follow `.claude/skills/performance-ui/SKILL.md`: run `npm run fixture` for sample data, take screenshots in light, dark and at phone width, then run `npm run build` to restore the real index.
+
+The site follows the RustFS Design System v1.0 ([design.rustfs.com](https://design.rustfs.com/en/), `DESIGN.md`). It uses Signal Blue `#0062FF`, Ink `#0B0E14` and Paper `#F4F6F9`, with square corners, 1px rules and no shadows. Light and dark themes come from the design system's semantic tokens. The header icon cycles through system, light and dark, and the choice is stored in `localStorage` (`rfs-theme`).
+
+- Type: Archivo at 112% width for headlines, Geist for text, and Geist Mono for labels and **every number** (KPI tiles, tables, chart ticks, tooltips, deltas). Geist Mono's digits all have the same width, so columns line up. Fonts are variable WOFF2 files (Latin subset) in `src/fonts/`.
+- Charts use one zero-based scale. Panel titles state the finding, and every chart carries a source line (tool, concurrency, date, report file). RustFS is Signal Blue. A second RustFS run is a strong neutral grey and MinIO is a light grey. Latency percentiles use tints of the report's own colour (P50 dashed).
+- Trends plot one slot per calendar day, so a night without a report shows as a gap in the line.
+- Controls follow the guide: underline tabs for GET / PUT / MIXED, segmented controls with a foreground fill for exclusive options, and selects for long lists.
+- The wordmark and favicon are the official SVG files. The footer stripe is the EC 4+2 mark (four Signal squares, two Oxide squares) and is the only Oxide on the page.
