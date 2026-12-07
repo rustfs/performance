@@ -26,7 +26,7 @@ The site implements the RustFS Design System v1.0: https://design.rustfs.com/en/
 
 **Shape and depth.** Every corner is square (radius 0). Layers are separated by 1px borders and tonal surfaces. No drop shadows (overlays only, via `--overlay-shadow`), gradients, glows, blur or glassmorphism.
 
-**Colour.** Use only the token colours defined at the top of `src/style.css` and in `theme()` in `src/app.js`. Signal Blue `#0062FF` is the only brand blue and always means RustFS. Comparison runs are neutral greys, and MinIO is the lighter grey. Oxide `#FF5E14` appears once, in the footer EC 4+2 stripe; it is never used in charts, for errors or for emphasis. Status colours (success, warning, danger) always come with text or an arrow, never colour alone. Light and dark themes both use the semantic variables (`--foreground`, `--muted`, `--border`, `--card`, …), so never hard-code a light-only value.
+**Colour.** Use only the token colours defined at the top of `src/style.css` and in `theme()` in `src/app.js`. Signal Blue `#0062FF` is the only brand blue and always means RustFS. MinIO always uses Teal `#00AEAE` (chart-3, `--minio`): in its own report, as the Compare reference, in chips and in legends. A report viewed alone keeps its identity colour, never grey, so a single-report page is not washed out. In Compare, the older RustFS run is a strong neutral grey ("before"). Never draw MinIO in blue. Oxide `#FF5E14` appears once, in the footer EC 4+2 stripe; it is never used in charts, for errors or for emphasis. Status colours (success, warning, danger) always come with text or an arrow, never colour alone. Light and dark themes both use the semantic variables (`--foreground`, `--muted`, `--border`, `--card`, …), so never hard-code a light-only value.
 
 **Type.**
 - Archivo at 112% width is used **only for `h1`/`h2` headlines**.
@@ -41,7 +41,7 @@ The site implements the RustFS Design System v1.0: https://design.rustfs.com/en/
 - No pie, doughnut, radar or 3D charts, and no rounded bars.
 - Markers are square.
 - The panel title states the finding, and a `.source` line gives the tool, concurrency, date and report file.
-- RustFS series use Signal Blue and its tints (latency percentiles: P50 dashed light tint, P90 Signal, P99 deep tint).
+- Latency percentiles use the report's own hue: RustFS uses Signal tints (P50 dashed light tint, P90 Signal, P99 deep tint), and MinIO uses Teal at 40%/60%/100% opacity.
 - Trends use one slot per calendar day, so a missing night is a visible gap.
 
 **Components.** Reuse the existing ones: `.tile`, `.panel`, `.tabs` (2px Signal underline), `.segmented` (selected segment filled with the foreground colour, never blue), `.select`, `.chip`, `.spec`, `.table-wrap` (mono uppercase headers, right-aligned tabular numbers, 40px rows, no zebra stripes), `.code` (always Ink, with a copy button), `.empty` (dashed border, outline shard matrix, one action), `.alert`. Icons are drawn on a 24px grid with a 1.5px stroke, square caps and `currentColor`. Use the official wordmark SVGs only; never type "RUSTFS" as text.

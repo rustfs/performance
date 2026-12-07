@@ -91,6 +91,16 @@ for (const file of js) {
   }
 }
 
+// MinIO keeps its Teal identity colour; it is never Signal Blue and never washed-out grey.
+const appJs = path.join(src, 'app.js');
+if (fs.existsSync(appJs)) {
+  const text = read(appJs);
+  if (!/minio:\s*'#00AEAE'/.test(text)) fail(appJs, 1, 'identity', "theme() must define minio: '#00AEAE' (Teal, chart-3)");
+  for (const m of text.matchAll(/minio\s*\?\s*t\.(\w+)/g)) {
+    if (!/^(minio|tealTones)$/.test(m[1])) fail(appJs, lineOf(text, m.index), 'identity', `MinIO drawn with t.${m[1]}; use t.minio or t.tealTones`);
+  }
+}
+
 // 3. Numbers are set in Geist Mono; Archivo is for headlines only.
 const style = path.join(src, 'style.css');
 if (fs.existsSync(style)) {

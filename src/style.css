@@ -46,6 +46,7 @@
   --warning: #A06604;
   --danger: #C51B32;
   --parity: var(--oxide-500);
+  --minio: #00AEAE; /* chart-3 Teal: MinIO's identity colour in every view */
   --selection: var(--blue-100);
   --stage: var(--n-950);
   --overlay-shadow: 0 24px 48px -16px rgba(11, 14, 20, 0.28);
@@ -123,7 +124,7 @@ a:hover { text-decoration-color: currentColor; }
 code { font-family: var(--font-mono); font-size: 0.9em; }
 [hidden] { display: none !important; }
 .nowrap { white-space: nowrap; }
-.u { text-transform: none; letter-spacing: 0.02em; }
+.u { text-transform: none; letter-spacing: 0.02em; white-space: nowrap; }
 
 .container { width: min(100% - 2 * var(--gutter), 1240px); margin-inline: auto; }
 
@@ -264,7 +265,7 @@ svg .fill { fill: currentColor; stroke: none; }
 .key { width: 8px; height: 8px; flex: 0 0 auto; }
 .key-a { background: var(--series-a, var(--n-700)); }
 .key-b { background: var(--brand); }
-.key-ref { background: var(--series-ref, var(--n-400)); }
+.key-ref { background: var(--minio); }
 .picker { display: flex; gap: 8px; }
 .picker .select { flex: 1; min-width: 0; }
 .swap { align-self: flex-end; }
@@ -338,7 +339,7 @@ h1.finding { font-size: 30px; line-height: 1.15; font-weight: 700; }
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .chip .mark { width: 8px; height: 8px; flex: 0 0 auto; background: var(--brand); }
-.chip .mark-neutral { background: var(--n-500); }
+.chip .mark-minio { background: var(--minio); }
 .chip-link { color: var(--link); text-decoration: none; transition: border-color var(--d-fast) var(--ease-standard); }
 .chip-link:hover { border-color: currentColor; }
 .chip-link svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; }
@@ -375,7 +376,8 @@ h1.finding { font-size: 30px; line-height: 1.15; font-weight: 700; }
 }
 .tiles:empty { display: none; }
 .tile { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 20px 24px 18px; background: var(--card); }
-.tile-label { font-size: 11px; display: flex; align-items: center; gap: 8px; }
+.tile-label { font-size: 11px; display: flex; align-items: flex-start; gap: 8px; }
+.tile-label .key { margin-top: 2px; }
 .tile-label .key { width: 8px; height: 8px; }
 .tile-value { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .tile-value b {
