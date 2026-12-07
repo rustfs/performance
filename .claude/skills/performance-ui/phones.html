@@ -1,0 +1,13 @@
+<!doctype html>
+<!-- Three 390px phone frames side by side. Serve this directory on another port, then:
+     screenshot.sh "http://localhost:3457/phones.html?a=%23report&b=%23compare&c=%23trends" out.png 1210 2400 light -->
+<html><body style="margin:0;display:flex;gap:20px;background:#9AA0AC">
+<iframe id="a" title="phone a" style="width:390px;height:2400px;border:0"></iframe>
+<iframe id="b" title="phone b" style="width:390px;height:2400px;border:0"></iframe>
+<iframe id="c" title="phone c" style="width:390px;height:2400px;border:0"></iframe>
+<script>
+const q = new URLSearchParams(location.search);
+const site = q.get('site') || 'http://localhost:3456/';
+['a', 'b', 'c'].forEach(id => { const v = q.get(id); const f = document.getElementById(id); if (v) f.src = site + v; else f.remove(); });
+</script>
+</body></html>
