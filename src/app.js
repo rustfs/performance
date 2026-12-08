@@ -327,6 +327,20 @@ function optionLabel(r) {
   const title = r.title.length > 72 ? `${r.title.slice(0, 70)}…` : r.title;
   return isDate(r.date) ? `${r.date} · ${title}` : title;
 }
+/* Compare column stamp. A YYYY-MM-DD file name is that date. Any other
+   report uses its run date. MinIO baselines are identified by the short
+   file name (minio-baseline), even when the write-up records a date. */
+function columnStamp(r) {
+  if (!r) return '';
+  const id = String(r.id || '').replace(/\.md$/, '');
+  if (isDate(id)) return id;
+  if (r.kind !== 'minio' && isDate(r.date)) return r.date;
+  return id;
+}
+function columnHead(letter, report) {
+  const stamp = columnStamp(report);
+  return stamp ? `${letter} <span class="u">(${esc(stamp)})</span>` : letter;
+}
 function sourceUrl(r) { return `${REPO}/blob/main/reports/${encodeURIComponent(r.id)}.md`; }
 function safeGithub(url) {
   if (!url) return null;
@@ -1042,7 +1056,7 @@ function compareTable(sizes, a, b, ref, op) {
   }));
   const sub = [];
   ordered.forEach(() => {
-    sub.push(`<th class="num group-start" scope="col">A</th><th class="num" scope="col">B</th><th class="num" scope="col">Change</th>`);
+    sub.push(`<th class="num group-start" scope="col">${columnHead('A', a)}</th><th class="num" scope="col">${columnHead('B', b)}</th><th class="num" scope="col">Change</th>`);
     if (ref) sub.push('<th class="num" scope="col">Ref</th>');
   });
   const body = sizes.map(size => {
