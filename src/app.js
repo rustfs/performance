@@ -316,55 +316,8 @@ function headlineSize(sizes) {
   return sizes[Math.floor((sizes.length - 1) / 2)] || null;
 }
 
-/* Shown everywhere a report is named. The file id stays minio-baseline. */
-function displayTitle(r) {
-  if (!r) return '';
-  if (r.kind === 'minio') return 'MinIO Baseline';
-  return r.title;
-}
-function legend(r) {
-  if (!r) return '';
-  if (r.kind === 'nightly') return r.date;
-  if (r.kind === 'minio') return displayTitle(r);
-  return r.title.length > 40 ? `${r.title.slice(0, 38)}…` : r.title;
-}
-/* The Compare reference series. The MinIO baseline is "MinIO"; any other reference keeps its own label. */
-function referenceLabel(r) {
-  if (!r) return '';
-  if (r.kind === 'minio') return 'MinIO';
-  return selectLabel(r);
-}
-/* Short name used in every report select and in the Compare A/B column headers.
-   Nightly: the run date. MinIO: "MinIO Baseline". Release: Release- plus the
-   version (Release-1-0-7, Release-1-0-5-preview-1), or the file name when it
-   already starts with Release and no version is recorded. */
-function releaseVersion(r) {
-  const blob = `${r.title || ''}\n${r.software || ''}\n${r.version || ''}`;
-  const m = blob.match(/Release\s+(\d+\.\d+(?:[.\-][\w-]+)*)/i) || blob.match(/\brustfs\s+(\d+\.\d+(?:[.\-][\w-]+)*)/i);
-  return m ? m[1] : '';
-}
-function releaseName(r) {
-  const id = String(r.id || '').replace(/\.md$/, '');
-  const version = releaseVersion(r);
-  const derived = version ? `Release-${version.replace(/\./g, '-')}` : '';
-  // A file named Release-1-0-5.md whose version is 1.0.5-preview.1 keeps the
-  // preview suffix. A file name that already matches the version is used as-is.
-  if (id.startsWith('Release')) {
-    if (derived && derived !== id && derived.startsWith(id)) return derived;
-    return id;
-  }
-  return derived || id;
-}
-function selectLabel(r) {
-  if (!r) return '';
-  if (r.kind === 'minio') return 'MinIO Baseline';
-  if (r.kind === 'nightly') return isDate(r.date) ? r.date : String(r.id || '').replace(/\.md$/, '');
-  return releaseName(r);
-}
-function optionLabel(r) { return selectLabel(r); }
-function columnStamp(r) { return selectLabel(r); }
 function columnHead(letter, report) {
-  const stamp = columnStamp(report);
+  const stamp = shortLabel(report);
   return stamp ? `${letter} <span class="u">(${esc(stamp)})</span>` : letter;
 }
 function sourceUrl(r) { return `${REPO}/blob/main/reports/${encodeURIComponent(r.id)}.md`; }
@@ -708,7 +661,7 @@ function renderReport() {
   // Every report select uses the short label: a date, a release name, or MinIO Baseline.
   const sel = $('report-select');
   const newest = list.slice().reverse();
-  const pickerLabel = selectLabel;
+  const pickerLabel = shortLabel;
   if (state.kind === 'nightly') {
     const months = [...new Set(newest.map(r => r.date.slice(0, 7)))];
     sel.innerHTML = months.map(m => `<optgroup label="${esc(m)}">${newest.filter(r => r.date.startsWith(m)).map(r => `<option value="${esc(r.id)}">${esc(pickerLabel(r))}</option>`).join('')}</optgroup>`).join('');
@@ -733,7 +686,8 @@ function renderReport() {
   const path = $('report-path');
   path.innerHTML = `<a href="${sourceUrl(report)}">reports/${esc(report.id)}.md</a>`;
   $('report-eyebrow').textContent = `Report · ${kindLabel(report.kind, true)}`;
-  $('report-title').innerHTML = headline(displayTitle(report));
+  $('report-title').innerHTML = headline(shortLabel(report));
+  document.title = `${shortLabel(report)} · Reports · RustFS performance`;
   const run = safeGithub(report.run_url);
   const chips = [
     `<span class="chip"><i class="mark${minio ? ' mark-minio' : ''}" aria-hidden="true"></i>${esc(kindLabel(report.kind, true))}</span>`,
@@ -955,7 +909,7 @@ async function copyVersion() {
 function compareOptions(includeNone) {
   const groups = KINDS.map(k => [k.long, reportsOf(k.id).slice().reverse()]);
   return (includeNone ? '<option value="">None</option>' : '') + groups.map(([label, list]) => (list.length
-    ? `<optgroup label="${esc(label)}">${list.map(r => `<option value="${esc(r.id)}">${esc(optionLabel(r))}</option>`).join('')}</optgroup>`
+    ? `<optgroup label="${esc(label)}">${list.map(r => `<option value="${esc(r.id)}">${esc(shortLabel(r))}</option>`).join('')}</optgroup>`
     : '')).join('');
 }
 
@@ -990,7 +944,7 @@ function renderCompare() {
     empty.innerHTML = emptyState({
       title: 'Compare needs two reports',
       text: only
-        ? `One report is published so far: ${esc(displayTitle(only))}. A second run, such as a RustFS nightly build, unlocks the side-by-side view.`
+        ? `One report is published so far: ${esc(shortLabel(only))}. A second run, such as a RustFS nightly build, unlocks the side-by-side view.`
         : 'No reports are published yet. Add Markdown files under reports/ and run the build.',
       href: only ? `#report?kind=${only.kind}&id=${encodeURIComponent(only.id)}` : null,
       action: 'Open the report',
@@ -1055,24 +1009,25 @@ function renderCompare() {
   // Finding
   let finding;
   if (a === b) finding = 'Report A and report B are the same run. Pick two different runs.';
-  else if (d == null) finding = `${OP} ${m.name} for ${legend(b)} and ${legend(a)}`;
-  else if (Math.abs(d) <= 1) finding = `At ${sizeText(hs)}, ${OP} ${m.name} of ${legend(b)} is within 1% of ${legend(a)}`;
-  else finding = `At ${sizeText(hs)}, ${OP} ${m.name} of ${legend(b)} is ${fmt(Math.abs(d), 1)}% ${d > 0 ? 'higher' : 'lower'} than ${legend(a)}`;
+  else if (d == null) finding = `${OP} ${m.name} for ${shortLabel(b)} and ${shortLabel(a)}`;
+  else if (Math.abs(d) <= 1) finding = `At ${sizeText(hs)}, ${OP} ${m.name} of ${shortLabel(b)} is within 1% of ${shortLabel(a)}`;
+  else finding = `At ${sizeText(hs)}, ${OP} ${m.name} of ${shortLabel(b)} is ${fmt(Math.abs(d), 1)}% ${d > 0 ? 'higher' : 'lower'} than ${shortLabel(a)}`;
   $('compare-finding').innerHTML = headline(finding);
   $('compare-eyebrow').innerHTML = lbl(`${OP} · ${m.unit}`);
-  $('compare-meta').textContent = `B relative to A, matched by object size on one zero-based scale.${ref ? ` ${referenceLabel(ref)} is drawn in red as a reference.` : ''} Each report keeps its own environment; check the setup of each before reading a gap as a regression.`;
+  $('compare-meta').textContent = `B relative to A, matched by object size on one zero-based scale.${ref ? ` ${shortLabel(ref)} is drawn in red as a reference.` : ''} Each report keeps its own environment; check the setup of each before reading a gap as a regression.`;
+  document.title = `${seriesLegend(a, 'A')} vs ${seriesLegend(b, 'B')} · Compare · RustFS performance`;
 
   renderOpTabs('compare-ops', 'compare', counts);
 
   const sep = '<span class="sep">·</span>';
   const tiles = [
-    tile({ label: `A · ${legend(a)}`, key: key(a), value: fmtAuto(va), unit: m.unit, missing: va == null, foot: `${OP}${sep}${esc(sizeText(hs || '—'))}` }),
-    tile({ label: `B · ${legend(b)}`, key: key(b), value: fmtAuto(vb), unit: m.unit, missing: vb == null, foot: `${OP}${sep}${esc(sizeText(hs || '—'))}` }),
+    tile({ label: seriesLegend(a, 'A'), key: key(a), value: fmtAuto(va), unit: m.unit, missing: va == null, foot: `${OP}${sep}${esc(sizeText(hs || '—'))}` }),
+    tile({ label: seriesLegend(b, 'B'), key: key(b), value: fmtAuto(vb), unit: m.unit, missing: vb == null, foot: `${OP}${sep}${esc(sizeText(hs || '—'))}` }),
     tile({ label: 'Change · B vs A', value: `<span class="${info.cls}">${info.text}</span>`, missing: d == null, foot: info.word ? `${m.higher ? 'Higher' : 'Lower'} is better${sep}${info.word}` : 'Needs both values' }),
   ];
   if (ref) {
     const vr = valueAt(ref, op, hs, state.metric);
-    tiles.push(tile({ label: `Ref · ${legend(ref)}`, key: key(ref), value: fmtAuto(vr), unit: m.unit, missing: vr == null, foot: `${OP}${sep}${esc(sizeText(hs || '—'))}` }));
+    tiles.push(tile({ label: `Ref · ${shortLabel(ref)}`, key: key(ref), value: fmtAuto(vr), unit: m.unit, missing: vr == null, foot: `${OP}${sep}${esc(sizeText(hs || '—'))}` }));
   } else {
     tiles.push(tile({ label: 'Object sizes', value: String(shared.length), unit: `of ${sizes.length}`, foot: 'Measured in both A and B' }));
   }
@@ -1083,13 +1038,13 @@ function renderCompare() {
   $('compare-eyebrow-2').innerHTML = lbl(`${m.name} · ${m.unit}`);
   $('compare-title').textContent = title;
   $('compare-legend').innerHTML = legendHtml([
-    { label: `A · ${legend(a)}`, color: key(a) },
-    { label: `B · ${legend(b)}`, color: key(b) },
-    ...(ref ? [{ label: referenceLabel(ref), color: key(ref) }] : []),
+    { label: seriesLegend(a, 'A'), color: key(a) },
+    { label: seriesLegend(b, 'B'), color: key(b) },
+    ...(ref ? [{ label: seriesLegend(ref, 'ref'), color: key(ref) }] : []),
   ]);
   $('compare-source').innerHTML = sourceLine(series);
   sizePlot('compare-chart', sizes.length, series.length);
-  const barLabel = r => (ref && r === ref ? referenceLabel(r) : legend(r));
+  const barLabel = r => (ref && r === ref ? seriesLegend(r, 'ref') : r === a ? seriesLegend(r, 'A') : seriesLegend(r, 'B'));
   const main = makeChart('compare-chart', {
     type: 'bar',
     data: { labels: sizes, datasets: series.map(r => barSet(barLabel(r), sizes.map(s => valueAt(r, op, s, state.metric)), key(r))) },
@@ -1205,9 +1160,9 @@ function renderTrends() {
 
   let finding;
   if (!last) finding = `No nightly ${OP} points at ${sizeText(size)} for this metric`;
-  else if (!prev) finding = `${subject}: ${fmtAuto(last.v)} ${m.unit} on ${last.r.date}, the only nightly point so far`;
-  else if (Math.abs(d) <= 1) finding = `${subject} holds at ${fmtAuto(last.v)} ${m.unit} on ${last.r.date}, within 1% of the previous night`;
-  else finding = `${subject} is ${fmtAuto(last.v)} ${m.unit} on ${last.r.date}, ${fmt(Math.abs(d), 1)}% ${d > 0 ? 'higher' : 'lower'} than the previous night`;
+  else if (!prev) finding = `${subject}: ${fmtAuto(last.v)} ${m.unit} on ${shortLabel(last.r)}, the only nightly point so far`;
+  else if (Math.abs(d) <= 1) finding = `${subject} holds at ${fmtAuto(last.v)} ${m.unit} on ${shortLabel(last.r)}, within 1% of the previous night`;
+  else finding = `${subject} is ${fmtAuto(last.v)} ${m.unit} on ${shortLabel(last.r)}, ${fmt(Math.abs(d), 1)}% ${d > 0 ? 'higher' : 'lower'} than the previous night`;
   $('trend-finding').innerHTML = headline(finding);
   $('trend-eyebrow').innerHTML = lbl(`${OP} · ${sizeText(size)} · ${series.length} ${series.length === 1 ? 'night' : 'nights'}`);
 
@@ -1217,10 +1172,10 @@ function renderTrends() {
   const lo = points.reduce((x, p) => (!x || p.v < x.v ? p : x), null);
   const hi = points.reduce((x, p) => (!x || p.v > x.v ? p : x), null);
   $('trend-tiles').innerHTML = [
-    tile({ label: 'Latest', value: fmtAuto(last?.v), unit: m.unit, missing: !last, foot: last ? last.r.date : 'No data' }),
-    tile({ label: 'Vs previous night', value: `<span class="${info.cls}">${info.text}</span>`, missing: d == null, foot: prev ? `${prev.r.date}${sep}${fmtAuto(prev.v)} ${m.unit}` : 'Needs two nights' }),
-    tile({ label: 'Lowest', value: fmtAuto(lo?.v), unit: m.unit, missing: !lo, foot: lo ? lo.r.date : 'No data' }),
-    tile({ label: 'Highest', value: fmtAuto(hi?.v), unit: m.unit, missing: !hi, foot: hi ? hi.r.date : 'No data' }),
+    tile({ label: 'Latest', value: fmtAuto(last?.v), unit: m.unit, missing: !last, foot: last ? shortLabel(last.r) : 'No data' }),
+    tile({ label: 'Vs previous night', value: `<span class="${info.cls}">${info.text}</span>`, missing: d == null, foot: prev ? `${shortLabel(prev.r)}${sep}${fmtAuto(prev.v)} ${m.unit}` : 'Needs two nights' }),
+    tile({ label: 'Lowest', value: fmtAuto(lo?.v), unit: m.unit, missing: !lo, foot: lo ? shortLabel(lo.r) : 'No data' }),
+    tile({ label: 'Highest', value: fmtAuto(hi?.v), unit: m.unit, missing: !hi, foot: hi ? shortLabel(hi.r) : 'No data' }),
   ].join('');
 
   const title = `${subject} per nightly run`;
@@ -1228,7 +1183,7 @@ function renderTrends() {
   $('trend-title').textContent = title;
   const first = series[0];
   const missingNights = days.length - series.length;
-  $('trend-source').innerHTML = `Source · ${missingNights > 0 ? `${missingNights} ${missingNights === 1 ? 'night' : 'nights'} without a report · ` : ''}${series.length} nightly ${series.length === 1 ? 'report' : 'reports'} · <span class="nowrap">${first.date} to ${series[series.length - 1].date}</span> · <a href="${REPO}/tree/main/reports">reports/</a>`;
+  $('trend-source').innerHTML = `Source · ${missingNights > 0 ? `${missingNights} ${missingNights === 1 ? 'night' : 'nights'} without a report · ` : ''}${series.length} nightly ${series.length === 1 ? 'report' : 'reports'} · <span class="nowrap">${shortLabel(first)} to ${shortLabel(series[series.length - 1])}</span> · <a href="${REPO}/tree/main/reports">reports/</a>`;
   const t = theme();
   const chart = makeChart('trend-chart', {
     type: 'line',
@@ -1243,7 +1198,7 @@ function renderTrends() {
     for (let j = i - 1; j >= 0; j--) { if (values[j] != null) { p = values[j]; break; } }
     const di = deltaInfo(pct(p, v), m.higher);
     const run = safeGithub(r.run_url);
-    return `<tr><td><a href="#report?kind=nightly&id=${encodeURIComponent(r.id)}&op=${op}">${esc(r.date)}</a></td><td class="num">${fmtCell(v, m.digits)}</td><td class="num ${di.cls}">${di.text}</td><td>${run ? `<a href="${esc(run)}">Run</a>` : '<span class="dim">—</span>'}</td></tr>`;
+    return `<tr><td><a href="#report?kind=nightly&id=${encodeURIComponent(r.id)}&op=${op}">${esc(shortLabel(r))}</a></td><td class="num">${fmtCell(v, m.digits)}</td><td class="num ${di.cls}">${di.text}</td><td>${run ? `<a href="${esc(run)}">Run</a>` : '<span class="dim">—</span>'}</td></tr>`;
   }).reverse().join('');
   $('trend-table').innerHTML = `<table><thead><tr><th scope="col">Date</th><th class="num" scope="col">${esc(cap(m.name))}<span class="sub">${m.unit}</span></th><th class="num" scope="col">Vs previous</th><th scope="col">Workflow</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
 }
