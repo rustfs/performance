@@ -45,8 +45,9 @@
   --success: #037E3F;
   --warning: #A06604;
   --danger: #C51B32;
+  --ref: #C51B32; /* Compare reference series */
   --parity: var(--oxide-500);
-  --minio: #00AEAE; /* chart-3 Teal: MinIO's identity colour in every view */
+  --minio: #00AEAE; /* chart-3 Teal: a MinIO report on its own page */
   --selection: var(--blue-100);
   --stage: var(--n-950);
   --overlay-shadow: 0 24px 48px -16px rgba(11, 14, 20, 0.28);
@@ -89,6 +90,7 @@
   --success: #02A855;
   --warning: #F7AE0C;
   --danger: #FF6B78;
+  --ref: #FF6B78;
   --selection: #0062FF59;
   --stage: #06070B;
   --overlay-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.6);
@@ -265,7 +267,7 @@ svg .fill { fill: currentColor; stroke: none; }
 .key { width: 8px; height: 8px; flex: 0 0 auto; }
 .key-a { background: var(--series-a, var(--n-700)); }
 .key-b { background: var(--brand); }
-.key-ref { background: var(--minio); }
+.key-ref { background: var(--ref); }
 .picker { display: flex; gap: 8px; }
 .picker .select { flex: 1; min-width: 0; }
 .swap { align-self: flex-end; }
@@ -406,8 +408,9 @@ h1.finding { font-size: 30px; line-height: 1.15; font-weight: 700; }
 .panel-head > .segmented, .panel-head > .legend { flex: 0 0 auto; }
 .panel-eyebrow { font-size: 11px; margin-bottom: 6px; }
 .panel-title { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.4; letter-spacing: -0.005em; text-wrap: balance; }
-.chart-frame { position: relative; height: 300px; margin: 16px 16px 0 12px; }
+.chart-frame { position: relative; height: 300px; margin: 16px 16px 0 12px; overflow-x: auto; }
 .chart-frame-lg { height: 380px; }
+.chart-plot { height: 100%; }
 .chart-frame canvas { width: 100% !important; height: 100% !important; }
 .source {
   margin-top: 12px; padding: 12px 24px;

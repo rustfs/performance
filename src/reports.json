@@ -666,6 +666,672 @@
     ]
   },
   {
+    "id": "Release-1-0-5",
+    "date": "Release-1-0-5",
+    "title": "RustFS 4×4 SSD Benchmark Report (Release 1.0.5-preview.1, 2026-11-11)",
+    "kind": "snapshot",
+    "config": {
+      "concurrency": null,
+      "duration": null
+    },
+    "environment": "pf 4×4 — rustfs-node1-4 × 4×200G SSD (PremiumV2, 5000 IOPS / 150 MBps each, 16-drive EC set, EC:4 default), AMD EPYC 9V45 / 4 vCPU / 7.7 GiB per node, XFS",
+    "software": null,
+    "tool": "warp v1.8.2 (d9f7173e8c9b), single client",
+    "method": "GET/PUT/Mixed × 10 sizes (1KiB–64MiB) × 64 concurrent × 5 min/round × 60s interval × 2500 staged GET objects",
+    "note": null,
+    "run_url": "https://github.com/rustfs/rustfs/releases/tag/1.0.5-preview.1",
+    "version": "rustfs 1.0.5-preview.1\nbuild time   : 2026-11-10 05:51:58 +00:00\nbuild profile: release\nbuild os     : linux-x86_64\nbuild target : x86_64-unknown-linux-gnu\nrust version : rustc 1.99.1 (58cf8f9c3 2026-10-13)\nrust channel : stable-x86_64-unknown-linux-gnu\ngit branch   :\ngit commit   : 34e6449ed90e3d3a106f6655342e0b3127f33082\ngit tag      : 1.0.5-preview.1\ngit status   :",
+    "get": [
+      {
+        "size": "1KiB",
+        "throughput_mib": 8.01,
+        "obj_per_sec": 8205.52,
+        "avg_ms": 7.8,
+        "p50_ms": 7.4,
+        "p90_ms": 10.6,
+        "p99_ms": 15.2,
+        "ttfb_avg_ms": 8,
+        "ttfb_p99_ms": 15,
+        "ttfb_worst_ms": 219
+      },
+      {
+        "size": "4KiB",
+        "throughput_mib": 32.49,
+        "obj_per_sec": 8316.48,
+        "avg_ms": 7.7,
+        "p50_ms": 7.5,
+        "p90_ms": 10,
+        "p99_ms": 13.8,
+        "ttfb_avg_ms": 8,
+        "ttfb_p99_ms": 14,
+        "ttfb_worst_ms": 386
+      },
+      {
+        "size": "16KiB",
+        "throughput_mib": 124.86,
+        "obj_per_sec": 7990.82,
+        "avg_ms": 8,
+        "p50_ms": 7.7,
+        "p90_ms": 10.4,
+        "p99_ms": 14.9,
+        "ttfb_avg_ms": 8,
+        "ttfb_p99_ms": 15,
+        "ttfb_worst_ms": 317
+      },
+      {
+        "size": "128KiB",
+        "throughput_mib": 867.19,
+        "obj_per_sec": 6937.5,
+        "avg_ms": 9.2,
+        "p50_ms": 8.9,
+        "p90_ms": 12.1,
+        "p99_ms": 17,
+        "ttfb_avg_ms": 9,
+        "ttfb_p99_ms": 17,
+        "ttfb_worst_ms": 163
+      },
+      {
+        "size": "1MiB",
+        "throughput_mib": 2199.67,
+        "obj_per_sec": 2199.67,
+        "avg_ms": 29.1,
+        "p50_ms": 28.4,
+        "p90_ms": 36.8,
+        "p99_ms": 49.9,
+        "ttfb_avg_ms": 28,
+        "ttfb_p99_ms": 48,
+        "ttfb_worst_ms": 266
+      },
+      {
+        "size": "4MiB",
+        "throughput_mib": 3760.11,
+        "obj_per_sec": 940.03,
+        "avg_ms": 68.1,
+        "p50_ms": 65.7,
+        "p90_ms": 89.1,
+        "p99_ms": 119.1,
+        "ttfb_avg_ms": 57,
+        "ttfb_p99_ms": 102,
+        "ttfb_worst_ms": 703
+      },
+      {
+        "size": "8MiB",
+        "throughput_mib": 3997.18,
+        "obj_per_sec": 499.65,
+        "avg_ms": 128.5,
+        "p50_ms": 124,
+        "p90_ms": 166.2,
+        "p99_ms": 240.1,
+        "ttfb_avg_ms": 98,
+        "ttfb_p99_ms": 193,
+        "ttfb_worst_ms": 1024
+      },
+      {
+        "size": "16MiB",
+        "throughput_mib": 4104.18,
+        "obj_per_sec": 256.51,
+        "avg_ms": 253.6,
+        "p50_ms": 229.8,
+        "p90_ms": 361.2,
+        "p99_ms": 712.9,
+        "ttfb_avg_ms": 175,
+        "ttfb_p99_ms": 619,
+        "ttfb_worst_ms": 2423
+      },
+      {
+        "size": "32MiB",
+        "throughput_mib": 3238.67,
+        "obj_per_sec": 101.21,
+        "avg_ms": 632.9,
+        "p50_ms": 619.3,
+        "p90_ms": 803,
+        "p99_ms": 1097,
+        "ttfb_avg_ms": 499,
+        "ttfb_p99_ms": 877,
+        "ttfb_worst_ms": 2378
+      },
+      {
+        "size": "64MiB",
+        "throughput_mib": 2691.79,
+        "obj_per_sec": 42.06,
+        "avg_ms": 1517.4,
+        "p50_ms": 1497.2,
+        "p90_ms": 1833.4,
+        "p99_ms": 2223.6,
+        "ttfb_avg_ms": 1284,
+        "ttfb_p99_ms": 1708,
+        "ttfb_worst_ms": 3015
+      }
+    ],
+    "put": [
+      {
+        "size": "1KiB",
+        "throughput_mib": 0.67,
+        "obj_per_sec": 685.81,
+        "avg_ms": 93.5,
+        "p50_ms": 87.6,
+        "p90_ms": 117.5,
+        "p99_ms": 239.1,
+        "ttfb_avg_ms": 94,
+        "ttfb_p99_ms": 239,
+        "ttfb_worst_ms": 390
+      },
+      {
+        "size": "4KiB",
+        "throughput_mib": 2.62,
+        "obj_per_sec": 671.48,
+        "avg_ms": 94.5,
+        "p50_ms": 88.3,
+        "p90_ms": 118.8,
+        "p99_ms": 240.8,
+        "ttfb_avg_ms": 94,
+        "ttfb_p99_ms": 241,
+        "ttfb_worst_ms": 565
+      },
+      {
+        "size": "16KiB",
+        "throughput_mib": 10.11,
+        "obj_per_sec": 647.16,
+        "avg_ms": 98.9,
+        "p50_ms": 91.6,
+        "p90_ms": 129.5,
+        "p99_ms": 231.3,
+        "ttfb_avg_ms": 99,
+        "ttfb_p99_ms": 231,
+        "ttfb_worst_ms": 469
+      },
+      {
+        "size": "128KiB",
+        "throughput_mib": 67.87,
+        "obj_per_sec": 542.99,
+        "avg_ms": 117.8,
+        "p50_ms": 111.4,
+        "p90_ms": 153.3,
+        "p99_ms": 252.9,
+        "ttfb_avg_ms": 118,
+        "ttfb_p99_ms": 253,
+        "ttfb_worst_ms": 590
+      },
+      {
+        "size": "1MiB",
+        "throughput_mib": 312.17,
+        "obj_per_sec": 312.17,
+        "avg_ms": 228.7,
+        "p50_ms": 217.5,
+        "p90_ms": 316,
+        "p99_ms": 429.6,
+        "ttfb_avg_ms": 228,
+        "ttfb_p99_ms": 429,
+        "ttfb_worst_ms": 1027
+      },
+      {
+        "size": "4MiB",
+        "throughput_mib": 899.78,
+        "obj_per_sec": 224.95,
+        "avg_ms": 284.5,
+        "p50_ms": 275.2,
+        "p90_ms": 357.3,
+        "p99_ms": 483,
+        "ttfb_avg_ms": 281,
+        "ttfb_p99_ms": 479,
+        "ttfb_worst_ms": 1172
+      },
+      {
+        "size": "8MiB",
+        "throughput_mib": 1288.06,
+        "obj_per_sec": 161.01,
+        "avg_ms": 396.8,
+        "p50_ms": 388.3,
+        "p90_ms": 491.1,
+        "p99_ms": 609.6,
+        "ttfb_avg_ms": 367,
+        "ttfb_p99_ms": 567,
+        "ttfb_worst_ms": 1102
+      },
+      {
+        "size": "16MiB",
+        "throughput_mib": 1648.96,
+        "obj_per_sec": 103.06,
+        "avg_ms": 619.1,
+        "p50_ms": 606.9,
+        "p90_ms": 767.9,
+        "p99_ms": 943.7,
+        "ttfb_avg_ms": 552,
+        "ttfb_p99_ms": 844,
+        "ttfb_worst_ms": 1662
+      },
+      {
+        "size": "32MiB",
+        "throughput_mib": 1120.87,
+        "obj_per_sec": 35.03,
+        "avg_ms": 1829,
+        "p50_ms": 1823.7,
+        "p90_ms": 2066.1,
+        "p99_ms": 2345.9,
+        "ttfb_avg_ms": 1414,
+        "ttfb_p99_ms": 1877,
+        "ttfb_worst_ms": 2381
+      },
+      {
+        "size": "64MiB",
+        "throughput_mib": 1056.07,
+        "obj_per_sec": 16.5,
+        "avg_ms": 3882.6,
+        "p50_ms": 3887.4,
+        "p90_ms": 4391.7,
+        "p99_ms": 5129.9,
+        "ttfb_avg_ms": 2943,
+        "ttfb_p99_ms": 4181,
+        "ttfb_worst_ms": 6009
+      }
+    ],
+    "mixed": [
+      {
+        "size": "1KiB",
+        "throughput_mib": 0.5,
+        "obj_per_sec": 860.78,
+        "get_avg_ms": 46.3,
+        "put_avg_ms": 127.1
+      },
+      {
+        "size": "4KiB",
+        "throughput_mib": 2.02,
+        "obj_per_sec": 860.03,
+        "get_avg_ms": 46.4,
+        "put_avg_ms": 129
+      },
+      {
+        "size": "16KiB",
+        "throughput_mib": 7.67,
+        "obj_per_sec": 818.49,
+        "get_avg_ms": 48.6,
+        "put_avg_ms": 135.1
+      },
+      {
+        "size": "128KiB",
+        "throughput_mib": 61.95,
+        "obj_per_sec": 826.01,
+        "get_avg_ms": 46.5,
+        "put_avg_ms": 139.5
+      },
+      {
+        "size": "1MiB",
+        "throughput_mib": 399.39,
+        "obj_per_sec": 665.65,
+        "get_avg_ms": 54.4,
+        "put_avg_ms": 208.1
+      },
+      {
+        "size": "4MiB",
+        "throughput_mib": 1203.23,
+        "obj_per_sec": 501.35,
+        "get_avg_ms": 77.5,
+        "put_avg_ms": 272.6
+      },
+      {
+        "size": "8MiB",
+        "throughput_mib": 1631.5,
+        "obj_per_sec": 339.92,
+        "get_avg_ms": 122.3,
+        "put_avg_ms": 425.8
+      },
+      {
+        "size": "16MiB",
+        "throughput_mib": 2325.12,
+        "obj_per_sec": 242.18,
+        "get_avg_ms": 187.1,
+        "put_avg_ms": 605.3
+      },
+      {
+        "size": "32MiB",
+        "throughput_mib": 2057.75,
+        "obj_per_sec": 107.18,
+        "get_avg_ms": 312.6,
+        "put_avg_ms": 2223.4
+      },
+      {
+        "size": "64MiB",
+        "throughput_mib": 2176.67,
+        "obj_per_sec": 56.65,
+        "get_avg_ms": 658.6,
+        "put_avg_ms": 4007.7
+      }
+    ]
+  },
+  {
+    "id": "Release-1-0-7",
+    "date": "Release-1-0-7",
+    "title": "RustFS 4×4 SSD Benchmark Report (Release 1.0.7, 2026-11-26)",
+    "kind": "snapshot",
+    "config": {
+      "concurrency": null,
+      "duration": null
+    },
+    "environment": "pf 4×4 — rustfs-node1-4 × 4×200G SSD (PremiumV2, 5000 IOPS / 150 MBps each, 16-drive EC set, EC:4 default), AMD EPYC 9V45 / 4 vCPU / 7.7 GiB per node, XFS",
+    "software": null,
+    "tool": "warp v1.8.2 (d9f7173e8c9b), single client",
+    "method": "GET/PUT/Mixed × 10 sizes (1KiB–64MiB) × 64 concurrent × 5 min/round × 60s interval × 2500 staged GET objects",
+    "note": null,
+    "run_url": "https://github.com/rustfs/rustfs/releases/tag/1.0.7",
+    "version": "rustfs 1.0.7\nbuild time   : 2026-11-26 03:54:32 +00:00\nbuild profile: release\nbuild os     : linux-x86_64\nbuild target : x86_64-unknown-linux-gnu\nrust version : rustc 1.100.0 (0ef1bc386 2026-11-09)\nrust channel : stable-x86_64-unknown-linux-gnu\ngit branch   :\ngit commit   : 03c8a1733d57a6ffc3095f63f765d396f5d04a3a\ngit tag      : 1.0.7\ngit status   :",
+    "get": [
+      {
+        "size": "1KiB",
+        "throughput_mib": 8.06,
+        "obj_per_sec": 8205.52,
+        "avg_ms": 7.8,
+        "p50_ms": 7.4,
+        "p90_ms": 10.6,
+        "p99_ms": 15.2,
+        "ttfb_avg_ms": 8,
+        "ttfb_p99_ms": 15,
+        "ttfb_worst_ms": 219
+      },
+      {
+        "size": "4KiB",
+        "throughput_mib": 32.49,
+        "obj_per_sec": 8316.48,
+        "avg_ms": 7.7,
+        "p50_ms": 7.5,
+        "p90_ms": 10,
+        "p99_ms": 13.8,
+        "ttfb_avg_ms": 8,
+        "ttfb_p99_ms": 14,
+        "ttfb_worst_ms": 386
+      },
+      {
+        "size": "16KiB",
+        "throughput_mib": 124.86,
+        "obj_per_sec": 7990.82,
+        "avg_ms": 8,
+        "p50_ms": 7.7,
+        "p90_ms": 10.4,
+        "p99_ms": 14.9,
+        "ttfb_avg_ms": 8,
+        "ttfb_p99_ms": 15,
+        "ttfb_worst_ms": 317
+      },
+      {
+        "size": "128KiB",
+        "throughput_mib": 850.7,
+        "obj_per_sec": 6937.5,
+        "avg_ms": 9.2,
+        "p50_ms": 8.9,
+        "p90_ms": 12.1,
+        "p99_ms": 17,
+        "ttfb_avg_ms": 9,
+        "ttfb_p99_ms": 17,
+        "ttfb_worst_ms": 163
+      },
+      {
+        "size": "1MiB",
+        "throughput_mib": 2140.22,
+        "obj_per_sec": 2140.22,
+        "avg_ms": 29.1,
+        "p50_ms": 28.4,
+        "p90_ms": 36.8,
+        "p99_ms": 49.9,
+        "ttfb_avg_ms": 28,
+        "ttfb_p99_ms": 48,
+        "ttfb_worst_ms": 266
+      },
+      {
+        "size": "4MiB",
+        "throughput_mib": 3760.11,
+        "obj_per_sec": 940.03,
+        "avg_ms": 68.1,
+        "p50_ms": 65.7,
+        "p90_ms": 89.1,
+        "p99_ms": 119.1,
+        "ttfb_avg_ms": 57,
+        "ttfb_p99_ms": 102,
+        "ttfb_worst_ms": 703
+      },
+      {
+        "size": "8MiB",
+        "throughput_mib": 3997.18,
+        "obj_per_sec": 499.65,
+        "avg_ms": 128.5,
+        "p50_ms": 124,
+        "p90_ms": 166.2,
+        "p99_ms": 240.1,
+        "ttfb_avg_ms": 98,
+        "ttfb_p99_ms": 193,
+        "ttfb_worst_ms": 1024
+      },
+      {
+        "size": "16MiB",
+        "throughput_mib": 4104.18,
+        "obj_per_sec": 256.51,
+        "avg_ms": 253.6,
+        "p50_ms": 229.8,
+        "p90_ms": 361.2,
+        "p99_ms": 712.9,
+        "ttfb_avg_ms": 175,
+        "ttfb_p99_ms": 619,
+        "ttfb_worst_ms": 2423
+      },
+      {
+        "size": "32MiB",
+        "throughput_mib": 3238.67,
+        "obj_per_sec": 101.21,
+        "avg_ms": 632.9,
+        "p50_ms": 619.3,
+        "p90_ms": 803,
+        "p99_ms": 1097,
+        "ttfb_avg_ms": 499,
+        "ttfb_p99_ms": 877,
+        "ttfb_worst_ms": 2378
+      },
+      {
+        "size": "64MiB",
+        "throughput_mib": 2691.79,
+        "obj_per_sec": 42.06,
+        "avg_ms": 1517.4,
+        "p50_ms": 1497.2,
+        "p90_ms": 1833.4,
+        "p99_ms": 2223.6,
+        "ttfb_avg_ms": 1284,
+        "ttfb_p99_ms": 1708,
+        "ttfb_worst_ms": 3015
+      }
+    ],
+    "put": [
+      {
+        "size": "1KiB",
+        "throughput_mib": 0.67,
+        "obj_per_sec": 685.81,
+        "avg_ms": 93.5,
+        "p50_ms": 87.6,
+        "p90_ms": 117.5,
+        "p99_ms": 239.1,
+        "ttfb_avg_ms": 94,
+        "ttfb_p99_ms": 239,
+        "ttfb_worst_ms": 390
+      },
+      {
+        "size": "4KiB",
+        "throughput_mib": 2.62,
+        "obj_per_sec": 671.48,
+        "avg_ms": 94.5,
+        "p50_ms": 88.3,
+        "p90_ms": 118.8,
+        "p99_ms": 240.8,
+        "ttfb_avg_ms": 94,
+        "ttfb_p99_ms": 241,
+        "ttfb_worst_ms": 565
+      },
+      {
+        "size": "16KiB",
+        "throughput_mib": 10.11,
+        "obj_per_sec": 647.16,
+        "avg_ms": 98.9,
+        "p50_ms": 91.6,
+        "p90_ms": 129.5,
+        "p99_ms": 231.3,
+        "ttfb_avg_ms": 99,
+        "ttfb_p99_ms": 231,
+        "ttfb_worst_ms": 469
+      },
+      {
+        "size": "128KiB",
+        "throughput_mib": 67.87,
+        "obj_per_sec": 542.99,
+        "avg_ms": 117.8,
+        "p50_ms": 111.4,
+        "p90_ms": 153.3,
+        "p99_ms": 252.9,
+        "ttfb_avg_ms": 118,
+        "ttfb_p99_ms": 253,
+        "ttfb_worst_ms": 590
+      },
+      {
+        "size": "1MiB",
+        "throughput_mib": 312.17,
+        "obj_per_sec": 312.17,
+        "avg_ms": 228.7,
+        "p50_ms": 217.5,
+        "p90_ms": 316,
+        "p99_ms": 429.6,
+        "ttfb_avg_ms": 228,
+        "ttfb_p99_ms": 429,
+        "ttfb_worst_ms": 1027
+      },
+      {
+        "size": "4MiB",
+        "throughput_mib": 899.78,
+        "obj_per_sec": 224.95,
+        "avg_ms": 284.5,
+        "p50_ms": 275.2,
+        "p90_ms": 357.3,
+        "p99_ms": 483,
+        "ttfb_avg_ms": 281,
+        "ttfb_p99_ms": 479,
+        "ttfb_worst_ms": 1172
+      },
+      {
+        "size": "8MiB",
+        "throughput_mib": 1288.06,
+        "obj_per_sec": 161.01,
+        "avg_ms": 396.8,
+        "p50_ms": 388.3,
+        "p90_ms": 491.1,
+        "p99_ms": 609.6,
+        "ttfb_avg_ms": 367,
+        "ttfb_p99_ms": 567,
+        "ttfb_worst_ms": 1102
+      },
+      {
+        "size": "16MiB",
+        "throughput_mib": 1648.96,
+        "obj_per_sec": 103.06,
+        "avg_ms": 619.1,
+        "p50_ms": 606.9,
+        "p90_ms": 767.9,
+        "p99_ms": 943.7,
+        "ttfb_avg_ms": 552,
+        "ttfb_p99_ms": 844,
+        "ttfb_worst_ms": 1662
+      },
+      {
+        "size": "32MiB",
+        "throughput_mib": 1120.87,
+        "obj_per_sec": 35.03,
+        "avg_ms": 1829,
+        "p50_ms": 1823.7,
+        "p90_ms": 2066.1,
+        "p99_ms": 2345.9,
+        "ttfb_avg_ms": 1414,
+        "ttfb_p99_ms": 1877,
+        "ttfb_worst_ms": 2381
+      },
+      {
+        "size": "64MiB",
+        "throughput_mib": 1056.07,
+        "obj_per_sec": 16.5,
+        "avg_ms": 3882.6,
+        "p50_ms": 3887.4,
+        "p90_ms": 4391.7,
+        "p99_ms": 5129.9,
+        "ttfb_avg_ms": 2943,
+        "ttfb_p99_ms": 4181,
+        "ttfb_worst_ms": 6009
+      }
+    ],
+    "mixed": [
+      {
+        "size": "1KiB",
+        "throughput_mib": 0.5,
+        "obj_per_sec": 860.78,
+        "get_avg_ms": 46.3,
+        "put_avg_ms": 127.1
+      },
+      {
+        "size": "4KiB",
+        "throughput_mib": 2.02,
+        "obj_per_sec": 860.03,
+        "get_avg_ms": 46.4,
+        "put_avg_ms": 129
+      },
+      {
+        "size": "16KiB",
+        "throughput_mib": 7.67,
+        "obj_per_sec": 818.49,
+        "get_avg_ms": 48.6,
+        "put_avg_ms": 135.1
+      },
+      {
+        "size": "128KiB",
+        "throughput_mib": 61.95,
+        "obj_per_sec": 826.01,
+        "get_avg_ms": 46.5,
+        "put_avg_ms": 139.5
+      },
+      {
+        "size": "1MiB",
+        "throughput_mib": 399.39,
+        "obj_per_sec": 665.65,
+        "get_avg_ms": 54.4,
+        "put_avg_ms": 208.1
+      },
+      {
+        "size": "4MiB",
+        "throughput_mib": 1203.23,
+        "obj_per_sec": 501.35,
+        "get_avg_ms": 77.5,
+        "put_avg_ms": 272.6
+      },
+      {
+        "size": "8MiB",
+        "throughput_mib": 1631.5,
+        "obj_per_sec": 339.92,
+        "get_avg_ms": 122.3,
+        "put_avg_ms": 425.8
+      },
+      {
+        "size": "16MiB",
+        "throughput_mib": 2325.12,
+        "obj_per_sec": 242.18,
+        "get_avg_ms": 187.1,
+        "put_avg_ms": 605.3
+      },
+      {
+        "size": "32MiB",
+        "throughput_mib": 2057.75,
+        "obj_per_sec": 107.18,
+        "get_avg_ms": 312.6,
+        "put_avg_ms": 2223.4
+      },
+      {
+        "size": "64MiB",
+        "throughput_mib": 2176.67,
+        "obj_per_sec": 56.65,
+        "get_avg_ms": 658.6,
+        "put_avg_ms": 4007.7
+      }
+    ]
+  },
+  {
     "id": "minio-baseline",
     "date": "2026-11-21",
     "title": "MinIO baseline benchmark (4x4 SSD, RELEASE.2025-09-07)",

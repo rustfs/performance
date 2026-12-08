@@ -18,7 +18,7 @@ npm run fixture   # sample data for UI checks (run `npm run build` afterwards)
 - `npm test` must pass. It runs `scripts/check-reports.js` (no hostnames, addresses or credentials outside `reports/`) and `scripts/check-design.js` (design rules below). Do not weaken either check to make a change pass. Fix the change.
 - Report Markdown is English only. Never invent benchmark numbers, environments or version output.
 - `src/reports.json` in a commit is always the output of `npm run build`, never `npm run fixture` data.
-- The Report picker lists file names without `.md` (`minio-baseline`, `2026-12-05`). Keep that.
+- Report selects (Reports, Compare A/B, Reference) and the Compare A/B column headers use a short label: a nightly is its date (`2026-12-08`), a release is `Release-` plus its version with dots turned into dashes (`Release-1-0-7`, `Release-1-0-5-preview-1`), falling back to a `Release*` file name, and the MinIO report is `MinIO Baseline`. The file name stays `minio-baseline`. Optgroup headers are Nightly build, Release, and MinIO Baseline.
 
 ## Design system
 
@@ -26,7 +26,7 @@ The site implements the RustFS Design System v1.0: https://design.rustfs.com/en/
 
 **Shape and depth.** Every corner is square (radius 0). Layers are separated by 1px borders and tonal surfaces. No drop shadows (overlays only, via `--overlay-shadow`), gradients, glows, blur or glassmorphism.
 
-**Colour.** Use only the token colours defined at the top of `src/style.css` and in `theme()` in `src/app.js`. Signal Blue `#0062FF` is the only brand blue and always means RustFS. MinIO always uses Teal `#00AEAE` (chart-3, `--minio`): in its own report, as the Compare reference, in chips and in legends. A report viewed alone keeps its identity colour, never grey, so a single-report page is not washed out. In Compare, the older RustFS run is a strong neutral grey ("before"). Never draw MinIO in blue. Oxide `#FF5E14` appears once, in the footer EC 4+2 stripe; it is never used in charts, for errors or for emphasis. Status colours (success, warning, danger) always come with text or an arrow, never colour alone. Light and dark themes both use the semantic variables (`--foreground`, `--muted`, `--border`, `--card`, …), so never hard-code a light-only value.
+**Colour.** Use only the token colours defined at the top of `src/style.css` and in `theme()` in `src/app.js`. Signal Blue `#0062FF` is the only brand blue and always means RustFS. A MinIO report viewed on its own uses Teal `#00AEAE` (chart-3, `--minio`) in its charts, chip and legend, never grey and never blue. On Compare, the reference series uses danger red (`--ref`) and is labeled, so the colour is not the only cue; the MinIO baseline's series label is MinIO. The older RustFS run is a strong neutral grey ("before"). Oxide `#FF5E14` appears once, in the footer EC 4+2 stripe; it is never used in charts, for errors or for emphasis. Status colours (success, warning, danger) always come with text or an arrow, never colour alone. Light and dark themes both use the semantic variables (`--foreground`, `--muted`, `--border`, `--card`, …), so never hard-code a light-only value.
 
 **Type.**
 - Archivo at 112% width is used **only for `h1`/`h2` headlines**.

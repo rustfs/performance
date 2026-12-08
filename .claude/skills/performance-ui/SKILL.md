@@ -33,7 +33,7 @@ The site follows the RustFS Design System v1.0 (https://design.rustfs.com/en/, s
 ## Review checklist
 
 - Square corners and 1px rules only. No shadows outside overlays, no gradients, glows or blur.
-- Signal Blue `#0062FF` is RustFS and Teal `#00AEAE` is MinIO, in every view (`theme().minio`, `--minio`). Only the older RustFS run in Compare is grey. A page that shows one report must never be all grey. Oxide appears only in the footer stripe.
+- Signal Blue `#0062FF` is RustFS. Teal `#00AEAE` is a MinIO report on its own page (`theme().minio`, `--minio`). The Compare reference series is danger red (`theme().ref`, `--ref`) and labeled MinIO when that reference is the MinIO baseline. Only the older RustFS run in Compare is grey. A page that shows one report must never be all grey. Oxide appears only in the footer stripe.
 - Numbers (tiles, tables, ticks, tooltips, deltas) are Geist Mono with tabular figures. Archivo is used only for `h1`/`h2` headlines.
 - Units keep their case inside uppercase mono labels: use `lbl()` so `1 KiB`, `MiB/s`, `obj/s`, `ms` and `5m` survive `text-transform`. Put a space before a unit (`1 MiB`, `32.7 ms`) and use `—` for a missing value.
 - Each chart title states the finding (`rangeFinding`, the compare/trend findings). Axes start at zero. Every chart has a `.source` line with the tool, concurrency, date and report file.
@@ -44,7 +44,7 @@ The site follows the RustFS Design System v1.0 (https://design.rustfs.com/en/, s
 - Text is left-aligned. Only `.empty` is centred.
 - Phone (390px): nothing overflows the page. Tables and segmented controls scroll inside their own box, and tiles sit two per row.
 - Copy is exact and candid: no superlatives, units on every number, and sample data labelled as sample data.
-- The report picker lists file names (`minio-baseline`, `2026-12-05`), not titles.
+- Report selects list a nightly by date (`2026-12-08`), a release by its short name (`Release-1-0-7`), and the MinIO report as MinIO Baseline. The MinIO optgroup header is MinIO Baseline.
 
 ## Where things live
 

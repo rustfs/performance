@@ -5,7 +5,7 @@ const REPO = 'https://github.com/rustfs/performance';
 const KINDS = [
   { id: 'nightly', label: 'Nightly', long: 'Nightly build' },
   { id: 'snapshot', label: 'Release', long: 'Release' },
-  { id: 'minio', label: 'MinIO baseline', long: 'MinIO baseline' },
+  { id: 'minio', label: 'MinIO Baseline', long: 'MinIO Baseline' },
 ];
 const OPS = ['get', 'put', 'mixed'];
 
@@ -316,27 +316,53 @@ function headlineSize(sizes) {
   return sizes[Math.floor((sizes.length - 1) / 2)] || null;
 }
 
+/* Shown everywhere a report is named. The file id stays minio-baseline. */
+function displayTitle(r) {
+  if (!r) return '';
+  if (r.kind === 'minio') return 'MinIO Baseline';
+  return r.title;
+}
 function legend(r) {
   if (!r) return '';
   if (r.kind === 'nightly') return r.date;
-  if (r.kind === 'minio') return isDate(r.date) ? `MinIO ${r.date}` : 'MinIO';
+  if (r.kind === 'minio') return displayTitle(r);
   return r.title.length > 40 ? `${r.title.slice(0, 38)}…` : r.title;
 }
-function optionLabel(r) {
-  if (r.kind === 'nightly') return r.date;
-  const title = r.title.length > 72 ? `${r.title.slice(0, 70)}…` : r.title;
-  return isDate(r.date) ? `${r.date} · ${title}` : title;
-}
-/* Compare column stamp. A YYYY-MM-DD file name is that date. Any other
-   report uses its run date. MinIO baselines are identified by the short
-   file name (minio-baseline), even when the write-up records a date. */
-function columnStamp(r) {
+/* The Compare reference series. The MinIO baseline is "MinIO"; any other reference keeps its own label. */
+function referenceLabel(r) {
   if (!r) return '';
-  const id = String(r.id || '').replace(/\.md$/, '');
-  if (isDate(id)) return id;
-  if (r.kind !== 'minio' && isDate(r.date)) return r.date;
-  return id;
+  if (r.kind === 'minio') return 'MinIO';
+  return selectLabel(r);
 }
+/* Short name used in every report select and in the Compare A/B column headers.
+   Nightly: the run date. MinIO: "MinIO Baseline". Release: Release- plus the
+   version (Release-1-0-7, Release-1-0-5-preview-1), or the file name when it
+   already starts with Release and no version is recorded. */
+function releaseVersion(r) {
+  const blob = `${r.title || ''}\n${r.software || ''}\n${r.version || ''}`;
+  const m = blob.match(/Release\s+(\d+\.\d+(?:[.\-][\w-]+)*)/i) || blob.match(/\brustfs\s+(\d+\.\d+(?:[.\-][\w-]+)*)/i);
+  return m ? m[1] : '';
+}
+function releaseName(r) {
+  const id = String(r.id || '').replace(/\.md$/, '');
+  const version = releaseVersion(r);
+  const derived = version ? `Release-${version.replace(/\./g, '-')}` : '';
+  // A file named Release-1-0-5.md whose version is 1.0.5-preview.1 keeps the
+  // preview suffix. A file name that already matches the version is used as-is.
+  if (id.startsWith('Release')) {
+    if (derived && derived !== id && derived.startsWith(id)) return derived;
+    return id;
+  }
+  return derived || id;
+}
+function selectLabel(r) {
+  if (!r) return '';
+  if (r.kind === 'minio') return 'MinIO Baseline';
+  if (r.kind === 'nightly') return isDate(r.date) ? r.date : String(r.id || '').replace(/\.md$/, '');
+  return releaseName(r);
+}
+function optionLabel(r) { return selectLabel(r); }
+function columnStamp(r) { return selectLabel(r); }
 function columnHead(letter, report) {
   const stamp = columnStamp(report);
   return stamp ? `${letter} <span class="u">(${esc(stamp)})</span>` : letter;
@@ -483,9 +509,10 @@ function theme() {
     axis: v('--strong'),
     card: v('--card'),
     brand: '#0062FF',
-    // Identity colours: RustFS is Signal Blue, MinIO is Teal (chart-3) everywhere it appears,
-    // and a second RustFS run in Compare is a strong neutral ("before").
+    // Identity colours: RustFS is Signal Blue. A MinIO report on its own page is Teal.
+    // The Compare reference series is danger red, and a second RustFS run is a strong neutral ("before").
     minio: '#00AEAE',
+    ref: v('--ref') || (dark ? '#FF6B78' : '#C51B32'),
     neutralA: dark ? '#9AA0AC' : '#424853',
     // Percentile tones: P50 (dashed), P90, P99, in the report's own hue.
     blueTones: dark ? ['#5C99FF', '#0062FF', '#C3DBFE'] : ['#5C99FF', '#0062FF', '#062F8C'],
@@ -495,32 +522,57 @@ function theme() {
   };
 }
 
-/* Draws each bar's value above it when there is room. */
+/* Value above every bar, in the same digits as the table. Horizontal when the
+   labels clear each other; otherwise turned upright so a narrow chart still
+   shows each number without stacking them on top of one another. */
 const valueLabels = {
   id: 'valueLabels',
   afterDatasetsDraw(chart, _args, opts) {
     if (!opts || !opts.display) return;
-    const { ctx } = chart;
-    ctx.save();
-    ctx.font = `500 10px ${FONT_MONO}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
-    ctx.fillStyle = opts.color;
-    // All or nothing: label every bar only when every label fits its bar.
+    const digits = opts.digits ?? 2;
     const marks = [];
-    let fits = true;
     chart.data.datasets.forEach((ds, di) => {
       const meta = chart.getDatasetMeta(di);
       if (meta.hidden) return;
       meta.data.forEach((bar, i) => {
         const v = ds.data[i];
-        if (v == null) return;
-        const text = fmtCompact(v);
-        if (bar.width < Math.max(20, ctx.measureText(text).width + 2)) fits = false;
-        marks.push([text, bar]);
+        if (v == null || Number.isNaN(v)) return;
+        marks.push({ text: opts.full ? fmt(v, digits) : fmtCompact(v), x: bar.x, y: bar.y });
       });
     });
-    if (fits) marks.forEach(([text, bar]) => ctx.fillText(text, bar.x, bar.y - 4));
+    if (!marks.length) return;
+    const { ctx } = chart;
+    const gaps = marks.map(m => m.x).sort((a, b) => a - b);
+    let minGap = Infinity;
+    for (let i = 1; i < gaps.length; i++) minGap = Math.min(minGap, gaps[i] - gaps[i - 1]);
+    ctx.save();
+    ctx.fillStyle = opts.color;
+    let fontSize = chart.width < 720 ? 10 : 11;
+    if (Number.isFinite(minGap) && minGap < fontSize + 2) fontSize = Math.max(8, Math.floor(minGap - 2));
+    ctx.font = `500 ${fontSize}px ${FONT_MONO}`;
+    const boxes = marks.map(m => ({ ...m, tw: ctx.measureText(m.text).width }));
+    boxes.sort((a, b) => a.x - b.x);
+    let overlap = false;
+    for (let i = 0; i < boxes.length; i++) {
+      const half = boxes[i].tw / 2 + 2;
+      if (boxes[i].x - half < chart.chartArea.left) overlap = true;
+      if (i && boxes[i].x - half < boxes[i - 1].x + boxes[i - 1].tw / 2) overlap = true;
+    }
+    if (!overlap) {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      boxes.forEach(m => ctx.fillText(m.text, m.x, m.y - 3));
+    } else {
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      boxes.forEach(m => {
+        ctx.save();
+        ctx.translate(m.x, m.y - 4);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText(m.text, 0, 0);
+        ctx.restore();
+      });
+    }
     ctx.restore();
   },
 };
@@ -532,17 +584,26 @@ function makeChart(id, config) {
   return charts[id];
 }
 
-function chartOptions({ unit, labels = false, xDates = false, digits = 2 }) {
+/* Give grouped bars enough width that upright value labels do not collide.
+   The frame scrolls when the plot is wider than the page. */
+function sizePlot(canvasId, categories, seriesCount) {
+  const plot = $(canvasId)?.parentElement;
+  if (!plot || !plot.classList.contains('chart-plot')) return;
+  const need = 80 + categories * Math.max(seriesCount, 1) * 24;
+  plot.style.minWidth = `${need}px`;
+}
+
+function chartOptions({ unit, labels = false, xDates = false, digits = 2, full = false }) {
   const t = theme();
   return {
     responsive: true,
     maintainAspectRatio: false,
     animation: reduceMotion.matches ? false : { duration: 420, easing: 'easeOutQuart' },
     interaction: { mode: 'index', intersect: false },
-    layout: { padding: { top: labels ? 18 : 6, right: 8 } },
+    layout: { padding: { top: labels ? (full ? 64 : 18) : 6, right: 8 } },
     plugins: {
       legend: { display: false },
-      valueLabels: { display: labels, color: t.strongText },
+      valueLabels: { display: labels, color: t.strongText, digits, full },
       tooltip: {
         backgroundColor: t.tooltipBg,
         borderColor: t.tooltipBorder,
@@ -644,14 +705,15 @@ function renderReport() {
     return `<button type="button" role="radio" data-kind="${k.id}" aria-checked="${on}" tabindex="${on ? 0 : -1}"${n ? '' : ' disabled'}>${k.label}<span class="count">${n}</span></button>`;
   }).join('');
 
-  // Report picker lists file names (without .md), newest first; nightly runs are grouped by month.
+  // Every report select uses the short label: a date, a release name, or MinIO Baseline.
   const sel = $('report-select');
   const newest = list.slice().reverse();
+  const pickerLabel = selectLabel;
   if (state.kind === 'nightly') {
     const months = [...new Set(newest.map(r => r.date.slice(0, 7)))];
-    sel.innerHTML = months.map(m => `<optgroup label="${esc(m)}">${newest.filter(r => r.date.startsWith(m)).map(r => `<option value="${esc(r.id)}">${esc(r.id)}</option>`).join('')}</optgroup>`).join('');
+    sel.innerHTML = months.map(m => `<optgroup label="${esc(m)}">${newest.filter(r => r.date.startsWith(m)).map(r => `<option value="${esc(r.id)}">${esc(pickerLabel(r))}</option>`).join('')}</optgroup>`).join('');
   } else {
-    sel.innerHTML = newest.map(r => `<option value="${esc(r.id)}">${esc(r.id)}</option>`).join('');
+    sel.innerHTML = newest.map(r => `<option value="${esc(r.id)}">${esc(pickerLabel(r))}</option>`).join('');
   }
   sel.disabled = list.length < 2;
   if (report) sel.value = report.id;
@@ -671,7 +733,7 @@ function renderReport() {
   const path = $('report-path');
   path.innerHTML = `<a href="${sourceUrl(report)}">reports/${esc(report.id)}.md</a>`;
   $('report-eyebrow').textContent = `Report · ${kindLabel(report.kind, true)}`;
-  $('report-title').innerHTML = headline(report.title);
+  $('report-title').innerHTML = headline(displayTitle(report));
   const run = safeGithub(report.run_url);
   const chips = [
     `<span class="chip"><i class="mark${minio ? ' mark-minio' : ''}" aria-hidden="true"></i>${esc(kindLabel(report.kind, true))}</span>`,
@@ -928,7 +990,7 @@ function renderCompare() {
     empty.innerHTML = emptyState({
       title: 'Compare needs two reports',
       text: only
-        ? `One report is published so far: ${esc(only.title)}. A second run, such as a RustFS nightly build, unlocks the side-by-side view.`
+        ? `One report is published so far: ${esc(displayTitle(only))}. A second run, such as a RustFS nightly build, unlocks the side-by-side view.`
         : 'No reports are published yet. Add Markdown files under reports/ and run the build.',
       href: only ? `#report?kind=${only.kind}&id=${encodeURIComponent(only.id)}` : null,
       action: 'Open the report',
@@ -965,13 +1027,15 @@ function renderCompare() {
   setRadios('compare-metrics', 'metric', state.metric);
   const m = METRICS[state.metric];
 
-  // Colours: the first RustFS run among B, A is Signal Blue; the other RustFS run is a strong neutral; MinIO is Teal.
+  // Colours: the reference series is red. The newer RustFS run is Signal Blue, the older one a strong neutral.
+  // A MinIO report used as A or B keeps Teal.
   const t = theme();
   const colors = new Map();
   let blueUsed = false;
   [b, a, ref].forEach(r => {
     if (!r || colors.has(r)) return;
-    if (r.kind === 'minio') colors.set(r, t.minio);
+    if (ref && r === ref) colors.set(r, t.ref);
+    else if (r.kind === 'minio') colors.set(r, t.minio);
     else if (!blueUsed) { colors.set(r, t.brand); blueUsed = true; } else colors.set(r, t.neutralA);
   });
   const key = r => colors.get(r);
@@ -996,7 +1060,7 @@ function renderCompare() {
   else finding = `At ${sizeText(hs)}, ${OP} ${m.name} of ${legend(b)} is ${fmt(Math.abs(d), 1)}% ${d > 0 ? 'higher' : 'lower'} than ${legend(a)}`;
   $('compare-finding').innerHTML = headline(finding);
   $('compare-eyebrow').innerHTML = lbl(`${OP} · ${m.unit}`);
-  $('compare-meta').textContent = `B relative to A, matched by object size on one zero-based scale.${ref ? ` ${legend(ref)} is drawn in teal as a reference.` : ''} Each report keeps its own environment; check the setup of each before reading a gap as a regression.`;
+  $('compare-meta').textContent = `B relative to A, matched by object size on one zero-based scale.${ref ? ` ${referenceLabel(ref)} is drawn in red as a reference.` : ''} Each report keeps its own environment; check the setup of each before reading a gap as a regression.`;
 
   renderOpTabs('compare-ops', 'compare', counts);
 
@@ -1018,12 +1082,18 @@ function renderCompare() {
   const title = `${OP} ${m.name} by object size`;
   $('compare-eyebrow-2').innerHTML = lbl(`${m.name} · ${m.unit}`);
   $('compare-title').textContent = title;
-  $('compare-legend').innerHTML = legendHtml(series.map((r, i) => ({ label: `${['A', 'B', 'Ref'][i]} · ${legend(r)}`, color: key(r) })));
+  $('compare-legend').innerHTML = legendHtml([
+    { label: `A · ${legend(a)}`, color: key(a) },
+    { label: `B · ${legend(b)}`, color: key(b) },
+    ...(ref ? [{ label: referenceLabel(ref), color: key(ref) }] : []),
+  ]);
   $('compare-source').innerHTML = sourceLine(series);
+  sizePlot('compare-chart', sizes.length, series.length);
+  const barLabel = r => (ref && r === ref ? referenceLabel(r) : legend(r));
   const main = makeChart('compare-chart', {
     type: 'bar',
-    data: { labels: sizes, datasets: series.map(r => barSet(legend(r), sizes.map(s => valueAt(r, op, s, state.metric)), key(r))) },
-    options: chartOptions({ unit: m.unit, labels: true, digits: m.digits }),
+    data: { labels: sizes, datasets: series.map(r => barSet(barLabel(r), sizes.map(s => valueAt(r, op, s, state.metric)), key(r))) },
+    options: chartOptions({ unit: m.unit, labels: true, digits: m.digits, full: true }),
     plugins: [valueLabels],
   });
   main.canvas.setAttribute('aria-label', `${finding}. Values are listed in the table below.`);
@@ -1034,10 +1104,11 @@ function renderCompare() {
   const latTitle = `${op === 'mixed' ? 'MIXED' : OP} ${lm.name} by object size`;
   $('compare-latency-title').textContent = latTitle;
   $('compare-latency-source').innerHTML = sourceLine(series);
+  sizePlot('compare-latency-chart', sizes.length, series.length);
   const lat = makeChart('compare-latency-chart', {
     type: 'bar',
-    data: { labels: sizes, datasets: series.map(r => barSet(legend(r), sizes.map(s => valueAt(r, op, s, latId)), key(r))) },
-    options: chartOptions({ unit: 'ms', labels: true, digits: 1 }),
+    data: { labels: sizes, datasets: series.map(r => barSet(barLabel(r), sizes.map(s => valueAt(r, op, s, latId)), key(r))) },
+    options: chartOptions({ unit: 'ms', labels: true, digits: 1, full: true }),
     plugins: [valueLabels],
   });
   lat.canvas.setAttribute('aria-label', `${latTitle}. Values are listed in the table below.`);
