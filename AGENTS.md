@@ -4,11 +4,11 @@ Guidance for anyone, human or agent, changing this repository. `README.md` cover
 
 ## Project
 
-A static, public dashboard for RustFS warp benchmarks with three views: Reports, Compare and Trends. `reports/*.md` → `node build.js` → `src/reports.json` → `src/index.html` + `src/app.js` (vanilla JS, Chart.js 4 in `src/vendor/`) + `src/style.css`. There is no framework and no bundler. Keep it that way unless the maintainers decide otherwise.
+A static, public site for RustFS warp benchmarks and daily performance and functional test results with four views: Reports, Test results, Compare and Trends. `reports/*.md` and `reports/{pf,ft}/YYYY-MM-DD.md` → `node build.js` → `src/reports.json` and `src/test-results.json` → `src/index.html` + `src/app.js` (vanilla JS, Chart.js 4 in `src/vendor/`) + `src/style.css`. There is no framework and no bundler. Keep it that way unless the maintainers decide otherwise.
 
 ```bash
 npm test          # parser tests + lab-secret scan + design-system checks
-npm run build     # reports/*.md → src/reports.json
+npm run build     # reports/*.md and reports/{pf,ft}/*.md → src/*.json
 npm run dev       # build and serve http://localhost:3456
 npm run fixture   # sample data for UI checks (run `npm run build` afterwards)
 ```
@@ -17,7 +17,7 @@ npm run fixture   # sample data for UI checks (run `npm run build` afterwards)
 
 - `npm test` must pass. It runs `scripts/check-reports.js` (no hostnames, addresses or credentials outside `reports/`) and `scripts/check-design.js` (design rules below). Do not weaken either check to make a change pass. Fix the change.
 - Report Markdown is English only. Never invent benchmark numbers, environments or version output.
-- `src/reports.json` in a commit is always the output of `npm run build`, never `npm run fixture` data.
+- `src/reports.json` and `src/test-results.json` in a commit are always the output of `npm run build`, never `npm run fixture` data.
 - Report selects (Reports, Compare A/B, Reference) and the Compare A/B column headers use a short label: a nightly is its date (`2026-12-08`), a release is `Release-` plus its version with dots turned into dashes (`Release-1-0-7`, `Release-1-0-5-preview-1`), falling back to a `Release*` file name, and the MinIO report is `MinIO Baseline`. The file name stays `minio-baseline`. Optgroup headers are Nightly build, Release, and MinIO Baseline.
 
 ## Design system
@@ -56,6 +56,6 @@ The site implements the RustFS Design System v1.0: https://design.rustfs.com/en/
 
 ## Before opening a pull request
 
-1. `npm test` passes and `src/reports.json` is the build output.
+1. `npm test` passes and both generated JSON files are the build output.
 2. For UI changes, take screenshots per the `performance-ui` skill: desktop in light and dark, phones at 390px, plus the empty states with the real data. Look at every one.
 3. Describe what changed and how it was checked. Mention anything left unverified.
