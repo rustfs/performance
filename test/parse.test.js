@@ -1,8 +1,90 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
-const { parseReport, parseDurationMs, parseNum, extractVersion } = require('../build');
+const {
+  parseReport, parseDurationMs, parseNum, extractVersion,
+  parseDailyTestReport, parseCaseRows, buildTestResults,
+} = require('../build');
+
+test('daily manifest builder reads PF and FT reports by date', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rustfs-test-results-'));
+  try {
+    for (const category of ['pf', 'ft']) {
+      fs.mkdirSync(path.join(dir, category));
+      fs.writeFileSync(path.join(dir, category, '2026-12-10.md'), `<!-- daily-report-section suite=${category}-suite run=1 attempt=1 -->
+## ${category.toUpperCase()} Suite - PASS
+- **Result**: PASS
+<!-- /daily-report-section -->
+`);
+    }
+    fs.writeFileSync(path.join(dir, 'ft', 'README.md'), 'not a daily report');
+    assert.deepEqual(buildTestResults(dir).map(report => report.id), [
+      'ft/2026-12-10',
+      'pf/2026-12-10',
+    ]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('daily report parser handles hyphenated suites and case results', () => {
+  const text = `# RustFS functional test reports (2026-12-10)
+
+<!-- daily-report-section suite=scanner-perf-gate run=123 attempt=2 -->
+## Scanner Perf Gate - FAIL
+
+- **Result**: FAIL
+- **Case results (2 rows)**: PASS=1, FAIL=1
+- **Run**: [rustfs/auto-testing run 123, attempt 2](https://github.com/rustfs/auto-testing/actions/runs/123/attempts/2)
+- **Commit**: \`0123456789abcdef0123456789abcdef01234567\`
+- **Trigger**: \`workflow_run\`
+
+### Case details
+
+| Case | Name | Status |
+| --- | --- | --- |
+| test_list_buckets | Lists buckets | PASS |
+| test_scan | Scanner handles failures | FAIL |
+<!-- /daily-report-section -->
+`;
+  const report = parseDailyTestReport(text, '2026-12-10.md', 'ft');
+
+  assert.equal(report.id, 'ft/2026-12-10');
+  assert.equal(report.sections.length, 1);
+  assert.equal(report.sections[0].suite, 'scanner-perf-gate');
+  assert.equal(report.sections[0].result, 'FAIL');
+  assert.equal(report.sections[0].trigger, 'workflow_run');
+  assert.equal(report.sections[0].commit, '0123456789abcdef0123456789abcdef01234567');
+  assert.equal(report.sections[0].run_url, 'https://github.com/rustfs/auto-testing/actions/runs/123/attempts/2');
+  assert.deepEqual(report.sections[0].cases, [
+    { case: 'test_list_buckets', name: 'Lists buckets', status: 'PASS' },
+    { case: 'test_scan', name: 'Scanner handles failures', status: 'FAIL' },
+  ]);
+});
+
+test('case parser decodes escaped markdown table content', () => {
+  assert.deepEqual(parseCaseRows(`| Case | Name | Status |
+| --- | --- | --- |
+| test_name | A &amp; B &lt; C | SKIPPED |
+`), [{ case: 'test_name', name: 'A & B < C', status: 'SKIPPED' }]);
+});
+
+test('case parser normalizes common test result labels', () => {
+  assert.deepEqual(parseCaseRows(`| Case | Name | Result |
+| --- | --- | --- |
+| passed | Passed case | PASSED |
+| failed | Failed case | FAILURE |
+| skipped | Skipped case | SKIP |
+| missing | Missing case | MISSING |
+`), [
+    { case: 'passed', name: 'Passed case', status: 'PASS' },
+    { case: 'failed', name: 'Failed case', status: 'FAIL' },
+    { case: 'skipped', name: 'Skipped case', status: 'SKIPPED' },
+    { case: 'missing', name: 'Missing case', status: 'NOT_RUN' },
+  ]);
+});
 
 test('parseNum strips commas and treats dashes as missing', () => {
   assert.equal(parseNum('1,401.00 MiB/s'), 1401);

@@ -8,6 +8,7 @@ const path = require('path');
 
 const REPORTS_DIR = path.join(__dirname, 'reports');
 const OUT_FILE = path.join(__dirname, 'src', 'reports.json');
+const TEST_OUT_FILE = path.join(__dirname, 'src', 'test-results.json');
 
 function normHeader(h) {
   return String(h).replace(/\*/g, '').replace(/<br\s*\/?>/gi, ' ').trim().toLowerCase();
@@ -266,11 +267,106 @@ function buildReports(dir = REPORTS_DIR) {
   return reports;
 }
 
+function parseCaseRows(text) {
+  const rows = [];
+  let headers = null;
+  const decodeCell = value => value.replace(/&(?:lt|gt|quot|#x27|amp);/gi, entity => ({
+    '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#x27;': "'", '&amp;': '&',
+  }[entity.toLowerCase()] || entity));
+  for (const line of String(text).split('\n')) {
+    const cells = line.trim().match(/^\|(.*)\|$/);
+    if (!cells) {
+      headers = null;
+      continue;
+    }
+    const parts = cells[1].split('|').map(value => decodeCell(value.replace(/\*\*/g, '').trim()));
+    const lower = parts.map(value => value.toLowerCase());
+    if (lower.some(value => ['status', 'result', 'verdict', 'outcome'].includes(value))) {
+      headers = lower;
+      continue;
+    }
+    if (!headers) continue;
+    if (parts.every(value => /^:?-+:?$/.test(value))) continue;
+    const statusIndex = headers.findIndex(value => ['status', 'result', 'verdict', 'outcome'].includes(value));
+    if (statusIndex >= 0 && parts[statusIndex]) {
+      const rawStatus = parts[statusIndex].toUpperCase()
+        .match(/^(PASS(?:ED)?|FAIL(?:ED|URE)?|SKIP(?:PED)?|NOT[_ ]RUN|MISSING|UNSUPPORTED|RUNNING|BLOCKED|INCOMPLETE|INFRA[_ ]ERROR|TIMEOUT)\b/);
+      const normalizedStatus = rawStatus
+        ? ({
+          PASSED: 'PASS', FAILED: 'FAIL', FAILURE: 'FAIL', SKIP: 'SKIPPED',
+          MISSING: 'NOT_RUN',
+        }[rawStatus[1]] || rawStatus[1].replace(/ /g, '_'))
+        : parts[statusIndex].toUpperCase();
+      rows.push({
+        case: parts[0] || '—',
+        name: parts.length > 1 ? parts[1] : '—',
+        status: normalizedStatus,
+      });
+    }
+  }
+  return rows;
+}
+
+function parseDailyTestReport(text, filename, category) {
+  const dateMatch = filename.match(/^(\d{4}-\d{2}-\d{2})\.md$/);
+  if (!dateMatch) return null;
+  const sections = [];
+  const sectionPattern = /<!--\s*daily-report-section\s+[^>]+-->([\s\S]*?)<!--\s*\/daily-report-section\s*-->/g;
+  let match;
+  while ((match = sectionPattern.exec(text))) {
+    const block = match[1];
+    const heading = block.match(/^#{2}\s+(.+)$/m);
+    if (!heading) continue;
+    const headingTitle = heading[1].replace(/\s+-\s+(PASS|FAIL|INCOMPLETE|SKIPPED|UNSUPPORTED)\s*$/, '');
+    const suite = headingTitle.replace(/\s+/g, '-').toLowerCase();
+    const resultMatch = block.match(/^- \*\*Result\*\*: (PASS|FAIL|INCOMPLETE|SKIPPED|UNSUPPORTED)\s*$/m);
+    const runMatch = block.match(/^- \*\*Run\*\*: \[([^\]]+)\]\(([^)]+)\)\s*$/m);
+    const commitMatch = block.match(/^- \*\*Commit\*\*: `([0-9a-fA-F]{40,64}|unknown)`\s*$/m);
+    const triggerMatch = block.match(/^- \*\*Trigger\*\*: `([^`]+)`\s*$/m);
+    sections.push({
+      suite,
+      result: resultMatch ? resultMatch[1] : 'INCOMPLETE',
+      run_label: runMatch ? runMatch[1] : null,
+      run_url: runMatch ? runMatch[2] : null,
+      commit: commitMatch ? commitMatch[1] : 'unknown',
+      trigger: triggerMatch ? triggerMatch[1] : 'unknown',
+      cases: parseCaseRows(block),
+    });
+  }
+  return {
+    id: `${category}/${dateMatch[1]}`,
+    date: dateMatch[1],
+    category,
+    sections,
+  };
+}
+
+function buildTestResults(reportsDir = REPORTS_DIR) {
+  const out = [];
+  for (const category of ['pf', 'ft']) {
+    const dir = path.join(reportsDir, category);
+    if (!fs.existsSync(dir)) continue;
+    for (const filename of fs.readdirSync(dir).filter(name => name.endsWith('.md')).sort()) {
+      const report = parseDailyTestReport(
+        fs.readFileSync(path.join(dir, filename), 'utf8'),
+        filename,
+        category,
+      );
+      if (report) out.push(report);
+    }
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date) || a.category.localeCompare(b.category));
+}
+
 function main() {
   const reports = buildReports();
   fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
   fs.writeFileSync(OUT_FILE, JSON.stringify(reports, null, 2) + '\n');
   console.log(`\n  wrote ${OUT_FILE} (${reports.length} reports)`);
+  const testResults = buildTestResults();
+  fs.mkdirSync(path.dirname(TEST_OUT_FILE), { recursive: true });
+  fs.writeFileSync(TEST_OUT_FILE, JSON.stringify(testResults, null, 2) + '\n');
+  console.log(`  wrote ${TEST_OUT_FILE} (${testResults.length} daily test reports)`);
 }
 
 module.exports = {
@@ -280,6 +376,9 @@ module.exports = {
   extractOps,
   extractVersion,
   buildReports,
+  parseDailyTestReport,
+  parseCaseRows,
+  buildTestResults,
 };
 
 if (require.main === module) main();

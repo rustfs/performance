@@ -396,6 +396,27 @@ h1.finding { font-size: 30px; line-height: 1.15; font-weight: 700; }
 .tile-foot .sep { color: var(--faint); padding: 0 4px; }
 .tile.is-missing b { color: var(--faint); }
 
+.test-status {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.test-status-pass { color: var(--success); border-color: var(--success); }
+.test-status-fail { color: var(--danger); border-color: var(--danger); }
+.test-status-incomplete,
+.test-status-running,
+.test-status-blocked,
+.test-status-skipped,
+.test-status-not_run,
+.test-status-unsupported { color: var(--warning); border-color: var(--warning); }
+
 .up { color: var(--success); }
 .down { color: var(--danger); }
 .flat { color: var(--muted); }
