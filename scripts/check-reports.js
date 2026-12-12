@@ -51,14 +51,19 @@ for (const file of files) {
 const reportsDir = path.join(root, 'reports');
 if (fs.existsSync(reportsDir)) {
   const cjk = /[\u3400-\u9FFF\uF900-\uFAFF\u3040-\u30FF\u3000-\u303F\uFF00-\uFFEF]/;
-  for (const name of fs.readdirSync(reportsDir)) {
-    if (!name.endsWith('.md')) continue;
-    const text = fs.readFileSync(path.join(reportsDir, name), 'utf8');
-    if (cjk.test(text)) {
-      console.error(`reports/${name}: report markdown must be English (CJK character found)`);
-      failed += 1;
+  function checkMarkdown(dir) {
+    for (const name of fs.readdirSync(dir)) {
+      const full = path.join(dir, name);
+      if (fs.statSync(full).isDirectory()) checkMarkdown(full);
+      if (!name.endsWith('.md')) continue;
+      const text = fs.readFileSync(full, 'utf8');
+      if (cjk.test(text)) {
+        console.error(`${path.relative(root, full)}: report markdown must be English (CJK character found)`);
+        failed += 1;
+      }
     }
   }
+  checkMarkdown(reportsDir);
 }
 
 if (failed) {

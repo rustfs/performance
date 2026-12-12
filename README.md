@@ -1,39 +1,35 @@
 # RustFS performance
 
-Public charts for RustFS warp benchmarks: a single report, a comparison, and the nightly trend.
-
-The site is the performance half of the private `rustfs/dashboard` project. Functional-test pages, chain-health status, and the username/password gate are not part of this repository. Nothing here asks for a login.
+Public reports for RustFS warp benchmarks and daily performance and functional test results.
 
 ## Run locally
 
 ```bash
 npm test          # parse every report and reject lab hostnames, addresses, and credentials
-npm run dev       # rebuild src/reports.json and serve http://localhost:3456
+npm run dev       # rebuild report data and serve http://localhost:3456
 ```
 
-Node.js 22 or newer is enough locally. CI uses Node.js 24. Open the three views from the header: Reports, Compare, and Trends.
+Node.js 22 or newer is enough locally. CI uses Node.js 24. The site includes Reports, Compare, Trends, and Test results views.
 
 ## Build and deploy
 
 ```bash
 npm ci
 npm test
-npm run build     # reports/*.md → src/reports.json
+npm run build     # reports/*.md and reports/{pf,ft}/*.md → src/*.json
 ```
 
 Deployment follows [rustfs/rustfs.com](https://github.com/rustfs/rustfs.com) `.github/workflows/deploy.yml`. Pull requests run `npm ci`, `npm test`, and `npm run build`. A push to `main`, or a manual run from the Actions tab on `main`, does that again, copies `src/` to `dist/`, checks `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, runs `npx wrangler whoami`, then `npx wrangler deploy`. Wrangler is the devDependency in this repo (`wrangler` 4.114.0), not `cloudflare/wrangler-action`.
 
-The first successful deploy creates the Worker `rustfs-performance`. Unknown paths serve `404.html` (`not_found_handling: 404-page`). Report links use hashes, so they stay on `index.html`.
+The Worker is `rustfs-trust`. Unknown paths serve `404.html` (`not_found_handling: 404-page`). Report links use hashes, so they stay on `index.html`.
 
 Add the two names as GitHub Actions repository secrets. Do not commit the token or the account id. There is no IndexNow step and no sitemap.
 
-After the secrets exist, the workers.dev hostname is `https://rustfs-performance.<account-subdomain>.workers.dev`. Attach `performance.rustfs.com` in the Cloudflare dashboard under the Worker's **Domains & Routes** only when the `rustfs.com` zone is on the same account. Cloudflare then creates the proxied DNS record.
+After the secrets exist, the workers.dev hostname is `https://rustfs-trust.<account-subdomain>.workers.dev`. Attach `trust.rustfs.com` in the Cloudflare dashboard under the Worker's **Domains & Routes** only when the `rustfs.com` zone is on the same account. Cloudflare then creates the proxied DNS record.
 
-## How performance data gets in
+## How reports get in
 
-Add a Markdown file under `reports/`, then run `npm run build` and commit both the Markdown and `src/reports.json`. The deploy workflow rebuilds the JSON from Markdown, so the published site follows the files in `reports/` even if the committed JSON is stale.
-
-Nightly runs in [`rustfs/rustfs`](https://github.com/rustfs/rustfs) (`.github/workflows/rustfs-performance-test.yml`) still upload `reports/YYYY-MM-DD.md` to the private `rustfs/dashboard` repository. Point that upload at `rustfs/performance` when this site should update itself. Until then, copy the new Markdown here.
+Root-level `reports/YYYY-MM-DD.md` files contain warp benchmark measurements for the Reports, Compare, and Trends views. Daily performance and functional test outcomes are stored under `reports/pf/YYYY-MM-DD.md` and `reports/ft/YYYY-MM-DD.md`; the nightly and smoke-testing workflows publish those suite and case results. Run `npm run build` to generate both `src/reports.json` and `src/test-results.json`. The deploy workflow rebuilds both data files from Markdown before publishing.
 
 The Reports page groups files with the Set selector:
 
@@ -90,19 +86,11 @@ git status   :
 
 Every file in `reports/` must be English. `npm test` fails if a report contains CJK characters. Keep numbers, units, and the table layout unchanged when translating a report.
 
-The nightly workflow in `rustfs/rustfs` (`.github/workflows/rustfs-performance-test.yml`) collects `rustfs --version`. Point its report upload at `repos/rustfs/performance/contents/reports/<date>.md` and place that output under `## Version info`.
+The nightly build workflow in `rustfs/rustfs` collects `rustfs --version` for root-level benchmark reports. Point its report upload at `repos/rustfs/performance/contents/reports/<date>.md` and place that output under `## Version info`.
 
 Do not put hostnames, IP addresses, access keys, or jump-host paths in these files. `npm test` fails the build if it finds them outside `reports/`.
 
 Charts use one scale, start at zero, and draw RustFS in Signal Blue. MinIO is Teal. The numbers are whatever the report recorded. They are not normalized across hardware.
-
-## What was dropped on the way out of the private dashboard
-
-- Functional suites (S3, KMS, tiering, heal, pool, replication, and the rest), their case catalogs, and chain-health status.
-- The client-side login screen and its credential check.
-- Lab hostnames, addresses, test credentials, license paths, and a benchmark script that shipped with default keys. Those strings lived in a few hardware write-ups. The tables were kept. The long single-node MinIO comparison was reduced to two table files, `reports/rustfs-snmd-1.0.1.md` and `reports/minio-snmd-aistor.md`.
-- The private dashboard's git history. This repository starts clean.
-- The dashboard deploy workflow's self-hosted runner. This site uses `ubuntu-latest`.
 
 ## Design
 

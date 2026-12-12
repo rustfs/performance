@@ -44,6 +44,7 @@ const FONT_MONO = '"Geist Mono", ui-monospace, Menlo, monospace';
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 let reports = [];
+let testResults = [];
 const state = {
   view: 'report',
   op: { report: 'get', compare: 'get', trends: 'get' },
@@ -56,6 +57,8 @@ const state = {
   metric: 'throughput',
   tMetric: 'throughput',
   tSize: null,
+  testCategory: 'pf',
+  testDate: null,
 };
 const charts = {};
 const $ = id => document.getElementById(id);
@@ -85,9 +88,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
 async function loadReports() {
   try {
-    const res = await fetch('reports.json', { cache: 'no-cache' });
-    if (!res.ok) throw new Error(String(res.status));
-    reports = (await res.json()).slice().sort(byDate);
+    const [reportsRes, testRes] = await Promise.all([
+      fetch('reports.json', { cache: 'no-cache' }),
+      fetch('test-results.json', { cache: 'no-cache' }),
+    ]);
+    if (!reportsRes.ok) throw new Error(String(reportsRes.status));
+    reports = (await reportsRes.json()).slice().sort(byDate);
+    testResults = testRes.ok ? (await testRes.json()).slice().sort(byDate) : [];
     return true;
   } catch {
     return false;
@@ -133,6 +140,17 @@ function bindChrome() {
 /* ---------------- Controls ---------------- */
 
 function bindViews() {
+  $('test-category').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-category]');
+    if (!btn) return;
+    state.testCategory = btn.dataset.category;
+    state.testDate = null;
+    commit();
+  });
+  $('test-date').addEventListener('change', e => {
+    state.testDate = e.target.value;
+    commit();
+  });
   // Reports
   $('report-kind').addEventListener('click', e => {
     const btn = e.target.closest('button[data-kind]');
@@ -211,11 +229,14 @@ function stepReport(dir) {
 function applyRoute() {
   const raw = (location.hash || '#report').slice(1);
   const [name, query] = raw.split('?');
-  state.view = ['report', 'compare', 'trends'].includes(name) ? name : 'report';
+  state.view = ['report', 'compare', 'trends', 'tests'].includes(name) ? name : 'report';
   const p = new URLSearchParams(query || '');
   const op = p.get('op');
   if (OPS.includes(op)) state.op[state.view] = op;
-  if (state.view === 'report') {
+  if (state.view === 'tests') {
+    if (['pf', 'ft'].includes(p.get('category'))) state.testCategory = p.get('category');
+    if (p.get('date')) state.testDate = p.get('date');
+  } else if (state.view === 'report') {
     const byId = p.get('id') && reports.find(r => r.id === p.get('id'));
     if (byId) { state.kind = byId.kind; state.id = byId.id; }
     else if (KINDS.some(k => k.id === p.get('kind'))) { state.kind = p.get('kind'); state.id = null; }
@@ -235,7 +256,10 @@ function applyRoute() {
 function writeHash() {
   const p = new URLSearchParams();
   p.set('op', state.op[state.view]);
-  if (state.view === 'report') {
+  if (state.view === 'tests') {
+    p.set('category', state.testCategory);
+    if (state.testDate) p.set('date', state.testDate);
+  } else if (state.view === 'report') {
     if (state.kind) p.set('kind', state.kind);
     if (state.id) p.set('id', state.id);
     if (state.unit !== 'mib') p.set('unit', state.unit);
@@ -263,10 +287,11 @@ function render() {
     else a.removeAttribute('aria-current');
   });
   document.querySelectorAll('.view').forEach(el => { el.hidden = el.id !== `view-${state.view}`; });
-  const names = { report: 'Reports', compare: 'Compare', trends: 'Trends' };
+  const names = { report: 'Reports', compare: 'Compare', trends: 'Trends', tests: 'Test results' };
   document.title = `${names[state.view]} · RustFS performance`;
   if (state.view === 'report') renderReport();
   else if (state.view === 'compare') renderCompare();
+  else if (state.view === 'tests') renderTestResults();
   else renderTrends();
 }
 
@@ -294,6 +319,88 @@ function val(row, metricId) {
 }
 function valueAt(report, op, size, metricId) { return val(rowAt(report, op, size), metricId); }
 function kindLabel(kind, long) { const k = KINDS.find(x => x.id === kind); return k ? (long ? k.long : k.label) : kind; }
+
+function renderTestResults() {
+  const category = state.testCategory === 'ft' ? 'ft' : 'pf';
+  const reportsForCategory = testResults
+    .filter(report => report.category === category)
+    .slice()
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  document.querySelectorAll('#test-category button[data-category]').forEach(button => {
+    const selected = button.dataset.category === category;
+    button.setAttribute('aria-checked', String(selected));
+    button.tabIndex = selected ? 0 : -1;
+  });
+  $('test-path').textContent = `reports/${category}`;
+
+  const dateSelect = $('test-date');
+  dateSelect.innerHTML = reportsForCategory.length
+    ? reportsForCategory.map(report => `<option value="${esc(report.date)}">${esc(report.date)}</option>`).join('')
+    : '<option value="">No reports</option>';
+  if (!state.testDate || !reportsForCategory.some(report => report.date === state.testDate)) {
+    state.testDate = reportsForCategory[0]?.date || null;
+  }
+  if (state.testDate) dateSelect.value = state.testDate;
+
+  const report = reportsForCategory.find(item => item.date === state.testDate);
+  if (!report) {
+    $('test-eyebrow').textContent = 'No daily report';
+    $('test-lede').textContent = 'No published report is available for this lane.';
+    $('test-tiles').innerHTML = '';
+    $('test-suite-table').innerHTML = '<p class="empty-line">No suite reports have been published.</p>';
+    $('test-case-table').innerHTML = '<p class="empty-line">No case results have been published.</p>';
+    return;
+  }
+
+  const sections = report.sections || [];
+  const pass = sections.filter(section => section.result === 'PASS').length;
+  const fail = sections.filter(section => section.result === 'FAIL').length;
+  const caseRows = sections.flatMap(section => (section.cases || []).map(item => ({ ...item, suite: section.suite })));
+  const casePass = caseRows.filter(item => item.status === 'PASS').length;
+  const caseFail = caseRows.filter(item => item.status === 'FAIL').length;
+  $('test-eyebrow').textContent = category === 'pf' ? 'Performance lane' : 'Functional lane';
+  $('test-lede').textContent = `${sections.length} suite runs · ${caseRows.length} case rows`;
+  $('test-tiles').innerHTML = [
+    ['Suite pass', pass],
+    ['Suite fail', fail],
+    ['Case pass', casePass],
+    ['Case fail', caseFail],
+  ].map(([label, value]) => `
+    <article class="tile">
+      <p class="tile-label"><span>${esc(label)}</span></p>
+      <p class="tile-value"><b>${value}</b></p>
+    </article>
+  `).join('');
+
+  $('test-suite-table').innerHTML = `
+    <table>
+      <thead><tr><th>Suite</th><th>Result</th><th>Trigger</th><th>Commit</th><th>Run</th></tr></thead>
+      <tbody>${sections.length ? sections.map(section => `
+        <tr>
+          <td>${esc(section.suite)}</td>
+          <td><span class="test-status test-status-${esc(section.result.toLowerCase())}">${esc(section.result)}</span></td>
+          <td>${esc(section.trigger)}</td>
+          <td class="num">${esc(section.commit === 'unknown' ? '—' : section.commit.slice(0, 12))}</td>
+          <td>${safeExternalHref(section.run_url) ? `<a href="${esc(safeExternalHref(section.run_url))}">${esc(section.run_label || 'View run')}</a>` : '—'}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="5">No suite results recorded.</td></tr>'}</tbody>
+    </table>
+  `;
+  $('test-case-table').innerHTML = `
+    <table>
+      <thead><tr><th>Suite</th><th>Case</th><th>Name</th><th>Result</th></tr></thead>
+      <tbody>${caseRows.length ? caseRows.map(item => `
+        <tr>
+          <td>${esc(item.suite)}</td>
+          <td>${esc(item.case)}</td>
+          <td>${esc(item.name)}</td>
+          <td><span class="test-status test-status-${esc(item.status.toLowerCase())}">${esc(item.status)}</span></td>
+        </tr>
+      `).join('') : '<tr><td colspan="4">No case-level results recorded.</td></tr>'}</tbody>
+    </table>
+  `;
+}
 
 function sizeBytes(label) {
   const m = String(label).match(/(\d+(?:\.\d+)?)\s*(KiB|MiB|GiB)/i);
@@ -383,6 +490,15 @@ function lbl(text) {
 }
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function safeExternalHref(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' ? url.href : null;
+  } catch {
+    return null;
+  }
 }
 
 /* ---------------- Shared UI builders ---------------- */
