@@ -270,9 +270,26 @@ function buildReports(dir = REPORTS_DIR) {
 function parseCaseRows(text) {
   const rows = [];
   let headers = null;
-  const decodeCell = value => value.replace(/&(?:lt|gt|quot|#x27|amp);/gi, entity => ({
-    '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#x27;': "'", '&amp;': '&',
+  const decodeCell = value => value.replace(/&(?:lt;|gt;|quot;|#x27;|#124;|amp;#124;|amp;)/gi, entity => ({
+    '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#x27;': "'", '&#124;': '|',
+    '&amp;#124;': '|', '&amp;': '&',
   }[entity.toLowerCase()] || entity));
+  const caseHeaders = new Set(['case', 'case id', 'test', 'test case', 'test id', 'id']);
+  const statusHeaders = new Set(['status', 'result', 'verdict', 'outcome']);
+  const knownHeaders = new Set([
+    ...caseHeaders, ...statusHeaders, 'name', 'test name', 'description', 'detail',
+    'assertions', 'cleanup', 'reason', 'message', 'error', 'duration',
+  ]);
+  const normalizeStatus = value => {
+    const raw = value.toUpperCase().match(
+      /^(PASS(?:ED)?|FAIL(?:ED|URE)?|SKIP(?:PED)?|NOT[_ ]RUN|MISSING|UNSUPPORTED|RUNNING|BLOCKED|INCOMPLETE|INFRA[_ ]ERROR|TIMEOUT)\b/,
+    );
+    if (!raw) return 'UNKNOWN';
+    return ({
+      PASSED: 'PASS', FAILED: 'FAIL', FAILURE: 'FAIL', SKIP: 'SKIPPED',
+      MISSING: 'NOT_RUN',
+    }[raw[1]] || raw[1].replace(/ /g, '_'));
+  };
   for (const line of String(text).split('\n')) {
     const cells = line.trim().match(/^\|(.*)\|$/);
     if (!cells) {
@@ -281,56 +298,109 @@ function parseCaseRows(text) {
     }
     const parts = cells[1].split('|').map(value => decodeCell(value.replace(/\*\*/g, '').trim()));
     const lower = parts.map(value => value.toLowerCase());
-    if (lower.some(value => ['status', 'result', 'verdict', 'outcome'].includes(value))) {
+    const isHeader = lower.some(value => caseHeaders.has(value))
+      && lower.some(value => statusHeaders.has(value))
+      && lower.every(value => knownHeaders.has(value));
+    if (isHeader) {
       headers = lower;
       continue;
     }
     if (!headers) continue;
+    if (parts.length !== headers.length) continue;
     if (parts.every(value => /^:?-+:?$/.test(value))) continue;
-    const statusIndex = headers.findIndex(value => ['status', 'result', 'verdict', 'outcome'].includes(value));
-    if (statusIndex >= 0 && parts[statusIndex]) {
-      const rawStatus = parts[statusIndex].toUpperCase()
-        .match(/^(PASS(?:ED)?|FAIL(?:ED|URE)?|SKIP(?:PED)?|NOT[_ ]RUN|MISSING|UNSUPPORTED|RUNNING|BLOCKED|INCOMPLETE|INFRA[_ ]ERROR|TIMEOUT)\b/);
-      const normalizedStatus = rawStatus
-        ? ({
-          PASSED: 'PASS', FAILED: 'FAIL', FAILURE: 'FAIL', SKIP: 'SKIPPED',
-          MISSING: 'NOT_RUN',
-        }[rawStatus[1]] || rawStatus[1].replace(/ /g, '_'))
-        : parts[statusIndex].toUpperCase();
-      rows.push({
-        case: parts[0] || '—',
-        name: parts.length > 1 ? parts[1] : '—',
-        status: normalizedStatus,
-      });
-    }
+    const caseIndex = headers.findIndex(value => caseHeaders.has(value));
+    const statusIndex = headers.findIndex(value => statusHeaders.has(value));
+    const nameIndex = ['detail', 'name', 'test name', 'description', 'message', 'reason', 'error', 'verdict']
+      .map(name => headers.indexOf(name))
+      .find(index => index >= 0);
+    rows.push({
+      case: parts[caseIndex] || '—',
+      name: nameIndex === undefined ? parts[caseIndex] || '—' : parts[nameIndex] || '—',
+      status: normalizeStatus(parts[statusIndex] || ''),
+    });
   }
   return rows;
+}
+
+function parseCaseSummary(text) {
+  const normalized = String(text).replace(/\*\*/g, '');
+  const counts = {};
+  const legacy = normalized.match(/Case results\s*\((\d+)\s+rows?\)\s*:\s*([^\r\n]*)/i);
+  if (legacy) {
+    for (const [, label, value] of legacy[2].matchAll(/([A-Z_ ]+)\s*=\s*(\d+)/gi)) {
+      const status = label.trim().toUpperCase().replace(/ /g, '_');
+      counts[status] = Number(value);
+    }
+    return { count: Number(legacy[1]), counts };
+  }
+  const summary = normalized.match(/^### Summary\s*\r?\n([\s\S]*?)(?=^#{2,3}\s|<!--\s*\/daily-report-section)/im);
+  if (!summary) return { count: null, counts };
+  const statusLabels = {
+    passed: 'PASS', pass: 'PASS', failed: 'FAIL', fail: 'FAIL', failures: 'FAIL',
+    skipped: 'SKIPPED', skip: 'SKIPPED', 'not run': 'NOT_RUN',
+    unsupported: 'UNSUPPORTED', running: 'RUNNING', blocked: 'BLOCKED',
+    incomplete: 'INCOMPLETE', 'infrastructure error': 'INFRA_ERROR',
+    'infrastructure errors': 'INFRA_ERROR', 'timed out': 'TIMEOUT',
+    timeout: 'TIMEOUT', unknown: 'UNKNOWN', unrecognized: 'UNKNOWN',
+  };
+  let total = null;
+  let hasTableHeader = false;
+  for (const line of summary[1].split('\n')) {
+    const row = line.trim().match(/^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|$/);
+    if (!row) {
+      hasTableHeader = false;
+      continue;
+    }
+    if (['outcome', 'case outcome'].includes(row[1].trim().toLowerCase())
+      && ['cases', 'count'].includes(row[2].trim().toLowerCase())) {
+      hasTableHeader = true;
+      continue;
+    }
+    if (!hasTableHeader || /^:?-+:?$/.test(row[1].trim()) || /^:?-+:?$/.test(row[2].trim())) continue;
+    const outcome = row[1].trim().toLowerCase();
+    const value = Number(row[2].trim());
+    if (!Number.isInteger(value) || value < 0) continue;
+    if (outcome === 'total') {
+      total = value;
+    } else if (statusLabels[outcome]) {
+      counts[statusLabels[outcome]] = value;
+    }
+  }
+  if (!Object.keys(counts).length) return { count: null, counts };
+  return { count: total ?? Object.values(counts).reduce((sum, value) => sum + value, 0), counts };
 }
 
 function parseDailyTestReport(text, filename, category) {
   const dateMatch = filename.match(/^(\d{4}-\d{2}-\d{2})\.md$/);
   if (!dateMatch) return null;
   const sections = [];
-  const sectionPattern = /<!--\s*daily-report-section\s+[^>]+-->([\s\S]*?)<!--\s*\/daily-report-section\s*-->/g;
+  const sectionPattern = /<!--\s*daily-report-section\s+([^>]+)-->([\s\S]*?)<!--\s*\/daily-report-section\s*-->/g;
   let match;
   while ((match = sectionPattern.exec(text))) {
-    const block = match[1];
+    const metadata = Object.fromEntries([...match[1].matchAll(/([a-z_]+)=([^\s]+)/g)]
+      .map(([, key, value]) => [key, value]));
+    const block = match[2];
     const heading = block.match(/^#{2}\s+(.+)$/m);
     if (!heading) continue;
     const headingTitle = heading[1].replace(/\s+-\s+(PASS|FAIL|INCOMPLETE|SKIPPED|UNSUPPORTED)\s*$/, '');
-    const suite = headingTitle.replace(/\s+/g, '-').toLowerCase();
+    const suite = metadata.suite || headingTitle.replace(/\s+/g, '-').toLowerCase();
     const resultMatch = block.match(/^- \*\*Result\*\*: (PASS|FAIL|INCOMPLETE|SKIPPED|UNSUPPORTED)\s*$/m);
     const runMatch = block.match(/^- \*\*Run\*\*: \[([^\]]+)\]\(([^)]+)\)\s*$/m);
     const commitMatch = block.match(/^- \*\*Commit\*\*: `([0-9a-fA-F]{40,64}|unknown)`\s*$/m);
     const triggerMatch = block.match(/^- \*\*Trigger\*\*: `([^`]+)`\s*$/m);
+    const caseSummary = parseCaseSummary(block);
     sections.push({
       suite,
+      run_id: metadata.run || null,
+      attempt: metadata.attempt || null,
       result: resultMatch ? resultMatch[1] : 'INCOMPLETE',
       run_label: runMatch ? runMatch[1] : null,
       run_url: runMatch ? runMatch[2] : null,
       commit: commitMatch ? commitMatch[1] : 'unknown',
       trigger: triggerMatch ? triggerMatch[1] : 'unknown',
       cases: parseCaseRows(block),
+      case_count: caseSummary.count,
+      case_counts: caseSummary.counts,
     });
   }
   return {
@@ -378,6 +448,7 @@ module.exports = {
   buildReports,
   parseDailyTestReport,
   parseCaseRows,
+  parseCaseSummary,
   buildTestResults,
 };
 

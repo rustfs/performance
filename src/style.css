@@ -415,7 +415,8 @@ h1.finding { font-size: 30px; line-height: 1.15; font-weight: 700; }
 .test-status-blocked,
 .test-status-skipped,
 .test-status-not_run,
-.test-status-unsupported { color: var(--warning); border-color: var(--warning); }
+.test-status-unsupported,
+.test-status-unknown { color: var(--warning); border-color: var(--warning); }
 
 .up { color: var(--success); }
 .down { color: var(--danger); }

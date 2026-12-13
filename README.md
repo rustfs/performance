@@ -90,6 +90,39 @@ The nightly build workflow in `rustfs/rustfs` collects `rustfs --version` for ro
 
 Do not put hostnames, IP addresses, access keys, or jump-host paths in these files. `npm test` fails the build if it finds them outside `reports/`.
 
+### Daily test report shape
+
+Each `reports/pf/YYYY-MM-DD.md` or `reports/ft/YYYY-MM-DD.md` file contains one marked section per suite run. Put the result and outcome-count table under `### Summary`, followed by run metadata and case details:
+
+```markdown
+<!-- daily-report-section suite=storage run=123 attempt=1 -->
+## Storage - FAIL
+
+### Summary
+
+- **Result**: FAIL
+
+| Case outcome | Cases |
+| --- | ---: |
+| Passed | 8 |
+| Failed | 1 |
+| Total | 9 |
+
+### Run metadata
+
+- **Run**: [rustfs/auto-testing run 123, attempt 1](https://github.com/rustfs/auto-testing/actions/runs/123/attempts/1)
+- **Commit**: `0123456789abcdef0123456789abcdef01234567`
+- **Trigger**: `workflow_dispatch`
+
+### Case details
+
+| Case | Status |
+| --- | --- |
+| FT-1 | PASS |
+| FT-2 | FAIL |
+<!-- /daily-report-section -->
+```
+
 Charts use one scale, start at zero, and draw RustFS in Signal Blue. MinIO is Teal. The numbers are whatever the report recorded. They are not normalized across hardware.
 
 ## Design
