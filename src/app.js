@@ -255,7 +255,7 @@ function applyRoute() {
 
 function writeHash() {
   const p = new URLSearchParams();
-  p.set('op', state.op[state.view]);
+  if (state.op[state.view]) p.set('op', state.op[state.view]);
   if (state.view === 'tests') {
     p.set('category', state.testCategory);
     if (state.testDate) p.set('date', state.testDate);
@@ -357,10 +357,25 @@ function renderTestResults() {
   const pass = sections.filter(section => section.result === 'PASS').length;
   const fail = sections.filter(section => section.result === 'FAIL').length;
   const caseRows = sections.flatMap(section => (section.cases || []).map(item => ({ ...item, suite: section.suite })));
-  const casePass = caseRows.filter(item => item.status === 'PASS').length;
-  const caseFail = caseRows.filter(item => item.status === 'FAIL').length;
+  const caseCounts = sections.reduce((counts, section) => {
+    const source = section.cases?.length
+      ? section.cases.reduce((items, item) => {
+        items[item.status] = (items[item.status] || 0) + 1;
+        return items;
+      }, {})
+      : section.case_counts || {};
+    for (const [status, count] of Object.entries(source)) {
+      counts[status] = (counts[status] || 0) + count;
+    }
+    return counts;
+  }, {});
+  const caseCount = sections.reduce((count, section) => (
+    count + (section.cases?.length || section.case_count || 0)
+  ), 0);
+  const casePass = caseCounts.PASS || 0;
+  const caseFail = caseCounts.FAIL || 0;
   $('test-eyebrow').textContent = category === 'pf' ? 'Performance lane' : 'Functional lane';
-  $('test-lede').textContent = `${sections.length} suite runs · ${caseRows.length} case rows`;
+  $('test-lede').textContent = `${sections.length} suite runs · ${caseCount} case rows`;
   $('test-tiles').innerHTML = [
     ['Suite pass', pass],
     ['Suite fail', fail],
@@ -375,16 +390,18 @@ function renderTestResults() {
 
   $('test-suite-table').innerHTML = `
     <table>
-      <thead><tr><th>Suite</th><th>Result</th><th>Trigger</th><th>Commit</th><th>Run</th></tr></thead>
+      <thead><tr><th>Suite</th><th>Result</th><th>Trigger</th><th>Commit</th><th>Run ID</th><th>Attempt</th><th>Run</th></tr></thead>
       <tbody>${sections.length ? sections.map(section => `
         <tr>
           <td>${esc(section.suite)}</td>
           <td><span class="test-status test-status-${esc(section.result.toLowerCase())}">${esc(section.result)}</span></td>
           <td>${esc(section.trigger)}</td>
           <td class="num">${esc(section.commit === 'unknown' ? '—' : section.commit.slice(0, 12))}</td>
+          <td class="num">${esc(section.run_id || '—')}</td>
+          <td class="num">${esc(section.attempt || '—')}</td>
           <td>${safeExternalHref(section.run_url) ? `<a href="${esc(safeExternalHref(section.run_url))}">${esc(section.run_label || 'View run')}</a>` : '—'}</td>
         </tr>
-      `).join('') : '<tr><td colspan="5">No suite results recorded.</td></tr>'}</tbody>
+      `).join('') : '<tr><td colspan="7">No suite results recorded.</td></tr>'}</tbody>
     </table>
   `;
   $('test-case-table').innerHTML = `

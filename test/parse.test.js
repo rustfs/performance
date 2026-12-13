@@ -5,7 +5,7 @@ const os = require('os');
 const path = require('path');
 const {
   parseReport, parseDurationMs, parseNum, extractVersion,
-  parseDailyTestReport, parseCaseRows, buildTestResults,
+  parseDailyTestReport, parseCaseRows, parseCaseSummary, buildTestResults,
 } = require('../build');
 
 test('daily manifest builder reads PF and FT reports by date', () => {
@@ -43,25 +43,40 @@ test('daily report parser handles hyphenated suites and case results', () => {
 
 ### Case details
 
-| Case | Name | Status |
-| --- | --- | --- |
-| test_list_buckets | Lists buckets | PASS |
-| test_scan | Scanner handles failures | FAIL |
+| **Case** | Status | Verdict | Detail |
+| --- | --- | --- | --- |
+| test_list_buckets | PASS | PASS | Lists buckets |
+| status appears in case text | FAILURE | FAIL | Scanner &#124; handles failures |
+| short row | PASS |
+<!-- /daily-report-section -->
+
+<!-- daily-report-section suite=scanner-perf-gate run=124 attempt=1 -->
+## Scanner Perf Gate - PASS
+- **Result**: PASS
+- **Case results (1 row)**: PASS=1
 <!-- /daily-report-section -->
 `;
   const report = parseDailyTestReport(text, '2026-12-10.md', 'ft');
 
   assert.equal(report.id, 'ft/2026-12-10');
-  assert.equal(report.sections.length, 1);
+  assert.equal(report.sections.length, 2);
   assert.equal(report.sections[0].suite, 'scanner-perf-gate');
   assert.equal(report.sections[0].result, 'FAIL');
+  assert.equal(report.sections[0].run_id, '123');
+  assert.equal(report.sections[0].attempt, '2');
   assert.equal(report.sections[0].trigger, 'workflow_run');
   assert.equal(report.sections[0].commit, '0123456789abcdef0123456789abcdef01234567');
   assert.equal(report.sections[0].run_url, 'https://github.com/rustfs/auto-testing/actions/runs/123/attempts/2');
   assert.deepEqual(report.sections[0].cases, [
     { case: 'test_list_buckets', name: 'Lists buckets', status: 'PASS' },
-    { case: 'test_scan', name: 'Scanner handles failures', status: 'FAIL' },
+    { case: 'status appears in case text', name: 'Scanner | handles failures', status: 'FAIL' },
   ]);
+  assert.equal(report.sections[0].case_count, 2);
+  assert.deepEqual(report.sections[0].case_counts, { PASS: 1, FAIL: 1 });
+  assert.equal(report.sections[1].run_id, '124');
+  assert.equal(report.sections[1].attempt, '1');
+  assert.equal(report.sections[1].suite, 'scanner-perf-gate');
+  assert.equal(report.sections[1].case_count, 1);
 });
 
 test('case parser decodes escaped markdown table content', () => {
@@ -84,6 +99,20 @@ test('case parser normalizes common test result labels', () => {
     { case: 'skipped', name: 'Skipped case', status: 'SKIPPED' },
     { case: 'missing', name: 'Missing case', status: 'NOT_RUN' },
   ]);
+});
+
+test('case parser constrains unknown statuses to a safe label', () => {
+  assert.deepEqual(parseCaseRows(`| Case | Status |
+| --- | --- |
+| unknown | Unexpected custom result |
+`), [{ case: 'unknown', name: 'unknown', status: 'UNKNOWN' }]);
+});
+
+test('case summary parser preserves counts when detailed rows are unavailable', () => {
+  assert.deepEqual(parseCaseSummary('- **Case results (11 rows)**: PASS=8, FAIL=1, SKIPPED=2'), {
+    count: 11,
+    counts: { PASS: 8, FAIL: 1, SKIPPED: 2 },
+  });
 });
 
 test('parseNum strips commas and treats dashes as missing', () => {
