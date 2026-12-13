@@ -324,14 +324,50 @@ function parseCaseRows(text) {
 
 function parseCaseSummary(text) {
   const normalized = String(text).replace(/\*\*/g, '');
-  const match = normalized.match(/Case results\s*\((\d+)\s+rows?\)\s*:\s*([^\r\n]*)/i);
   const counts = {};
-  if (!match) return { count: null, counts };
-  for (const [, label, value] of match[2].matchAll(/([A-Z_ ]+)\s*=\s*(\d+)/gi)) {
-    const status = label.trim().toUpperCase().replace(/ /g, '_');
-    counts[status] = Number(value);
+  const legacy = normalized.match(/Case results\s*\((\d+)\s+rows?\)\s*:\s*([^\r\n]*)/i);
+  if (legacy) {
+    for (const [, label, value] of legacy[2].matchAll(/([A-Z_ ]+)\s*=\s*(\d+)/gi)) {
+      const status = label.trim().toUpperCase().replace(/ /g, '_');
+      counts[status] = Number(value);
+    }
+    return { count: Number(legacy[1]), counts };
   }
-  return { count: Number(match[1]), counts };
+  const summary = normalized.match(/^### Summary\s*\r?\n([\s\S]*?)(?=^#{2,3}\s|<!--\s*\/daily-report-section)/im);
+  if (!summary) return { count: null, counts };
+  const statusLabels = {
+    passed: 'PASS', pass: 'PASS', failed: 'FAIL', fail: 'FAIL', failures: 'FAIL',
+    skipped: 'SKIPPED', skip: 'SKIPPED', 'not run': 'NOT_RUN',
+    unsupported: 'UNSUPPORTED', running: 'RUNNING', blocked: 'BLOCKED',
+    incomplete: 'INCOMPLETE', 'infrastructure error': 'INFRA_ERROR',
+    'infrastructure errors': 'INFRA_ERROR', 'timed out': 'TIMEOUT',
+    timeout: 'TIMEOUT', unknown: 'UNKNOWN', unrecognized: 'UNKNOWN',
+  };
+  let total = null;
+  let hasTableHeader = false;
+  for (const line of summary[1].split('\n')) {
+    const row = line.trim().match(/^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|$/);
+    if (!row) {
+      hasTableHeader = false;
+      continue;
+    }
+    if (['outcome', 'case outcome'].includes(row[1].trim().toLowerCase())
+      && ['cases', 'count'].includes(row[2].trim().toLowerCase())) {
+      hasTableHeader = true;
+      continue;
+    }
+    if (!hasTableHeader || /^:?-+:?$/.test(row[1].trim()) || /^:?-+:?$/.test(row[2].trim())) continue;
+    const outcome = row[1].trim().toLowerCase();
+    const value = Number(row[2].trim());
+    if (!Number.isInteger(value) || value < 0) continue;
+    if (outcome === 'total') {
+      total = value;
+    } else if (statusLabels[outcome]) {
+      counts[statusLabels[outcome]] = value;
+    }
+  }
+  if (!Object.keys(counts).length) return { count: null, counts };
+  return { count: total ?? Object.values(counts).reduce((sum, value) => sum + value, 0), counts };
 }
 
 function parseDailyTestReport(text, filename, category) {

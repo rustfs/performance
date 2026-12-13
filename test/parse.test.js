@@ -115,6 +115,25 @@ test('case summary parser preserves counts when detailed rows are unavailable', 
   });
 });
 
+test('case summary parser reads the daily outcome table', () => {
+  assert.deepEqual(parseCaseSummary(`### Summary
+
+- **Result**: FAIL
+
+| Case outcome | Cases |
+| --- | ---: |
+| Passed | 8 |
+| Failed | 1 |
+| Skipped | 2 |
+| Unknown | 1 |
+| Total | 12 |
+
+### Run metadata`), {
+    count: 12,
+    counts: { PASS: 8, FAIL: 1, SKIPPED: 2, UNKNOWN: 1 },
+  });
+});
+
 test('parseNum strips commas and treats dashes as missing', () => {
   assert.equal(parseNum('1,401.00 MiB/s'), 1401);
   assert.equal(parseNum('**11582.39**'), 11582.39);
