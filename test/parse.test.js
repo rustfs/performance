@@ -8,10 +8,10 @@ const {
   parseDailyTestReport, parseCaseRows, parseCaseSummary, buildTestResults,
 } = require('../build');
 
-test('daily manifest builder reads PF and FT reports by date', () => {
+test('daily manifest builder reads performance, functional, Jepsen, and DST reports by date', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rustfs-test-results-'));
   try {
-    for (const category of ['pf', 'ft']) {
+    for (const category of ['pf', 'ft', 'jespen', 'dst']) {
       fs.mkdirSync(path.join(dir, category));
       fs.writeFileSync(path.join(dir, category, '2026-12-10.md'), `<!-- daily-report-section suite=${category}-suite run=1 attempt=1 -->
 ## ${category.toUpperCase()} Suite - PASS
@@ -21,7 +21,9 @@ test('daily manifest builder reads PF and FT reports by date', () => {
     }
     fs.writeFileSync(path.join(dir, 'ft', 'README.md'), 'not a daily report');
     assert.deepEqual(buildTestResults(dir).map(report => report.id), [
+      'dst/2026-12-10',
       'ft/2026-12-10',
+      'jespen/2026-12-10',
       'pf/2026-12-10',
     ]);
   } finally {

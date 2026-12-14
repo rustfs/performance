@@ -4,11 +4,11 @@ Guidance for anyone, human or agent, changing this repository. `README.md` cover
 
 ## Project
 
-A static, public site for RustFS warp benchmarks and daily performance and functional test results with four views: Reports, Test results, Compare and Trends. `reports/*.md` and `reports/{pf,ft}/YYYY-MM-DD.md` → `node build.js` → `src/reports.json` and `src/test-results.json` → `src/index.html` + `src/app.js` (vanilla JS, Chart.js 4 in `src/vendor/`) + `src/style.css`. There is no framework and no bundler. Keep it that way unless the maintainers decide otherwise.
+A static, public site for RustFS warp benchmarks and daily performance, functional, Jepsen, and DST results. `reports/*.md` and `reports/{pf,ft,jespen,dst}/YYYY-MM-DD.md` → `node build.js` → `src/reports.json` and `src/test-results.json` → `src/index.html` + `src/app.js` (vanilla JS, Chart.js 4 in `src/vendor/`) + `src/style.css`. The Jepsen directory is spelled `jespen`. There is no framework and no bundler. Keep it that way unless the maintainers decide otherwise.
 
 ```bash
 npm test          # parser tests + lab-secret scan + design-system checks
-npm run build     # reports/*.md and reports/{pf,ft}/*.md → src/*.json
+npm run build     # reports/*.md and reports/{pf,ft,jespen,dst}/*.md → src/*.json
 npm run dev       # build and serve http://localhost:3456
 npm run fixture   # sample data for UI checks (run `npm run build` afterwards)
 ```
