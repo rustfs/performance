@@ -191,6 +191,9 @@ svg .fill { fill: currentColor; stroke: none; }
 .nav a[aria-current="page"]::after { background: var(--brand); }
 .nav a:focus-visible { outline-offset: -2px; }
 .header-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.section-nav-wrap { background: var(--background); border-bottom: 1px solid var(--border); }
+.section-tabs { margin-bottom: 0; border-bottom: 0; }
+.section-tabs .tab { height: 44px; }
 
 .icon-btn {
   display: inline-grid; place-items: center;

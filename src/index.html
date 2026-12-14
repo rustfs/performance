@@ -34,11 +34,10 @@
         <span class="lockup-rule" aria-hidden="true"></span>
         <span class="lockup-name">Performance</span>
       </a>
-      <nav class="nav" aria-label="Views">
-        <a href="#report" data-view="report">Reports</a>
-        <a href="#tests" data-view="tests">Test results</a>
-        <a href="#compare" data-view="compare">Compare</a>
-        <a href="#trends" data-view="trends">Trends</a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#report" data-section="performance">性能</a>
+        <a href="#tests" data-section="function">功能</a>
+        <a href="#security" data-section="security">安全</a>
       </nav>
       <div class="header-actions">
         <button type="button" class="icon-btn" id="theme-toggle" aria-label="Colour theme: system">
@@ -56,14 +55,16 @@
         </button>
       </div>
     </div>
-    <nav class="mobile-nav" id="mobile-nav" aria-label="Views" hidden>
-      <a href="#report" data-view="report">Reports<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg></a>
-      <a href="#tests" data-view="tests">Test results<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg></a>
-      <a href="#compare" data-view="compare">Compare<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg></a>
-      <a href="#trends" data-view="trends">Trends<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg></a>
-      <a href="https://github.com/rustfs/performance">GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h10v10M18 6L6 18"/></svg></a>
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Sections" hidden>
+      <a href="#report" data-section="performance">性能<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg></a>
+      <a href="#tests" data-section="function">功能<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg></a>
+      <a href="#security" data-section="security">安全<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg></a>
     </nav>
   </header>
+
+  <div class="section-nav-wrap">
+    <nav class="container tabs section-tabs" id="section-tabs" role="tablist" aria-label="Performance pages"></nav>
+  </div>
 
   <main id="main" tabindex="-1">
     <div id="load-state" class="container load-state" role="status">
@@ -182,7 +183,7 @@
       </div>
     </section>
 
-    <!-- ============ Test results ============ -->
+    <!-- ============ Smoke-testing ============ -->
     <section id="view-tests" class="view" aria-labelledby="tests-title" hidden>
       <div class="control-strip">
         <div class="container controls">
@@ -202,7 +203,7 @@
       <div class="container">
         <header class="page-head">
           <p class="eyebrow"><span class="path" id="test-path">tests/pf</span><span class="sep" aria-hidden="true">·</span><span id="test-eyebrow"></span></p>
-          <h1 id="tests-title">Test results</h1>
+          <h1 id="tests-title">Smoke-testing</h1>
           <p class="lede" id="test-lede"></p>
         </header>
         <div class="tiles" id="test-tiles"></div>
@@ -220,6 +221,48 @@
           </div>
           <div id="test-case-table" class="table-wrap"></div>
         </section>
+      </div>
+    </section>
+
+    <!-- ============ Function placeholders ============ -->
+    <section id="view-dst" class="view" aria-labelledby="dst-title" hidden>
+      <div class="container">
+        <header class="page-head">
+          <p class="eyebrow">Function · DST</p>
+          <h1 id="dst-title">DST</h1>
+        </header>
+        <div id="dst-empty"></div>
+      </div>
+    </section>
+
+    <section id="view-jespen" class="view" aria-labelledby="jespen-title" hidden>
+      <div class="container">
+        <header class="page-head">
+          <p class="eyebrow">Function · Jespen</p>
+          <h1 id="jespen-title">Jespen</h1>
+        </header>
+        <div id="jespen-empty"></div>
+      </div>
+    </section>
+
+    <section id="view-chaos" class="view" aria-labelledby="chaos-title" hidden>
+      <div class="container">
+        <header class="page-head">
+          <p class="eyebrow">Function · Chaos</p>
+          <h1 id="chaos-title">Chaos</h1>
+        </header>
+        <div id="chaos-empty"></div>
+      </div>
+    </section>
+
+    <!-- ============ Security placeholder ============ -->
+    <section id="view-security" class="view" aria-labelledby="security-title" hidden>
+      <div class="container">
+        <header class="page-head">
+          <p class="eyebrow">Security</p>
+          <h1 id="security-title">Security</h1>
+        </header>
+        <div id="security-empty"></div>
       </div>
     </section>
 
@@ -368,7 +411,7 @@
       <nav aria-labelledby="f-views">
         <h2 id="f-views">Views</h2>
         <a href="#report">Reports</a>
-        <a href="#tests">Test results</a>
+        <a href="#smoke-testing">Smoke-testing</a>
         <a href="#compare">Compare</a>
         <a href="#trends">Trends</a>
       </nav>
