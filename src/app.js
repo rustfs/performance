@@ -8,6 +8,30 @@ const KINDS = [
   { id: 'minio', label: 'MinIO Baseline', long: 'MinIO Baseline' },
 ];
 const OPS = ['get', 'put', 'mixed'];
+const SECTION_PAGES = {
+  performance: [
+    { route: 'report', label: 'Reports' },
+    { route: 'compare', label: 'Compare' },
+    { route: 'trends', label: 'Trends' },
+  ],
+  function: [
+    { route: 'tests', hash: 'smoke-testing', label: 'Smoke-testing' },
+    { route: 'dst', label: 'DST' },
+    { route: 'jespen', label: 'Jespen' },
+    { route: 'chaos', label: 'Chaos' },
+  ],
+  security: [],
+};
+const VIEW_SECTION = {
+  report: 'performance',
+  compare: 'performance',
+  trends: 'performance',
+  tests: 'function',
+  dst: 'function',
+  jespen: 'function',
+  chaos: 'function',
+  security: 'security',
+};
 
 /* Metric catalogue. `key` is the field in reports.json; MIXED uses its own latency fields. */
 const METRICS = {
@@ -140,6 +164,19 @@ function bindChrome() {
 /* ---------------- Controls ---------------- */
 
 function bindViews() {
+  $('section-tabs').addEventListener('keydown', e => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    const items = [...e.currentTarget.querySelectorAll('[role="tab"]')];
+    const i = items.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    const next = e.key === 'Home' ? 0
+      : e.key === 'End' ? items.length - 1
+        : (i + (e.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length;
+    items[next].focus();
+    items[next].click();
+  });
+
   $('test-category').addEventListener('click', e => {
     const btn = e.target.closest('button[data-category]');
     if (!btn) return;
@@ -228,8 +265,9 @@ function stepReport(dir) {
 
 function applyRoute() {
   const raw = (location.hash || '#report').slice(1);
-  const [name, query] = raw.split('?');
-  state.view = ['report', 'compare', 'trends', 'tests'].includes(name) ? name : 'report';
+  let [name, query] = raw.split('?');
+  if (name === 'smoke-testing') name = 'tests';
+  state.view = Object.hasOwn(VIEW_SECTION, name) ? name : 'report';
   const p = new URLSearchParams(query || '');
   const op = p.get('op');
   if (OPS.includes(op)) state.op[state.view] = op;
@@ -246,7 +284,7 @@ function applyRoute() {
     if (p.has('b')) state.b = p.get('b');
     if (p.has('ref')) state.ref = p.get('ref');
     if (['throughput', 'objps', 'p50_ms', 'p99_ms'].includes(p.get('metric'))) state.metric = p.get('metric');
-  } else {
+  } else if (state.view === 'trends') {
     if (METRICS[p.get('metric')]) state.tMetric = p.get('metric');
     if (p.get('size')) state.tSize = p.get('size');
   }
@@ -268,7 +306,7 @@ function writeHash() {
     if (state.b) p.set('b', state.b);
     p.set('ref', state.ref || '');
     p.set('metric', state.metric);
-  } else {
+  } else if (state.view === 'trends') {
     p.set('metric', state.tMetric);
     if (state.tSize) p.set('size', state.tSize);
   }
@@ -282,17 +320,69 @@ function commit() {
 }
 
 function render() {
-  document.querySelectorAll('.nav a, .mobile-nav a[data-view]').forEach(a => {
-    if (a.dataset.view === state.view) a.setAttribute('aria-current', 'page');
+  const section = VIEW_SECTION[state.view];
+  document.querySelectorAll('[data-section]').forEach(a => {
+    if (a.dataset.section === section) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
+  renderSectionTabs(section);
   document.querySelectorAll('.view').forEach(el => { el.hidden = el.id !== `view-${state.view}`; });
-  const names = { report: 'Reports', compare: 'Compare', trends: 'Trends', tests: 'Test results' };
+  const names = {
+    report: 'Reports',
+    compare: 'Compare',
+    trends: 'Trends',
+    tests: 'Smoke-testing',
+    dst: 'DST',
+    jespen: 'Jespen',
+    chaos: 'Chaos',
+    security: 'Security',
+  };
   document.title = `${names[state.view]} · RustFS performance`;
   if (state.view === 'report') renderReport();
   else if (state.view === 'compare') renderCompare();
   else if (state.view === 'tests') renderTestResults();
-  else renderTrends();
+  else if (state.view === 'trends') renderTrends();
+  else renderPlaceholderPage(state.view);
+}
+
+function renderSectionTabs(section) {
+  const nav = $('section-tabs');
+  const pages = SECTION_PAGES[section];
+  nav.closest('.section-nav-wrap').hidden = pages.length === 0;
+  nav.setAttribute('aria-label', section === 'performance' ? 'Performance pages' : 'Function pages');
+  if (nav.dataset.section !== section) {
+    nav.innerHTML = pages.map(page => `
+      <a class="tab" role="tab" href="#${page.hash || page.route}" data-route="${page.route}">${page.label}</a>
+    `).join('');
+    nav.dataset.section = section;
+  }
+  nav.querySelectorAll('[role="tab"]').forEach(tab => {
+    const selected = tab.dataset.route === state.view;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+  });
+}
+
+function renderPlaceholderPage(view) {
+  const pages = {
+    dst: { title: 'DST', emptyId: 'dst-empty', text: 'No DST results are published on this site yet.' },
+    jespen: { title: 'Jespen', emptyId: 'jespen-empty', text: 'No Jespen results are published on this site yet.' },
+    chaos: { title: 'Chaos', emptyId: 'chaos-empty', text: 'No Chaos results are published on this site yet.' },
+    security: {
+      title: 'Security',
+      emptyId: 'security-empty',
+      text: 'No security results are published on this site yet.',
+      href: REPO,
+      action: 'Open source repository',
+    },
+  };
+  const page = pages[view];
+  $(page.emptyId).innerHTML = emptyState({
+    title: `${page.title} results are not available`,
+    text: page.text,
+    href: page.href || '#smoke-testing',
+    action: page.action || 'Open Smoke-testing',
+  });
 }
 
 /* ---------------- Data helpers ---------------- */

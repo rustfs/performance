@@ -1,1 +1,2609 @@
-[]
+[
+  {
+    "id": "ft/2026-12-14",
+    "date": "2026-12-14",
+    "category": "ft",
+    "sections": [
+      {
+        "suite": "scanner-weekly-matrix",
+        "run_id": "49054248062",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49054248062, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49054248062/attempts/1",
+        "commit": "2c1a45f4f46cae6bceda8b4fdb1c3e0e782d5b59",
+        "trigger": "schedule",
+        "cases": [
+          {
+            "case": "perf.scanner-speed-budget-compliance",
+            "name": "case report missing",
+            "status": "FAIL"
+          },
+          {
+            "case": "perf.scanner-soak-6h",
+            "name": "case report missing",
+            "status": "FAIL"
+          },
+          {
+            "case": "scanner.all-in-one.restart-and-recovery",
+            "name": "case report missing",
+            "status": "FAIL"
+          }
+        ],
+        "case_count": 3,
+        "case_counts": {
+          "FAIL": 3
+        }
+      },
+      {
+        "suite": "upgrade",
+        "run_id": "49188407767",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49188407767, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49188407767/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "s3",
+        "run_id": "49188407767",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49188407767, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49188407767/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "kms",
+        "run_id": "49188407767",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49188407767, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49188407767/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "tier",
+        "run_id": "49188407767",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49188407767, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49188407767/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": 60,
+        "case_counts": {
+          "NOT_RUN": 60
+        }
+      },
+      {
+        "suite": "storage",
+        "run_id": "49188407767",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49188407767, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49188407767/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "heal",
+        "run_id": "49188407767",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49188407767, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49188407767/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": 1,
+        "case_counts": {
+          "NOT_RUN": 1
+        }
+      },
+      {
+        "suite": "pool",
+        "run_id": "49188407767",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49188407767, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49188407767/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": 1,
+        "case_counts": {
+          "NOT_RUN": 1
+        }
+      },
+      {
+        "suite": "security",
+        "run_id": "49188407767",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49188407767, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49188407767/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "replication",
+        "run_id": "49188407767",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49188407767, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49188407767/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "fault-tolerance",
+        "run_id": "49188407767",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49188407767, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49188407767/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "table",
+        "run_id": "49188407767",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49188407767, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49188407767/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "validation",
+        "run_id": "49188407767",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49188407767, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49188407767/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "scanner-all-in-one",
+        "run_id": "49188407767",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49188407767, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49188407767/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [
+          {
+            "case": "scanner.all-in-one.steady-convergence",
+            "name": "case report missing",
+            "status": "FAIL"
+          },
+          {
+            "case": "scanner.all-in-one.cross-feature-races",
+            "name": "case report missing",
+            "status": "FAIL"
+          }
+        ],
+        "case_count": 2,
+        "case_counts": {
+          "FAIL": 2
+        }
+      },
+      {
+        "suite": "scanner-perf-gate",
+        "run_id": "49188407767",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49188407767, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49188407767/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [
+          {
+            "case": "perf.scanner-impact-abba",
+            "name": "gate report missing",
+            "status": "FAIL"
+          }
+        ],
+        "case_count": 1,
+        "case_counts": {
+          "FAIL": 1
+        }
+      },
+      {
+        "suite": "upgrade",
+        "run_id": "49192686873",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49192686873, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49192686873/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "s3",
+        "run_id": "49192686873",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49192686873, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49192686873/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "kms",
+        "run_id": "49192686873",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49192686873, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49192686873/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "tier",
+        "run_id": "49192686873",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49192686873, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49192686873/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": 60,
+        "case_counts": {
+          "NOT_RUN": 60
+        }
+      },
+      {
+        "suite": "storage",
+        "run_id": "49192686873",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49192686873, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49192686873/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "heal",
+        "run_id": "49192686873",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49192686873, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49192686873/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": 1,
+        "case_counts": {
+          "NOT_RUN": 1
+        }
+      },
+      {
+        "suite": "pool",
+        "run_id": "49192686873",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49192686873, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49192686873/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": 1,
+        "case_counts": {
+          "NOT_RUN": 1
+        }
+      },
+      {
+        "suite": "security",
+        "run_id": "49192686873",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49192686873, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49192686873/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "replication",
+        "run_id": "49192686873",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49192686873, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49192686873/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "fault-tolerance",
+        "run_id": "49192686873",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49192686873, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49192686873/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "table",
+        "run_id": "49192686873",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49192686873, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49192686873/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "validation",
+        "run_id": "49192686873",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49192686873, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49192686873/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "scanner-all-in-one",
+        "run_id": "49192686873",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49192686873, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49192686873/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [
+          {
+            "case": "scanner.all-in-one.steady-convergence",
+            "name": "case report missing",
+            "status": "FAIL"
+          },
+          {
+            "case": "scanner.all-in-one.cross-feature-races",
+            "name": "case report missing",
+            "status": "FAIL"
+          }
+        ],
+        "case_count": 2,
+        "case_counts": {
+          "FAIL": 2
+        }
+      },
+      {
+        "suite": "scanner-perf-gate",
+        "run_id": "49192686873",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49192686873, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49192686873/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [
+          {
+            "case": "perf.scanner-impact-abba",
+            "name": "gate report missing",
+            "status": "FAIL"
+          }
+        ],
+        "case_count": 1,
+        "case_counts": {
+          "FAIL": 1
+        }
+      },
+      {
+        "suite": "upgrade",
+        "run_id": "49193553827",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49193553827, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49193553827/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "s3",
+        "run_id": "49193553827",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49193553827, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49193553827/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "kms",
+        "run_id": "49193553827",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49193553827, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49193553827/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "tier",
+        "run_id": "49193553827",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49193553827, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49193553827/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": 60,
+        "case_counts": {
+          "NOT_RUN": 60
+        }
+      },
+      {
+        "suite": "storage",
+        "run_id": "49193553827",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49193553827, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49193553827/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "heal",
+        "run_id": "49193553827",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49193553827, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49193553827/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": 1,
+        "case_counts": {
+          "NOT_RUN": 1
+        }
+      },
+      {
+        "suite": "pool",
+        "run_id": "49193553827",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49193553827, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49193553827/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": 1,
+        "case_counts": {
+          "NOT_RUN": 1
+        }
+      },
+      {
+        "suite": "security",
+        "run_id": "49193553827",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49193553827, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49193553827/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "replication",
+        "run_id": "49193553827",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49193553827, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49193553827/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "fault-tolerance",
+        "run_id": "49193553827",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49193553827, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49193553827/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "table",
+        "run_id": "49193553827",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49193553827, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49193553827/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "validation",
+        "run_id": "49193553827",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49193553827, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49193553827/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "scanner-all-in-one",
+        "run_id": "49193553827",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49193553827, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49193553827/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [
+          {
+            "case": "scanner.all-in-one.steady-convergence",
+            "name": "case report missing",
+            "status": "FAIL"
+          },
+          {
+            "case": "scanner.all-in-one.cross-feature-races",
+            "name": "case report missing",
+            "status": "FAIL"
+          }
+        ],
+        "case_count": 2,
+        "case_counts": {
+          "FAIL": 2
+        }
+      },
+      {
+        "suite": "scanner-perf-gate",
+        "run_id": "49193553827",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49193553827, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49193553827/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [
+          {
+            "case": "perf.scanner-impact-abba",
+            "name": "gate report missing",
+            "status": "FAIL"
+          }
+        ],
+        "case_count": 1,
+        "case_counts": {
+          "FAIL": 1
+        }
+      },
+      {
+        "suite": "upgrade",
+        "run_id": "49195116386",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49195116386, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49195116386/attempts/1",
+        "commit": "efde82040df85b32bcc59a90342ac60f68bafe8b",
+        "trigger": "workflow_dispatch",
+        "cases": [
+          {
+            "case": "UPG-101",
+            "name": "plain object preserved (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-102",
+            "name": "versioned object preserved (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-103",
+            "name": "multipart object preserved (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-104",
+            "name": "large object preserved (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-105",
+            "name": "SSE-S3 object preserved (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-106",
+            "name": "SSE-KMS object + key preserved (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-107",
+            "name": "encryption-context object (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-201",
+            "name": "IAM user + policy survive (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-202",
+            "name": "service account survives (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-203",
+            "name": "STS credential behavior (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-301",
+            "name": "node config persisted (topology: single-single  kms-backend: local)",
+            "status": "FAIL"
+          },
+          {
+            "case": "UPG-302",
+            "name": "KMS config + keys persisted (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-303",
+            "name": "bucket default encryption (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-401",
+            "name": "post-upgrade S3 CRUD smoke (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-402",
+            "name": "post-upgrade SSE-KMS write (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-108",
+            "name": "warp 1KiB objects readable (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-109",
+            "name": "warp 1MiB objects readable (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-110",
+            "name": "bounded 100MiB objects readable (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-111",
+            "name": "WORM Object Lock retention preserved (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-304",
+            "name": "bucket policy + tags + lifecycle + quota survive (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-101",
+            "name": "plain object preserved (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-102",
+            "name": "versioned object preserved (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-103",
+            "name": "multipart object preserved (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-104",
+            "name": "large object preserved (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-105",
+            "name": "SSE-S3 object preserved (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-106",
+            "name": "SSE-KMS object + key preserved (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-107",
+            "name": "encryption-context object (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-201",
+            "name": "IAM user + policy survive (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-202",
+            "name": "service account survives (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-203",
+            "name": "STS credential behavior (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-301",
+            "name": "node config persisted (topology: single-multi  kms-backend: local)",
+            "status": "FAIL"
+          },
+          {
+            "case": "UPG-302",
+            "name": "KMS config + keys persisted (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-303",
+            "name": "bucket default encryption (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-401",
+            "name": "post-upgrade S3 CRUD smoke (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-402",
+            "name": "post-upgrade SSE-KMS write (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-108",
+            "name": "warp 1KiB objects readable (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-109",
+            "name": "warp 1MiB objects readable (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-110",
+            "name": "bounded 100MiB objects readable (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-111",
+            "name": "WORM Object Lock retention preserved (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-304",
+            "name": "bucket policy + tags + lifecycle + quota survive (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-101",
+            "name": "plain object preserved (topology: multi-multi  kms-backend: local)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-102",
+            "name": "versioned object preserved (topology: multi-multi  kms-backend: local)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-103",
+            "name": "multipart object preserved (topology: multi-multi  kms-backend: local)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-104",
+            "name": "large object preserved (topology: multi-multi  kms-backend: local)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-105",
+            "name": "SSE-S3 object preserved (topology: multi-multi  kms-backend: local)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-106",
+            "name": "SSE-KMS object + key preserved (topology: multi-multi  kms-backend: local)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-107",
+            "name": "encryption-context object (topology: multi-multi  kms-backend: local)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-201",
+            "name": "IAM user + policy survive (topology: multi-multi  kms-backend: local)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-202",
+            "name": "service account survives (topology: multi-multi  kms-backend: local)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-203",
+            "name": "STS credential behavior (topology: multi-multi  kms-backend: local)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-301",
+            "name": "node config persisted (topology: multi-multi  kms-backend: local)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-302",
+            "name": "KMS config + keys persisted (topology: multi-multi  kms-backend: local)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-303",
+            "name": "bucket default encryption (topology: multi-multi  kms-backend: local)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-401",
+            "name": "post-upgrade S3 CRUD smoke (topology: multi-multi  kms-backend: local)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-402",
+            "name": "post-upgrade SSE-KMS write (topology: multi-multi  kms-backend: local)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-108",
+            "name": "warp 1KiB objects readable (topology: multi-multi  kms-backend: local)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-109",
+            "name": "warp 1MiB objects readable (topology: multi-multi  kms-backend: local)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-110",
+            "name": "bounded 100MiB objects readable (topology: multi-multi  kms-backend: local)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-111",
+            "name": "WORM Object Lock retention preserved (topology: multi-multi  kms-backend: local)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-304",
+            "name": "bucket policy + tags + lifecycle + quota survive (topology: multi-multi  kms-backend: local)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-101",
+            "name": "plain object preserved (topology: single-single  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-102",
+            "name": "versioned object preserved (topology: single-single  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-103",
+            "name": "multipart object preserved (topology: single-single  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-104",
+            "name": "large object preserved (topology: single-single  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-105",
+            "name": "SSE-S3 object preserved (topology: single-single  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-106",
+            "name": "SSE-KMS object + key preserved (topology: single-single  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-107",
+            "name": "encryption-context object (topology: single-single  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-201",
+            "name": "IAM user + policy survive (topology: single-single  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-202",
+            "name": "service account survives (topology: single-single  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-203",
+            "name": "STS credential behavior (topology: single-single  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-301",
+            "name": "node config persisted (topology: single-single  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-302",
+            "name": "KMS config + keys persisted (topology: single-single  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-303",
+            "name": "bucket default encryption (topology: single-single  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-401",
+            "name": "post-upgrade S3 CRUD smoke (topology: single-single  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-402",
+            "name": "post-upgrade SSE-KMS write (topology: single-single  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-108",
+            "name": "warp 1KiB objects readable (topology: single-single  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-109",
+            "name": "warp 1MiB objects readable (topology: single-single  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-110",
+            "name": "bounded 100MiB objects readable (topology: single-single  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-111",
+            "name": "WORM Object Lock retention preserved (topology: single-single  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-304",
+            "name": "bucket policy + tags + lifecycle + quota survive (topology: single-single  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-101",
+            "name": "plain object preserved (topology: single-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-102",
+            "name": "versioned object preserved (topology: single-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-103",
+            "name": "multipart object preserved (topology: single-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-104",
+            "name": "large object preserved (topology: single-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-105",
+            "name": "SSE-S3 object preserved (topology: single-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-106",
+            "name": "SSE-KMS object + key preserved (topology: single-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-107",
+            "name": "encryption-context object (topology: single-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-201",
+            "name": "IAM user + policy survive (topology: single-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-202",
+            "name": "service account survives (topology: single-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-203",
+            "name": "STS credential behavior (topology: single-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-301",
+            "name": "node config persisted (topology: single-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-302",
+            "name": "KMS config + keys persisted (topology: single-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-303",
+            "name": "bucket default encryption (topology: single-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-401",
+            "name": "post-upgrade S3 CRUD smoke (topology: single-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-402",
+            "name": "post-upgrade SSE-KMS write (topology: single-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-108",
+            "name": "warp 1KiB objects readable (topology: single-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-109",
+            "name": "warp 1MiB objects readable (topology: single-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-110",
+            "name": "bounded 100MiB objects readable (topology: single-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-111",
+            "name": "WORM Object Lock retention preserved (topology: single-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-304",
+            "name": "bucket policy + tags + lifecycle + quota survive (topology: single-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-101",
+            "name": "plain object preserved (topology: multi-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-102",
+            "name": "versioned object preserved (topology: multi-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-103",
+            "name": "multipart object preserved (topology: multi-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-104",
+            "name": "large object preserved (topology: multi-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-105",
+            "name": "SSE-S3 object preserved (topology: multi-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-106",
+            "name": "SSE-KMS object + key preserved (topology: multi-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-107",
+            "name": "encryption-context object (topology: multi-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-201",
+            "name": "IAM user + policy survive (topology: multi-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-202",
+            "name": "service account survives (topology: multi-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-203",
+            "name": "STS credential behavior (topology: multi-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-301",
+            "name": "node config persisted (topology: multi-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-302",
+            "name": "KMS config + keys persisted (topology: multi-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-303",
+            "name": "bucket default encryption (topology: multi-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-401",
+            "name": "post-upgrade S3 CRUD smoke (topology: multi-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-402",
+            "name": "post-upgrade SSE-KMS write (topology: multi-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-108",
+            "name": "warp 1KiB objects readable (topology: multi-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-109",
+            "name": "warp 1MiB objects readable (topology: multi-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-110",
+            "name": "bounded 100MiB objects readable (topology: multi-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-111",
+            "name": "WORM Object Lock retention preserved (topology: multi-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-304",
+            "name": "bucket policy + tags + lifecycle + quota survive (topology: multi-multi  kms-backend: vault-kv2)",
+            "status": "NOT_RUN"
+          }
+        ],
+        "case_count": 126,
+        "case_counts": {
+          "PASS": 38,
+          "FAIL": 2,
+          "NOT_RUN": 83,
+          "UNKNOWN": 3
+        }
+      },
+      {
+        "suite": "upgrade",
+        "run_id": "49195723464",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49195723464, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49195723464/attempts/1",
+        "commit": "c78ec860c02ae5cdd7e168e9041fb835ccecace1",
+        "trigger": "workflow_dispatch",
+        "cases": [
+          {
+            "case": "UPG-101",
+            "name": "plain object preserved (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-102",
+            "name": "versioned object preserved (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-103",
+            "name": "multipart object preserved (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-104",
+            "name": "large object preserved (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-105",
+            "name": "SSE-S3 object preserved (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-106",
+            "name": "SSE-KMS object + key preserved (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-107",
+            "name": "encryption-context object (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-201",
+            "name": "IAM user + policy survive (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-202",
+            "name": "service account survives (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-203",
+            "name": "STS credential behavior (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-301",
+            "name": "node config persisted (topology: single-single  kms-backend: local)",
+            "status": "FAIL"
+          },
+          {
+            "case": "UPG-302",
+            "name": "KMS config + keys persisted (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-303",
+            "name": "bucket default encryption (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-401",
+            "name": "post-upgrade S3 CRUD smoke (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-402",
+            "name": "post-upgrade SSE-KMS write (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-108",
+            "name": "warp 1KiB objects readable (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-109",
+            "name": "warp 1MiB objects readable (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-110",
+            "name": "bounded 100MiB objects readable (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-111",
+            "name": "WORM Object Lock retention preserved (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-304",
+            "name": "bucket policy + tags + lifecycle + quota survive (topology: single-single  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-101",
+            "name": "plain object preserved (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-102",
+            "name": "versioned object preserved (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-103",
+            "name": "multipart object preserved (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-104",
+            "name": "large object preserved (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-105",
+            "name": "SSE-S3 object preserved (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-106",
+            "name": "SSE-KMS object + key preserved (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-107",
+            "name": "encryption-context object (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-201",
+            "name": "IAM user + policy survive (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-202",
+            "name": "service account survives (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-203",
+            "name": "STS credential behavior (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-301",
+            "name": "node config persisted (topology: single-multi  kms-backend: local)",
+            "status": "FAIL"
+          },
+          {
+            "case": "UPG-302",
+            "name": "KMS config + keys persisted (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-303",
+            "name": "bucket default encryption (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-401",
+            "name": "post-upgrade S3 CRUD smoke (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-402",
+            "name": "post-upgrade SSE-KMS write (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-108",
+            "name": "warp 1KiB objects readable (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-109",
+            "name": "warp 1MiB objects readable (topology: single-multi  kms-backend: local)",
+            "status": "PASS"
+          },
+          {
+            "case": "UPG-110",
+            "name": "bounded 100MiB objects readable (topology: single-multi  kms-backend: local)",
+            "status": "RUNNING"
+          },
+          {
+            "case": "UPG-111",
+            "name": "UPG-111 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-304",
+            "name": "UPG-304 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-101",
+            "name": "UPG-101 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-102",
+            "name": "UPG-102 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-103",
+            "name": "UPG-103 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-104",
+            "name": "UPG-104 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-105",
+            "name": "UPG-105 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-106",
+            "name": "UPG-106 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-107",
+            "name": "UPG-107 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-201",
+            "name": "UPG-201 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-202",
+            "name": "UPG-202 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-203",
+            "name": "UPG-203 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-301",
+            "name": "UPG-301 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-302",
+            "name": "UPG-302 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-303",
+            "name": "UPG-303 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-401",
+            "name": "UPG-401 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-402",
+            "name": "UPG-402 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-108",
+            "name": "UPG-108 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-109",
+            "name": "UPG-109 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-110",
+            "name": "UPG-110 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-111",
+            "name": "UPG-111 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-304",
+            "name": "UPG-304 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-101",
+            "name": "UPG-101 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-102",
+            "name": "UPG-102 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-103",
+            "name": "UPG-103 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-104",
+            "name": "UPG-104 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-105",
+            "name": "UPG-105 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-106",
+            "name": "UPG-106 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-107",
+            "name": "UPG-107 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-201",
+            "name": "UPG-201 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-202",
+            "name": "UPG-202 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-203",
+            "name": "UPG-203 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-301",
+            "name": "UPG-301 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-302",
+            "name": "UPG-302 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-303",
+            "name": "UPG-303 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-401",
+            "name": "UPG-401 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-402",
+            "name": "UPG-402 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-108",
+            "name": "UPG-108 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-109",
+            "name": "UPG-109 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-110",
+            "name": "UPG-110 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-111",
+            "name": "UPG-111 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-304",
+            "name": "UPG-304 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-101",
+            "name": "UPG-101 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-102",
+            "name": "UPG-102 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-103",
+            "name": "UPG-103 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-104",
+            "name": "UPG-104 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-105",
+            "name": "UPG-105 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-106",
+            "name": "UPG-106 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-107",
+            "name": "UPG-107 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-201",
+            "name": "UPG-201 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-202",
+            "name": "UPG-202 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-203",
+            "name": "UPG-203 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-301",
+            "name": "UPG-301 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-302",
+            "name": "UPG-302 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-303",
+            "name": "UPG-303 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-401",
+            "name": "UPG-401 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-402",
+            "name": "UPG-402 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-108",
+            "name": "UPG-108 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-109",
+            "name": "UPG-109 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-110",
+            "name": "UPG-110 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-111",
+            "name": "UPG-111 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-304",
+            "name": "UPG-304 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-101",
+            "name": "UPG-101 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-102",
+            "name": "UPG-102 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-103",
+            "name": "UPG-103 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-104",
+            "name": "UPG-104 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-105",
+            "name": "UPG-105 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-106",
+            "name": "UPG-106 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-107",
+            "name": "UPG-107 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-201",
+            "name": "UPG-201 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-202",
+            "name": "UPG-202 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-203",
+            "name": "UPG-203 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-301",
+            "name": "UPG-301 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-302",
+            "name": "UPG-302 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-303",
+            "name": "UPG-303 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-401",
+            "name": "UPG-401 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-402",
+            "name": "UPG-402 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-108",
+            "name": "UPG-108 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-109",
+            "name": "UPG-109 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-110",
+            "name": "UPG-110 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-111",
+            "name": "UPG-111 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-304",
+            "name": "UPG-304 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          }
+        ],
+        "case_count": 126,
+        "case_counts": {
+          "PASS": 35,
+          "FAIL": 2,
+          "NOT_RUN": 82,
+          "RUNNING": 1,
+          "INCOMPLETE": 5,
+          "UNKNOWN": 1
+        }
+      },
+      {
+        "suite": "upgrade",
+        "run_id": "49197023499",
+        "attempt": "1",
+        "result": "FAIL",
+        "run_label": "rustfs/auto-testing run 49197023499, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49197023499/attempts/1",
+        "commit": "c78ec860c02ae5cdd7e168e9041fb835ccecace1",
+        "trigger": "workflow_dispatch",
+        "cases": [
+          {
+            "case": "UPG-101",
+            "name": "UPG-101 (topology: single-single kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-102",
+            "name": "UPG-102 (topology: single-single kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-103",
+            "name": "UPG-103 (topology: single-single kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-104",
+            "name": "UPG-104 (topology: single-single kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-105",
+            "name": "UPG-105 (topology: single-single kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-106",
+            "name": "UPG-106 (topology: single-single kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-107",
+            "name": "UPG-107 (topology: single-single kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-201",
+            "name": "UPG-201 (topology: single-single kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-202",
+            "name": "UPG-202 (topology: single-single kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-203",
+            "name": "UPG-203 (topology: single-single kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-301",
+            "name": "UPG-301 (topology: single-single kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-302",
+            "name": "UPG-302 (topology: single-single kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-303",
+            "name": "UPG-303 (topology: single-single kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-401",
+            "name": "UPG-401 (topology: single-single kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-402",
+            "name": "UPG-402 (topology: single-single kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-108",
+            "name": "UPG-108 (topology: single-single kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-109",
+            "name": "UPG-109 (topology: single-single kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-110",
+            "name": "UPG-110 (topology: single-single kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-111",
+            "name": "UPG-111 (topology: single-single kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-304",
+            "name": "UPG-304 (topology: single-single kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-101",
+            "name": "UPG-101 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-102",
+            "name": "UPG-102 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-103",
+            "name": "UPG-103 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-104",
+            "name": "UPG-104 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-105",
+            "name": "UPG-105 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-106",
+            "name": "UPG-106 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-107",
+            "name": "UPG-107 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-201",
+            "name": "UPG-201 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-202",
+            "name": "UPG-202 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-203",
+            "name": "UPG-203 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-301",
+            "name": "UPG-301 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-302",
+            "name": "UPG-302 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-303",
+            "name": "UPG-303 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-401",
+            "name": "UPG-401 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-402",
+            "name": "UPG-402 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-108",
+            "name": "UPG-108 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-109",
+            "name": "UPG-109 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-110",
+            "name": "UPG-110 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-111",
+            "name": "UPG-111 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-304",
+            "name": "UPG-304 (topology: single-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-101",
+            "name": "UPG-101 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-102",
+            "name": "UPG-102 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-103",
+            "name": "UPG-103 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-104",
+            "name": "UPG-104 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-105",
+            "name": "UPG-105 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-106",
+            "name": "UPG-106 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-107",
+            "name": "UPG-107 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-201",
+            "name": "UPG-201 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-202",
+            "name": "UPG-202 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-203",
+            "name": "UPG-203 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-301",
+            "name": "UPG-301 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-302",
+            "name": "UPG-302 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-303",
+            "name": "UPG-303 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-401",
+            "name": "UPG-401 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-402",
+            "name": "UPG-402 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-108",
+            "name": "UPG-108 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-109",
+            "name": "UPG-109 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-110",
+            "name": "UPG-110 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-111",
+            "name": "UPG-111 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-304",
+            "name": "UPG-304 (topology: multi-multi kms-backend: local; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-101",
+            "name": "UPG-101 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-102",
+            "name": "UPG-102 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-103",
+            "name": "UPG-103 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-104",
+            "name": "UPG-104 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-105",
+            "name": "UPG-105 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-106",
+            "name": "UPG-106 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-107",
+            "name": "UPG-107 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-201",
+            "name": "UPG-201 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-202",
+            "name": "UPG-202 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-203",
+            "name": "UPG-203 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-301",
+            "name": "UPG-301 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-302",
+            "name": "UPG-302 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-303",
+            "name": "UPG-303 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-401",
+            "name": "UPG-401 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-402",
+            "name": "UPG-402 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-108",
+            "name": "UPG-108 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-109",
+            "name": "UPG-109 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-110",
+            "name": "UPG-110 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-111",
+            "name": "UPG-111 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-304",
+            "name": "UPG-304 (topology: single-single kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-101",
+            "name": "UPG-101 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-102",
+            "name": "UPG-102 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-103",
+            "name": "UPG-103 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-104",
+            "name": "UPG-104 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-105",
+            "name": "UPG-105 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-106",
+            "name": "UPG-106 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-107",
+            "name": "UPG-107 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-201",
+            "name": "UPG-201 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-202",
+            "name": "UPG-202 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-203",
+            "name": "UPG-203 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-301",
+            "name": "UPG-301 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-302",
+            "name": "UPG-302 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-303",
+            "name": "UPG-303 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-401",
+            "name": "UPG-401 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-402",
+            "name": "UPG-402 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-108",
+            "name": "UPG-108 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-109",
+            "name": "UPG-109 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-110",
+            "name": "UPG-110 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-111",
+            "name": "UPG-111 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-304",
+            "name": "UPG-304 (topology: single-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-101",
+            "name": "UPG-101 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-102",
+            "name": "UPG-102 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-103",
+            "name": "UPG-103 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-104",
+            "name": "UPG-104 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-105",
+            "name": "UPG-105 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-106",
+            "name": "UPG-106 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-107",
+            "name": "UPG-107 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-201",
+            "name": "UPG-201 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-202",
+            "name": "UPG-202 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-203",
+            "name": "UPG-203 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-301",
+            "name": "UPG-301 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-302",
+            "name": "UPG-302 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-303",
+            "name": "UPG-303 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-401",
+            "name": "UPG-401 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-402",
+            "name": "UPG-402 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-108",
+            "name": "UPG-108 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-109",
+            "name": "UPG-109 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-110",
+            "name": "UPG-110 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-111",
+            "name": "UPG-111 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          },
+          {
+            "case": "UPG-304",
+            "name": "UPG-304 (topology: multi-multi kms-backend: vault-kv2; execution not recorded)",
+            "status": "NOT_RUN"
+          }
+        ],
+        "case_count": 126,
+        "case_counts": {
+          "NOT_RUN": 120,
+          "INCOMPLETE": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "pf/2026-12-14",
+    "date": "2026-12-14",
+    "category": "pf",
+    "sections": [
+      {
+        "suite": "performance",
+        "run_id": "49188407767",
+        "attempt": "1",
+        "result": "INCOMPLETE",
+        "run_label": "rustfs/auto-testing run 49188407767, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49188407767/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "performance",
+        "run_id": "49192686873",
+        "attempt": "1",
+        "result": "INCOMPLETE",
+        "run_label": "rustfs/auto-testing run 49192686873, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49192686873/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "performance",
+        "run_id": "49193553827",
+        "attempt": "1",
+        "result": "INCOMPLETE",
+        "run_label": "rustfs/auto-testing run 49193553827, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49193553827/attempts/1",
+        "commit": "561b005ba35dd4a678fe38e56443ae9ac3578642",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "performance",
+        "run_id": "49195116386",
+        "attempt": "1",
+        "result": "INCOMPLETE",
+        "run_label": "rustfs/auto-testing run 49195116386, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49195116386/attempts/1",
+        "commit": "efde82040df85b32bcc59a90342ac60f68bafe8b",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "performance",
+        "run_id": "49195723464",
+        "attempt": "1",
+        "result": "INCOMPLETE",
+        "run_label": "rustfs/auto-testing run 49195723464, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49195723464/attempts/1",
+        "commit": "c78ec860c02ae5cdd7e168e9041fb835ccecace1",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      },
+      {
+        "suite": "performance",
+        "run_id": "49197023499",
+        "attempt": "1",
+        "result": "INCOMPLETE",
+        "run_label": "rustfs/auto-testing run 49197023499, attempt 1",
+        "run_url": "https://github.com/rustfs/auto-testing/actions/runs/49197023499/attempts/1",
+        "commit": "c78ec860c02ae5cdd7e168e9041fb835ccecace1",
+        "trigger": "workflow_dispatch",
+        "cases": [],
+        "case_count": null,
+        "case_counts": {}
+      }
+    ]
+  }
+]
