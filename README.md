@@ -16,7 +16,7 @@ Node.js 22 or newer is enough locally. CI uses Node.js 24. The site includes Rep
 ```bash
 npm ci
 npm test
-npm run build     # reports/*.md and reports/{pf,ft}/*.md → src/*.json
+npm run build     # reports/*.md and reports/{pf,ft,jespen,dst}/*.md → src/*.json
 ```
 
 Deployment follows [rustfs/rustfs.com](https://github.com/rustfs/rustfs.com) `.github/workflows/deploy.yml`. Pull requests run `npm ci`, `npm test`, and `npm run build`. A push to `main`, or a manual run from the Actions tab on `main`, does that again, copies `src/` to `dist/`, checks `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, runs `npx wrangler whoami`, then `npx wrangler deploy`. Wrangler is the devDependency in this repo (`wrangler` 4.114.0), not `cloudflare/wrangler-action`.
@@ -29,7 +29,7 @@ After the secrets exist, the workers.dev hostname is `https://rustfs-trust.<acco
 
 ## How reports get in
 
-Root-level `reports/YYYY-MM-DD.md` files contain warp benchmark measurements for the Reports, Compare, and Trends views. Daily performance and functional test outcomes are stored under `reports/pf/YYYY-MM-DD.md` and `reports/ft/YYYY-MM-DD.md`; the nightly and smoke-testing workflows publish those suite and case results. Run `npm run build` to generate both `src/reports.json` and `src/test-results.json`. The deploy workflow rebuilds both data files from Markdown before publishing.
+Root-level `reports/YYYY-MM-DD.md` files contain warp benchmark measurements for the Reports, Compare, and Trends views. Daily suite results are stored as `reports/{pf,ft,jespen,dst}/YYYY-MM-DD.md`. The Jepsen directory is spelled `jespen`. Performance and functional workflows publish `pf` and `ft`; the nightly Jepsen gate publishes `jespen`; mainline production DST publishes `dst`. Run `npm run build` to generate both `src/reports.json` and `src/test-results.json`. The deploy workflow rebuilds both data files from Markdown before publishing.
 
 The Reports page groups files with the Set selector:
 
@@ -92,7 +92,7 @@ Do not put hostnames, IP addresses, access keys, or jump-host paths in these fil
 
 ### Daily test report shape
 
-Each `reports/pf/YYYY-MM-DD.md` or `reports/ft/YYYY-MM-DD.md` file contains one marked section per suite run. Put the result and outcome-count table under `### Summary`, followed by run metadata and case details:
+Each `reports/{pf,ft,jespen,dst}/YYYY-MM-DD.md` file contains one marked section per suite run. Put the result and outcome-count table under `### Summary`, followed by run metadata and case details:
 
 ```markdown
 <!-- daily-report-section suite=storage run=123 attempt=1 -->

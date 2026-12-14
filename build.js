@@ -413,7 +413,7 @@ function parseDailyTestReport(text, filename, category) {
 
 function buildTestResults(reportsDir = REPORTS_DIR) {
   const out = [];
-  for (const category of ['pf', 'ft']) {
+  for (const category of ['pf', 'ft', 'jespen', 'dst']) {
     const dir = path.join(reportsDir, category);
     if (!fs.existsSync(dir)) continue;
     for (const filename of fs.readdirSync(dir).filter(name => name.endsWith('.md')).sort()) {

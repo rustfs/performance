@@ -224,24 +224,71 @@
       </div>
     </section>
 
-    <!-- ============ Function placeholders ============ -->
+    <!-- ============ DST ============ -->
     <section id="view-dst" class="view" aria-labelledby="dst-title" hidden>
+      <div class="control-strip">
+        <div class="container controls">
+          <div class="field field-grow">
+            <label class="field-label" for="dst-date">Date</label>
+            <span class="select"><select id="dst-date"></select></span>
+          </div>
+        </div>
+      </div>
       <div class="container">
         <header class="page-head">
-          <p class="eyebrow">Function · DST</p>
+          <p class="eyebrow"><span class="path" id="dst-path">reports/dst</span><span class="sep" aria-hidden="true">·</span><span id="dst-eyebrow"></span></p>
           <h1 id="dst-title">DST</h1>
+          <p class="lede" id="dst-lede"></p>
         </header>
-        <div id="dst-empty"></div>
+        <div class="tiles" id="dst-tiles"></div>
+        <section class="block" aria-labelledby="dst-suite-title">
+          <div class="block-head">
+            <p class="eyebrow">Suites</p>
+            <h2 class="block-title" id="dst-suite-title">Run results</h2>
+          </div>
+          <div id="dst-suite-table" class="table-wrap"></div>
+        </section>
+        <section class="block" aria-labelledby="dst-case-title">
+          <div class="block-head">
+            <p class="eyebrow">Cases</p>
+            <h2 class="block-title" id="dst-case-title">Pass and fail detail</h2>
+          </div>
+          <div id="dst-case-table" class="table-wrap"></div>
+        </section>
       </div>
     </section>
 
+    <!-- ============ Jespen ============ -->
     <section id="view-jespen" class="view" aria-labelledby="jespen-title" hidden>
+      <div class="control-strip">
+        <div class="container controls">
+          <div class="field field-grow">
+            <label class="field-label" for="jespen-date">Date</label>
+            <span class="select"><select id="jespen-date"></select></span>
+          </div>
+        </div>
+      </div>
       <div class="container">
         <header class="page-head">
-          <p class="eyebrow">Function · Jespen</p>
+          <p class="eyebrow"><span class="path" id="jespen-path">reports/jespen</span><span class="sep" aria-hidden="true">·</span><span id="jespen-eyebrow"></span></p>
           <h1 id="jespen-title">Jespen</h1>
+          <p class="lede" id="jespen-lede"></p>
         </header>
-        <div id="jespen-empty"></div>
+        <div class="tiles" id="jespen-tiles"></div>
+        <section class="block" aria-labelledby="jespen-suite-title">
+          <div class="block-head">
+            <p class="eyebrow">Suites</p>
+            <h2 class="block-title" id="jespen-suite-title">Run results</h2>
+          </div>
+          <div id="jespen-suite-table" class="table-wrap"></div>
+        </section>
+        <section class="block" aria-labelledby="jespen-case-title">
+          <div class="block-head">
+            <p class="eyebrow">Cases</p>
+            <h2 class="block-title" id="jespen-case-title">Pass and fail detail</h2>
+          </div>
+          <div id="jespen-case-table" class="table-wrap"></div>
+        </section>
       </div>
     </section>
 

@@ -184,10 +184,12 @@ function bindViews() {
     state.testDate = null;
     commit();
   });
-  $('test-date').addEventListener('change', e => {
-    state.testDate = e.target.value;
-    commit();
-  });
+  for (const id of ['test-date', 'dst-date', 'jespen-date']) {
+    $(id).addEventListener('change', e => {
+      state.testDate = e.target.value;
+      commit();
+    });
+  }
   // Reports
   $('report-kind').addEventListener('click', e => {
     const btn = e.target.closest('button[data-kind]');
@@ -271,8 +273,8 @@ function applyRoute() {
   const p = new URLSearchParams(query || '');
   const op = p.get('op');
   if (OPS.includes(op)) state.op[state.view] = op;
-  if (state.view === 'tests') {
-    if (['pf', 'ft'].includes(p.get('category'))) state.testCategory = p.get('category');
+  if (state.view === 'tests' || state.view === 'dst' || state.view === 'jespen') {
+    if (state.view === 'tests' && ['pf', 'ft'].includes(p.get('category'))) state.testCategory = p.get('category');
     if (p.get('date')) state.testDate = p.get('date');
   } else if (state.view === 'report') {
     const byId = p.get('id') && reports.find(r => r.id === p.get('id'));
@@ -296,6 +298,8 @@ function writeHash() {
   if (state.op[state.view]) p.set('op', state.op[state.view]);
   if (state.view === 'tests') {
     p.set('category', state.testCategory);
+    if (state.testDate) p.set('date', state.testDate);
+  } else if (state.view === 'dst' || state.view === 'jespen') {
     if (state.testDate) p.set('date', state.testDate);
   } else if (state.view === 'report') {
     if (state.kind) p.set('kind', state.kind);
@@ -340,7 +344,8 @@ function render() {
   document.title = `${names[state.view]} · RustFS performance`;
   if (state.view === 'report') renderReport();
   else if (state.view === 'compare') renderCompare();
-  else if (state.view === 'tests') renderTestResults();
+  else if (state.view === 'tests') renderTestResults('test');
+  else if (state.view === 'dst' || state.view === 'jespen') renderTestResults(state.view);
   else if (state.view === 'trends') renderTrends();
   else renderPlaceholderPage(state.view);
 }
@@ -365,8 +370,6 @@ function renderSectionTabs(section) {
 
 function renderPlaceholderPage(view) {
   const pages = {
-    dst: { title: 'DST', emptyId: 'dst-empty', text: 'No DST results are published on this site yet.' },
-    jespen: { title: 'Jespen', emptyId: 'jespen-empty', text: 'No Jespen results are published on this site yet.' },
     chaos: { title: 'Chaos', emptyId: 'chaos-empty', text: 'No Chaos results are published on this site yet.' },
     security: {
       title: 'Security',
@@ -410,21 +413,32 @@ function val(row, metricId) {
 function valueAt(report, op, size, metricId) { return val(rowAt(report, op, size), metricId); }
 function kindLabel(kind, long) { const k = KINDS.find(x => x.id === kind); return k ? (long ? k.long : k.label) : kind; }
 
-function renderTestResults() {
-  const category = state.testCategory === 'ft' ? 'ft' : 'pf';
+const TEST_LANE_EYEBROW = {
+  pf: 'Performance lane',
+  ft: 'Functional lane',
+  dst: 'DST lane',
+  jespen: 'Jespen lane',
+};
+
+function renderTestResults(prefix) {
+  const fixed = prefix === 'dst' || prefix === 'jespen';
+  const category = fixed ? prefix : (state.testCategory === 'ft' ? 'ft' : 'pf');
   const reportsForCategory = testResults
     .filter(report => report.category === category)
     .slice()
     .sort((a, b) => b.date.localeCompare(a.date));
+  const node = id => $(`${prefix}-${id}`);
 
-  document.querySelectorAll('#test-category button[data-category]').forEach(button => {
-    const selected = button.dataset.category === category;
-    button.setAttribute('aria-checked', String(selected));
-    button.tabIndex = selected ? 0 : -1;
-  });
-  $('test-path').textContent = `reports/${category}`;
+  if (!fixed) {
+    document.querySelectorAll('#test-category button[data-category]').forEach(button => {
+      const selected = button.dataset.category === category;
+      button.setAttribute('aria-checked', String(selected));
+      button.tabIndex = selected ? 0 : -1;
+    });
+  }
+  node('path').textContent = `reports/${category}`;
 
-  const dateSelect = $('test-date');
+  const dateSelect = node('date');
   dateSelect.innerHTML = reportsForCategory.length
     ? reportsForCategory.map(report => `<option value="${esc(report.date)}">${esc(report.date)}</option>`).join('')
     : '<option value="">No reports</option>';
@@ -435,11 +449,11 @@ function renderTestResults() {
 
   const report = reportsForCategory.find(item => item.date === state.testDate);
   if (!report) {
-    $('test-eyebrow').textContent = 'No daily report';
-    $('test-lede').textContent = 'No published report is available for this lane.';
-    $('test-tiles').innerHTML = '';
-    $('test-suite-table').innerHTML = '<p class="empty-line">No suite reports have been published.</p>';
-    $('test-case-table').innerHTML = '<p class="empty-line">No case results have been published.</p>';
+    node('eyebrow').textContent = 'No daily report';
+    node('lede').textContent = 'No published report is available for this lane.';
+    node('tiles').innerHTML = '';
+    node('suite-table').innerHTML = '<p class="empty-line">No suite reports have been published.</p>';
+    node('case-table').innerHTML = '<p class="empty-line">No case results have been published.</p>';
     return;
   }
 
@@ -464,9 +478,9 @@ function renderTestResults() {
   ), 0);
   const casePass = caseCounts.PASS || 0;
   const caseFail = caseCounts.FAIL || 0;
-  $('test-eyebrow').textContent = category === 'pf' ? 'Performance lane' : 'Functional lane';
-  $('test-lede').textContent = `${sections.length} suite runs · ${caseCount} case rows`;
-  $('test-tiles').innerHTML = [
+  node('eyebrow').textContent = TEST_LANE_EYEBROW[category];
+  node('lede').textContent = `${sections.length} suite runs · ${caseCount} case rows`;
+  node('tiles').innerHTML = [
     ['Suite pass', pass],
     ['Suite fail', fail],
     ['Case pass', casePass],
@@ -478,7 +492,7 @@ function renderTestResults() {
     </article>
   `).join('');
 
-  $('test-suite-table').innerHTML = `
+  node('suite-table').innerHTML = `
     <table>
       <thead><tr><th>Suite</th><th>Result</th><th>Trigger</th><th>Commit</th><th>Run ID</th><th>Attempt</th><th>Run</th></tr></thead>
       <tbody>${sections.length ? sections.map(section => `
@@ -494,7 +508,7 @@ function renderTestResults() {
       `).join('') : '<tr><td colspan="7">No suite results recorded.</td></tr>'}</tbody>
     </table>
   `;
-  $('test-case-table').innerHTML = `
+  node('case-table').innerHTML = `
     <table>
       <thead><tr><th>Suite</th><th>Case</th><th>Name</th><th>Result</th></tr></thead>
       <tbody>${caseRows.length ? caseRows.map(item => `
