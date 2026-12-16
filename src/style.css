@@ -216,6 +216,7 @@ svg .fill { fill: currentColor; stroke: none; }
 .pdf-chart-panel { break-inside: avoid; }
 .pdf-chart-frame { height: 340px; }
 .pdf-table-wrap { overflow: visible; }
+.pdf-ratio-note { margin: 8px 16px 0; color: var(--muted); font-size: 11px; }
 .pdf-exporting > :not(#pdf-export) { display: none !important; }
 
 .icon-btn {
