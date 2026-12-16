@@ -194,6 +194,29 @@ svg .fill { fill: currentColor; stroke: none; }
 .section-nav-wrap { background: var(--background); border-bottom: 1px solid var(--border); }
 .section-tabs { margin-bottom: 0; border-bottom: 0; }
 .section-tabs .tab { height: 44px; }
+.pdf-export-controls { margin: 0 0 24px; padding: 18px 20px; border: 1px solid var(--border); background: var(--card); }
+.pdf-export-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; margin-bottom: 16px; }
+.pdf-export-heading .block-title { margin: 4px 0 0; font-size: 18px; }
+.pdf-export-hint { color: var(--muted); font-size: 13px; }
+.pdf-export-fields { align-items: end; gap: 12px; padding: 0; }
+.pdf-export-fields .field-grow { flex: 1 1 220px; }
+.pdf-export-fields .btn { flex: 0 0 auto; }
+.pdf-export { min-height: 100vh; padding: 16px 0 48px; background: var(--page); color: var(--foreground); }
+.pdf-export-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border: 1px solid var(--border); background: var(--background); }
+.pdf-export-toolbar > div { display: flex; gap: 8px; }
+.pdf-export-toolbar p { color: var(--muted); font-size: 13px; }
+.pdf-export-content { padding: 16px 0 32px; }
+.pdf-export-content .page-head { padding-top: 16px; }
+.pdf-section { margin: 28px 0; }
+.pdf-section > .block-title { margin: 0 0 14px; }
+.pdf-report-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.pdf-report-pair h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
+.pdf-spec { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pdf-version { max-height: 280px; overflow: auto; margin: 0; padding: 16px; border: 1px solid var(--n-800); background: var(--stage); color: var(--n-100); font-family: var(--font-mono); font-size: 11px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pdf-chart-panel { break-inside: avoid; }
+.pdf-chart-frame { height: 340px; }
+.pdf-table-wrap { overflow: visible; }
+.pdf-exporting > :not(#pdf-export) { display: none !important; }
 
 .icon-btn {
   display: inline-grid; place-items: center;
@@ -570,6 +593,9 @@ td a { font-family: var(--font-mono); }
   .controls { gap: 16px; padding: 16px 0; }
   .field-grow { flex-basis: 100%; }
   .swap { order: 0; }
+  .pdf-export-fields .field-grow { flex-basis: 100%; }
+  .pdf-export-fields .btn { width: 100%; }
+  .pdf-report-pair { grid-template-columns: minmax(0, 1fr); }
   #view-compare .controls .swap { position: relative; margin: -8px 0 -8px auto; }
   .page-head { padding: 32px 0 24px; }
   h1 { font-size: 30px; line-height: 1.12; }
@@ -594,6 +620,27 @@ td a { font-family: var(--font-mono); }
   .tile-value b { font-size: 24px; }
   .spec > div.wide { grid-column: auto; }
   .lockup-name { font-size: 14px; }
+}
+
+@media print {
+  @page { size: landscape; margin: 8mm; }
+  body.pdf-exporting { display: block; min-height: 0; background: var(--background); color: var(--foreground); }
+  body.pdf-exporting > :not(#pdf-export) { display: none !important; }
+  #pdf-export { display: block !important; min-height: 0; padding: 0; background: var(--background); color: var(--foreground); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .pdf-export-toolbar { display: none !important; }
+  .pdf-export-content { width: 100%; padding: 0; }
+  .pdf-export-content .page-head { padding: 0 0 14px; }
+  .pdf-section { margin: 10px 0; break-inside: avoid; }
+  .pdf-report-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .pdf-spec { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pdf-spec > div { padding: 8px 10px; }
+  .pdf-version { max-height: none; overflow: visible; font-size: 8px; }
+  .pdf-chart-frame { height: 160px; margin: 6px 12px; }
+  .pdf-chart-panel, .pdf-table-wrap { break-inside: avoid; }
+  .pdf-table-wrap { border: 0; }
+  .pdf-table-wrap table { width: 100%; table-layout: fixed; font-size: 8px; }
+  .pdf-table-wrap th, .pdf-table-wrap td { height: auto; padding: 4px 5px; white-space: normal; overflow-wrap: anywhere; }
+  .pdf-table-wrap th { font-size: 7px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

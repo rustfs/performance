@@ -113,6 +113,35 @@
           <p class="lede" id="report-lede"></p>
         </header>
 
+        <section class="pdf-export-controls" aria-labelledby="pdf-export-title">
+          <div class="pdf-export-heading">
+            <div>
+              <p class="eyebrow">Export</p>
+              <h2 class="block-title" id="pdf-export-title">Benchmark report</h2>
+            </div>
+            <p class="pdf-export-hint">The print dialog lets you save the report as a PDF.</p>
+          </div>
+          <div class="controls pdf-export-fields">
+            <div class="field field-grow">
+              <label class="field-label" for="pdf-report-select">Report</label>
+              <span class="select"><select id="pdf-report-select"></select></span>
+            </div>
+            <div class="field field-grow">
+              <label class="field-label" for="pdf-baseline-select">Comparison baseline</label>
+              <span class="select"><select id="pdf-baseline-select"></select></span>
+            </div>
+            <div class="field">
+              <label class="field-label" for="pdf-operation-select">Operation</label>
+              <span class="select"><select id="pdf-operation-select">
+                <option value="get">GET</option>
+                <option value="put">PUT</option>
+                <option value="mixed">MIXED</option>
+              </select></span>
+            </div>
+            <button type="button" class="btn btn-primary" id="pdf-export-button">Export PDF</button>
+          </div>
+        </section>
+
         <div class="tabs" id="report-ops" role="tablist" aria-label="Operation"></div>
 
         <div class="tiles" id="report-tiles"></div>
@@ -433,6 +462,17 @@
       <span>Numbers are as recorded by each run and are not normalised across hardware.</span>
     </div>
   </footer>
+
+  <section id="pdf-export" class="pdf-export" aria-label="Printable benchmark report" hidden>
+    <div class="container pdf-export-toolbar" id="pdf-export-toolbar">
+      <p>Print preview · Choose “Save as PDF” in the print dialog.</p>
+      <div>
+        <button type="button" class="btn btn-outline btn-sm" id="pdf-export-close">Close preview</button>
+        <button type="button" class="btn btn-primary btn-sm" id="pdf-export-print">Print / Save as PDF</button>
+      </div>
+    </div>
+    <article class="container pdf-export-content" id="pdf-export-content"></article>
+  </section>
 
   <script src="labels.js"></script>
   <script src="vendor/chart.umd.min.js"></script>

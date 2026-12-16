@@ -83,6 +83,9 @@ const state = {
   tSize: null,
   testCategory: 'pf',
   testDate: null,
+  pdfReportId: null,
+  pdfBaselineId: null,
+  pdfOperation: null,
 };
 const charts = {};
 const $ = id => document.getElementById(id);
@@ -206,6 +209,20 @@ function bindViews() {
     commit();
   });
   $('version-copy').addEventListener('click', copyVersion);
+  $('pdf-report-select').addEventListener('change', e => {
+    state.pdfReportId = e.target.value;
+    renderPdfExportControls();
+  });
+  $('pdf-baseline-select').addEventListener('change', e => {
+    state.pdfBaselineId = e.target.value || null;
+  });
+  $('pdf-operation-select').addEventListener('change', e => {
+    state.pdfOperation = e.target.value;
+  });
+  $('pdf-export-button').addEventListener('click', exportPdf);
+  $('pdf-export-close').addEventListener('click', closePdfExport);
+  $('pdf-export-print').addEventListener('click', () => window.print());
+  window.addEventListener('afterprint', closePdfExport);
 
   // Compare
   $('compare-a').addEventListener('change', e => { state.a = e.target.value; commit(); });
@@ -898,6 +915,7 @@ function renderReport() {
   $('report-next').disabled = idx < 0 || idx >= list.length - 1;
 
   if (!report) return;
+  renderPdfExportControls();
   const counts = { get: report.get.length, put: report.put.length, mixed: report.mixed.length };
   ensureOp('report', counts);
   const op = state.op.report;
@@ -1107,6 +1125,167 @@ function renderVersion(report) {
   const btn = $('version-copy');
   btn.dataset.copied = 'false';
   btn.querySelector('.code-copy-label').textContent = 'Copy';
+}
+
+function renderPdfExportControls() {
+  const reportIds = new Set(reports.map(report => report.id));
+  if (!reportIds.has(state.pdfReportId)) state.pdfReportId = state.id;
+  const report = reports.find(item => item.id === state.pdfReportId);
+  if (!report) return;
+
+  if (!reportIds.has(state.pdfBaselineId) || state.pdfBaselineId === report.id) {
+    const minio = reportsOf('minio').find(item => item.id !== report.id);
+    const other = reports.slice().reverse().find(item => item.id !== report.id);
+    state.pdfBaselineId = (minio || other)?.id || null;
+  }
+  if (!state.pdfOperation || !rowsOf(report, state.pdfOperation).length) {
+    state.pdfOperation = rowsOf(report, state.op.report).length
+      ? state.op.report
+      : OPS.find(op => rowsOf(report, op).length) || 'get';
+  }
+
+  $('pdf-report-select').innerHTML = compareOptions(false);
+  $('pdf-baseline-select').innerHTML = compareOptions(true);
+  $('pdf-report-select').value = report.id;
+  $('pdf-baseline-select').value = state.pdfBaselineId || '';
+  $('pdf-baseline-select').querySelectorAll('option').forEach(option => {
+    option.disabled = option.value === report.id;
+  });
+  $('pdf-operation-select').value = state.pdfOperation;
+  $('pdf-operation-select').querySelectorAll('option').forEach(option => {
+    option.disabled = !rowsOf(report, option.value).length;
+  });
+}
+
+function pdfSetup(report) {
+  const item = (label, value, cls = '') => `<div class="${cls}"><dt>${label}</dt><dd>${value}</dd></div>`;
+  const date = isDate(report.date) ? report.date : '—';
+  const conc = report.config?.concurrency;
+  const duration = report.config?.duration;
+  const source = `reports/${esc(report.id)}.md`;
+  const fields = report.environment
+    ? [
+      item('Date', esc(date)),
+      item('Concurrency', conc ? esc(conc) : 'Not recorded'),
+      item('Duration per round', duration ? esc(duration) : 'Not recorded'),
+      item('Benchmark tool', esc(report.tool || 'warp')),
+      report.software ? item('Software under test', esc(report.software), 'wide') : '',
+      report.method ? item('Method', esc(report.method), 'full') : '',
+      item('Environment', esc(report.environment), 'full'),
+      item('Source', esc(source), 'full'),
+    ]
+    : [
+      item('Topology', esc(STANDARD_SETUP.topology)),
+      item('Disk', esc(STANDARD_SETUP.disk)),
+      item('Node', esc(STANDARD_SETUP.node)),
+      item('EC configuration', esc(STANDARD_SETUP.ec)),
+      item('Method', esc(report.method || STANDARD_SETUP.method), 'wide'),
+      item('Benchmark tool', esc(report.tool || STANDARD_SETUP.tool)),
+      item('Concurrency', esc(conc || STANDARD_SETUP.concurrency)),
+      item('Duration per round', esc(duration || STANDARD_SETUP.duration)),
+      item('Date', esc(date)),
+      item('Source', esc(source), 'wide'),
+    ];
+  return `<dl class="spec pdf-spec">${fields.join('')}</dl>`;
+}
+
+function pdfVersion(report, label) {
+  return `<section class="pdf-section">
+    <h3>${esc(label)} · ${esc(shortLabel(report))}</h3>
+    ${report.version
+      ? `<pre class="pdf-version">${esc(report.version)}</pre>`
+      : '<p class="empty-line">Version information was not recorded for this report.</p>'}
+  </section>`;
+}
+
+async function exportPdf() {
+  const report = reports.find(item => item.id === state.pdfReportId);
+  if (!report) return;
+  const baseline = reports.find(item => item.id === state.pdfBaselineId) || null;
+  const op = state.pdfOperation;
+  const series = [report, baseline].filter(Boolean);
+  const sizes = unionSizes(...series.map(item => rowsOf(item, op)));
+  const t = theme();
+  const reportColor = report.kind === 'minio' ? t.minio : t.brand;
+  const baselineColor = baseline?.kind === 'minio' ? t.ref : t.neutralA;
+  const datasets = [
+    barSet(shortLabel(report), sizes.map(size => valueAt(report, op, size, 'throughput')), reportColor),
+    ...(baseline ? [barSet(shortLabel(baseline), sizes.map(size => valueAt(baseline, op, size, 'throughput')), baselineColor)] : []),
+  ];
+  const chartSource = series.map((item, index) =>
+    `${index === 0 ? 'Report' : 'Baseline'} · ${sourceLine([item]).replace(/^Source · /, '')}`,
+  ).join('<br>');
+  const legendItems = [
+    { label: `Report · ${shortLabel(report)}`, color: reportColor },
+    ...(baseline ? [{ label: `Baseline · ${shortLabel(baseline)}`, color: baselineColor }] : []),
+  ];
+  const stamp = baseline ? `${shortLabel(report)} vs ${shortLabel(baseline)}` : shortLabel(report);
+  const title = `${stamp} · ${op.toUpperCase()} benchmark report · RustFS performance`;
+  state.pdfPreviousTitle = document.title;
+  document.title = title;
+
+  $('pdf-export-content').innerHTML = `
+    <header class="page-head">
+      <p class="eyebrow">RustFS performance · Benchmark report · ${esc(op.toUpperCase())}</p>
+      <h1>${headline(stamp)}</h1>
+      <p class="lede">Generated ${new Date().toISOString().slice(0, 10)}. The baseline is shown separately; test environments may differ.</p>
+    </header>
+    <section class="pdf-section">
+      <h2 class="block-title">1. Test environment</h2>
+      <div class="pdf-report-pair">
+        <section><h3>Report · ${esc(shortLabel(report))}</h3>${pdfSetup(report)}</section>
+        ${baseline ? `<section><h3>Baseline · ${esc(shortLabel(baseline))}</h3>${pdfSetup(baseline)}</section>` : ''}
+      </div>
+    </section>
+    <section class="pdf-section">
+      <h2 class="block-title">2. Software version information</h2>
+      <div class="pdf-report-pair">
+        ${pdfVersion(report, report.kind === 'minio' ? 'MinIO version information' : 'RustFS version information')}
+        ${baseline ? pdfVersion(baseline, baseline.kind === 'minio' ? 'MinIO version information' : 'RustFS version information') : ''}
+      </div>
+    </section>
+    <section class="pdf-section">
+      <h2 class="block-title">3. Data comparison</h2>
+      <figure class="panel pdf-chart-panel">
+        <div class="panel-head">
+          <div><p class="panel-eyebrow">${esc(op.toUpperCase())} · Throughput · MiB/s</p><h3 class="panel-title">Throughput by object size</h3></div>
+          <ul class="legend" aria-label="Chart series">${legendHtml(legendItems)}</ul>
+        </div>
+        ${sizes.length ? `<div class="chart-frame pdf-chart-frame"><canvas id="pdf-chart" role="img" aria-label="${esc(op.toUpperCase())} throughput comparison by object size"></canvas></div>` : '<p class="table-empty">No data is recorded for this operation.</p>'}
+        <figcaption class="source">${chartSource}</figcaption>
+      </figure>
+      <div class="table-wrap pdf-table-wrap">${
+        baseline
+          ? compareTable(sizes, report, baseline, null, op)
+          : reportTable(rowsOf(report, op), op)
+      }</div>
+    </section>`;
+
+  $('pdf-export').hidden = false;
+  document.body.classList.add('pdf-exporting');
+  window.scrollTo(0, 0);
+  await document.fonts?.ready;
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+  if (sizes.length) {
+    makeChart('pdf-chart', {
+      type: 'bar',
+      data: { labels: sizes, datasets },
+      options: chartOptions({ unit: 'MiB/s', labels: true, digits: 2 }),
+      plugins: [valueLabels],
+    });
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }
+}
+
+function closePdfExport() {
+  if (!document.body.classList.contains('pdf-exporting')) return;
+  charts['pdf-chart']?.destroy();
+  delete charts['pdf-chart'];
+  document.body.classList.remove('pdf-exporting');
+  $('pdf-export').hidden = true;
+  if (state.pdfPreviousTitle) document.title = state.pdfPreviousTitle;
+  state.pdfPreviousTitle = null;
 }
 
 async function copyVersion() {
