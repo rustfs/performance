@@ -582,6 +582,11 @@ function pct(from, to) {
   if (from == null || to == null || from === 0) return null;
   return ((to - from) / from) * 100;
 }
+function safeRatio(numerator, denominator) {
+  if (numerator == null || denominator == null || denominator === 0) return null;
+  const value = numerator / denominator;
+  return Number.isFinite(value) ? value : null;
+}
 function fmt(v, digits) {
   if (v == null || Number.isNaN(v)) return '—';
   return Number(v).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -1173,33 +1178,16 @@ function renderPdfExportControls() {
 
 function pdfSetup(report) {
   const item = (label, value, cls = '') => `<div class="${cls}"><dt>${label}</dt><dd>${value}</dd></div>`;
-  const date = isDate(report.date) ? report.date : '—';
-  const conc = report.config?.concurrency;
-  const duration = report.config?.duration;
-  const source = `reports/${esc(report.id)}.md`;
-  const fields = report.environment
-    ? [
-      item('Date', esc(date)),
-      item('Concurrency', conc ? esc(conc) : 'Not recorded'),
-      item('Duration per round', duration ? esc(duration) : 'Not recorded'),
-      item('Benchmark tool', esc(report.tool || 'warp')),
-      report.software ? item('Software under test', esc(report.software), 'wide') : '',
-      report.method ? item('Method', esc(report.method), 'full') : '',
-      item('Environment', esc(report.environment), 'full'),
-      item('Source', esc(source), 'full'),
-    ]
-    : [
-      item('Topology', esc(STANDARD_SETUP.topology)),
-      item('Disk', esc(STANDARD_SETUP.disk)),
-      item('Node', esc(STANDARD_SETUP.node)),
-      item('EC configuration', esc(STANDARD_SETUP.ec)),
-      item('Method', esc(report.method || STANDARD_SETUP.method), 'wide'),
-      item('Benchmark tool', esc(report.tool || STANDARD_SETUP.tool)),
-      item('Concurrency', esc(conc || STANDARD_SETUP.concurrency)),
-      item('Duration per round', esc(duration || STANDARD_SETUP.duration)),
-      item('Date', esc(date)),
-      item('Source', esc(source), 'wide'),
-    ];
+  const node = report.environment || [STANDARD_SETUP.topology, STANDARD_SETUP.node, STANDARD_SETUP.disk].join(' · ');
+  const concurrency = report.config?.concurrency ?? STANDARD_SETUP.concurrency;
+  const tool = (report.tool || STANDARD_SETUP.tool).split(',')[0].trim();
+  const methods = OPS.filter(op => rowsOf(report, op).length).map(op => op.toUpperCase()).join(' / ') || 'Not recorded';
+  const fields = [
+    item('Node configuration', esc(node), 'full'),
+    item('Benchmark tool', esc(tool)),
+    item('Concurrency', esc(concurrency)),
+    item('Test methods', esc(methods), 'full'),
+  ];
   return `<dl class="spec pdf-spec">${fields.join('')}</dl>`;
 }
 
@@ -1247,8 +1235,8 @@ async function exportPdf() {
     <section class="pdf-section">
       <h2 class="block-title">1. Test environment</h2>
       <div class="pdf-report-pair">
-        <section><h3>Report · ${esc(shortLabel(report))}</h3>${pdfSetup(report)}</section>
-        ${baseline ? `<section><h3>Baseline · ${esc(shortLabel(baseline))}</h3>${pdfSetup(baseline)}</section>` : ''}
+        <section><h3>${report.kind === 'minio' ? 'MinIO' : 'RustFS'} · Report</h3>${pdfSetup(report)}</section>
+        ${baseline ? `<section><h3>${baseline.kind === 'minio' ? 'MinIO' : 'RustFS'} · Baseline</h3>${pdfSetup(baseline)}</section>` : ''}
       </div>
     </section>
     <section class="pdf-section">
@@ -1270,9 +1258,10 @@ async function exportPdf() {
       </figure>
       <div class="table-wrap pdf-table-wrap">${
         baseline
-          ? compareTable(sizes, report, baseline, null, op)
+          ? compareTable(sizes, report, baseline, null, op, true)
           : reportTable(rowsOf(report, op), op)
       }</div>
+      ${baseline ? '<p class="pdf-ratio-note">Ratio = RustFS / MinIO. — appears when the pair lacks a RustFS/MinIO report or a metric value.</p>' : ''}
     </section>`;
 
   $('pdf-export').hidden = false;
@@ -1487,18 +1476,21 @@ function renderCompare() {
   $('compare-table').innerHTML = compareTable(sizes, a, b, ref, op);
 }
 
-function compareTable(sizes, a, b, ref, op) {
+function compareTable(sizes, a, b, ref, op, ratio = false) {
   const ids = op === 'mixed' ? ['throughput', 'objps', 'get_avg_ms', 'put_avg_ms'] : ['throughput', 'objps', 'p50_ms', 'p99_ms'];
   // The selected metric leads.
   const ordered = ids.includes(state.metric) ? [state.metric, ...ids.filter(i => i !== state.metric)] : ids;
   const span = ref ? 4 : 3;
+  const rustfs = a.kind === 'minio' ? b : a;
+  const minio = a.kind === 'minio' ? a : b;
+  const hasRustfsMinioPair = rustfs.kind !== 'minio' && minio.kind === 'minio';
   const top = [`<th rowspan="2" scope="col">Object size</th>`].concat(ordered.map(id => {
     const m = METRICS[id];
     return `<th colspan="${span}" class="group-start" scope="colgroup">${esc(m.short === 'MiB/s' ? 'Throughput' : m.short === 'obj/s' ? 'Objects' : m.short)} <span class="sub" style="display:inline">${m.unit}</span></th>`;
   }));
   const sub = [];
   ordered.forEach(() => {
-    sub.push(`<th class="num group-start" scope="col">${columnHead('A', a)}</th><th class="num" scope="col">${columnHead('B', b)}</th><th class="num" scope="col">Change</th>`);
+    sub.push(`<th class="num group-start" scope="col">${columnHead('A', a)}</th><th class="num" scope="col">${columnHead('B', b)}</th><th class="num" scope="col">${ratio ? 'Ratio' : 'Change'}</th>`);
     if (ref) sub.push('<th class="num" scope="col">Ref</th>');
   });
   const body = sizes.map(size => {
@@ -1507,8 +1499,14 @@ function compareTable(sizes, a, b, ref, op) {
       const m = METRICS[id];
       const va = valueAt(a, op, size, id);
       const vb = valueAt(b, op, size, id);
+      const ratioResult = ratio && hasRustfsMinioPair
+        ? safeRatio(valueAt(rustfs, op, size, id), valueAt(minio, op, size, id))
+        : null;
+      const ratioText = ratioResult == null
+        ? '<span class="dim">—</span>'
+        : `${fmtCell(ratioResult, 2)}×`;
       const info = deltaInfo(pct(va, vb), m.higher);
-      cells.push(`<td class="num group-start">${fmtCell(va, m.digits)}</td><td class="num lead">${fmtCell(vb, m.digits)}</td><td class="num ${info.cls}">${info.text}</td>`);
+      cells.push(`<td class="num group-start">${fmtCell(va, m.digits)}</td><td class="num lead">${fmtCell(vb, m.digits)}</td><td class="num ${ratio ? '' : info.cls}">${ratio ? ratioText : info.text}</td>`);
       if (ref) cells.push(`<td class="num dim">${fmtCell(valueAt(ref, op, size, id), m.digits)}</td>`);
     });
     return `<tr>${cells.join('')}</tr>`;
