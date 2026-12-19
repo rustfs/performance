@@ -2,7 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
 
-const LANGS = ['en', 'zh', 'ja', 'ko', 'fr', 'de', 'es', 'ar'];
+const LANGS = ['en', 'fr', 'zh', 'de', 'ja', 'ko', 'es', 'ar'];
+const i18nIndex = require(path.join(__dirname, '..', 'src', 'i18n', 'index.js'));
 
 function loadPack(code) {
   return require(path.join(__dirname, '..', 'src', 'i18n', `${code}.js`));
@@ -60,4 +61,6 @@ test('all 8 language packs exist and match English keys and placeholders 100%', 
       );
     }
   }
+  assert.deepEqual(i18nIndex.SUPPORTED_LANGS, LANGS, 'language selector order must match en, fr, zh, de, ja, ko, es, ar');
+  assert.equal(loadPack('zh').nativeName, '中文', 'zh nativeName must be 中文');
 });

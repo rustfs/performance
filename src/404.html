@@ -15,7 +15,7 @@
       var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.classList.toggle('dark', dark);
       document.documentElement.dataset.theme = mode;
-      var supported = ['en', 'zh', 'ja', 'ko', 'fr', 'de', 'es', 'ar'];
+      var supported = ['en', 'fr', 'zh', 'de', 'ja', 'ko', 'es', 'ar'];
       var lang = 'en';
       try {
         var saved = localStorage.getItem('rfs-lang');

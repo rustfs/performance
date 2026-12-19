@@ -7,7 +7,7 @@
     code: 'zh',
     htmlLang: 'zh-CN',
     dir: 'ltr',
-    nativeName: '简体中文',
+    nativeName: '中文',
     shortCode: '中文',
     meta: {
       title: 'RustFS 信任中心 — 大规模、可靠性与性能公开验证',

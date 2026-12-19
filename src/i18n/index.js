@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
 
-  const SUPPORTED_LANGS = ['en', 'zh', 'ja', 'ko', 'fr', 'de', 'es', 'ar'];
+  const SUPPORTED_LANGS = ['en', 'fr', 'zh', 'de', 'ja', 'ko', 'es', 'ar'];
   const STORAGE_KEY = 'rfs-lang';
 
   function getPacks() {
