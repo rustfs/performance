@@ -516,8 +516,7 @@ function bindChrome() {
     if (reports.length || testResults.length) render();
   };
   toggle.addEventListener('click', () => {
-    const order = ['system', 'light', 'dark'];
-    const next = order[(order.indexOf(root.dataset.theme || 'system') + 1) % order.length];
+    const next = root.classList.contains('dark') ? 'light' : 'dark';
     try { localStorage.setItem('rfs-theme', next); } catch { /* private mode */ }
     applyTheme(next);
   });

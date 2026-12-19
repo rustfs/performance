@@ -49,9 +49,9 @@
 <body>
   <a class="skip" href="#main" id="skip-link">Skip to content</a>
 
-  <!-- ============ Unified rustfs.com Primary Header ============ -->
+  <!-- ============ Unified rustfs.com Primary Header (Exact Pixel Parity) ============ -->
   <header class="site-header" id="site-header">
-    <div class="container header-row">
+    <div class="header-container header-row">
       <div class="header-left">
         <a class="brand-home" href="https://rustfs.com/" id="brand-home-link" aria-label="RustFS homepage">
           <img class="logo logo-light" src="assets/logo/rustfs-wordmark.svg" alt="" width="118" height="20">
@@ -78,11 +78,6 @@
       </div>
 
       <div class="header-actions">
-        <a class="header-gh" href="https://github.com/rustfs/rustfs" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M12 2.5a9.5 9.5 0 0 0-3 18.52c.47 .09 .65-.2 .65-.46v-1.6c-2.65 .58-3.2-1.27-3.2-1.27-.44-1.1-1.06-1.4-1.06-1.4-.87-.6 .06-.58 .06-.58 .96 .07 1.46 .98 1.46 .98 .85 1.46 2.23 1.04 2.78 .8 .08-.62 .33-1.04 .6-1.28-2.11-.24-4.33-1.06-4.33-4.7 0-1.04 .37-1.9 .98-2.56-.1-.24-.43-1.21 .09-2.52 0 0 .8-.26 2.62 .98a9 9 0 0 1 4.76 0c1.81-1.24 2.61-.98 2.61-.98 .52 1.31 .2 2.28 .1 2.52 .6 .67 .97 1.52 .97 2.56 0 3.65-2.22 4.46-4.34 4.7 .34 .29 .65 .87 .65 1.76v2.6c0 .26 .17 .56 .66 .46A9.5 9.5 0 0 0 12 2.5z"/></svg>
-          <span data-i18n="nav.github">GitHub</span>
-        </a>
-
         <div class="lang-wrap">
           <button type="button" class="lang-btn" id="lang-toggle" aria-expanded="false" aria-controls="lang-menu" aria-label="Select language">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 12h17M12 3c2.5 2.7 3.75 5.7 3.75 9S14.5 18.3 12 21c-2.5-2.7-3.75-5.7-3.75-9S9.5 5.7 12 3z"/></svg>
@@ -92,10 +87,14 @@
           <div class="lang-menu" id="lang-menu" role="menu" aria-label="Language" hidden></div>
         </div>
 
-        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Color theme: system">
-          <svg class="i-system" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.75h18v12H3zM8 20.25h8M12 16.75v3.5"/></svg>
-          <svg class="i-light" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h8v8H8zM12 2.75v2.5M12 18.75v2.5M2.75 12h2.5M18.75 12h2.5M5.5 5.5l1.75 1.75M16.75 16.75l1.75 1.75M5.5 18.5l1.75-1.75M16.75 7.25L18.5 5.5"/></svg>
-          <svg class="i-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.75 14.5A8.25 8.25 0 0 1 9.5 4.25a8.25 8.25 0 1 0 10.25 10.25z"/></svg>
+        <a class="header-gh" href="https://github.com/rustfs/rustfs" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M12 2.5a9.5 9.5 0 0 0-3 18.52c.47 .09 .65-.2 .65-.46v-1.6c-2.65 .58-3.2-1.27-3.2-1.27-.44-1.1-1.06-1.4-1.06-1.4-.87-.6 .06-.58 .06-.58 .96 .07 1.46 .98 1.46 .98 .85 1.46 2.23 1.04 2.78 .8 .08-.62 .33-1.04 .6-1.28-2.11-.24-4.33-1.06-4.33-4.7 0-1.04 .37-1.9 .98-2.56-.1-.24-.43-1.21 .09-2.52 0 0 .8-.26 2.62 .98a9 9 0 0 1 4.76 0c1.81-1.24 2.61-.98 2.61-.98 .52 1.31 .2 2.28 .1 2.52 .6 .67 .97 1.52 .97 2.56 0 3.65-2.22 4.46-4.34 4.7 .34 .29 .65 .87 .65 1.76v2.6c0 .26 .17 .56 .66 .46A9.5 9.5 0 0 0 12 2.5z"/></svg>
+          <span data-i18n="nav.github">GitHub</span>
+        </a>
+
+        <button type="button" class="icon-btn header-theme-btn" id="theme-toggle" aria-label="Toggle theme">
+          <svg class="i-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="i-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
 
         <a class="btn btn-primary header-download" href="https://rustfs.com/download/">
@@ -112,12 +111,12 @@
 
     <!-- Desktop Mega Menus (exact rustfs.com parity) -->
     <div class="mega-popover" id="mega-product" hidden>
-      <div class="container">
+      <div class="header-container">
         <div class="mega-panel" id="mega-product-content"></div>
       </div>
     </div>
     <div class="mega-popover" id="mega-resources" hidden>
-      <div class="container">
+      <div class="header-container">
         <div class="mega-panel" id="mega-resources-content"></div>
       </div>
     </div>
