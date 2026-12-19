@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Page not found · RustFS performance</title>
+  <title>404 · RustFS Trust Center</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="/assets/logo/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/fonts/fonts.css">
@@ -15,36 +15,73 @@
       var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.classList.toggle('dark', dark);
       document.documentElement.dataset.theme = mode;
+      var supported = ['en', 'zh', 'ja', 'ko', 'fr', 'de', 'es', 'ar'];
+      var lang = 'en';
+      try {
+        var saved = localStorage.getItem('rfs-lang');
+        if (saved && supported.indexOf(saved) !== -1) lang = saved;
+      } catch (e) {}
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.dataset.lang = lang;
     })();
   </script>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-row">
-      <a class="lockup" href="/" aria-label="RustFS Performance, reports">
-        <img class="logo logo-light" src="/assets/logo/rustfs-wordmark.svg" alt="" width="107" height="18">
-        <img class="logo logo-dark" src="/assets/logo/rustfs-wordmark-white.svg" alt="" width="107" height="18">
-        <span class="lockup-rule" aria-hidden="true"></span>
-        <span class="lockup-name">Performance</span>
-      </a>
+      <div class="header-left">
+        <a class="brand-home" href="https://rustfs.com/" aria-label="RustFS homepage">
+          <img class="logo logo-light" src="/assets/logo/rustfs-wordmark.svg" alt="" width="118" height="20">
+          <img class="logo logo-dark" src="/assets/logo/rustfs-wordmark-white.svg" alt="" width="118" height="20">
+        </a>
+        <nav class="main-nav" aria-label="Main navigation">
+          <a class="nav-link" href="https://rustfs.com/product/replication/" data-i18n="nav.product">Product</a>
+          <a class="nav-link" href="https://docs.rustfs.com/en" data-i18n="nav.resources">Resources</a>
+          <a class="nav-link" href="https://rustfs.com/integration/" data-i18n="nav.integrations">Integrations</a>
+          <a class="nav-link" href="https://rustfs.com/pricing/" data-i18n="nav.pricing">Pricing</a>
+          <a class="nav-link" href="/" aria-current="page" data-i18n="nav.trust">Trust</a>
+        </nav>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn-outline btn-sm" href="/" data-i18n="notfound.openTrust">Open Trust Center</a>
+        <a class="btn btn-primary header-download" href="https://rustfs.com/download/" data-i18n="nav.download">Download</a>
+      </div>
     </div>
   </header>
   <main id="main">
     <div class="container notfound">
-      <p class="eyebrow"><span class="path">404</span><span class="sep" aria-hidden="true">·</span>Not found</p>
-      <h1>This address is not a performance report</h1>
-      <p class="lede">Reports, comparisons and trends live on the home page. Report links use a hash, for example <code>/#report?id=minio-baseline</code>.</p>
+      <p class="eyebrow"><span class="path">404</span><span class="sep" aria-hidden="true">·</span><span data-i18n="notfound.eyebrow">Not found</span></p>
+      <h1 data-i18n="notfound.title">This address is not a Trust Center report</h1>
+      <p class="lede" data-i18n="notfound.lede">All verification reports, benchmarks, and reliability suites live on the Trust Center home page.</p>
       <div class="actions">
-        <a class="btn btn-primary" href="/">Open reports</a>
-        <a class="btn btn-outline" href="https://github.com/rustfs/performance/tree/main/reports">Browse report files</a>
+        <a class="btn btn-primary" href="/" data-i18n="notfound.openTrust">Open Trust Center</a>
+        <a class="btn btn-outline" href="https://github.com/rustfs/performance/tree/main/reports" data-i18n="notfound.browseReports">Browse report files</a>
       </div>
     </div>
   </main>
   <footer class="site-footer">
     <div class="container footer-base">
-      <span>© 2026 RustFS · Apache License 2.0</span>
+      <span data-i18n="footer.copyright">© 2026 RustFS · Apache License 2.0</span>
       <span>rustfs.com · github.com/rustfs/rustfs</span>
     </div>
   </footer>
+  <script src="/i18n/en.js"></script>
+  <script src="/i18n/zh.js"></script>
+  <script src="/i18n/ja.js"></script>
+  <script src="/i18n/ko.js"></script>
+  <script src="/i18n/fr.js"></script>
+  <script src="/i18n/de.js"></script>
+  <script src="/i18n/es.js"></script>
+  <script src="/i18n/ar.js"></script>
+  <script src="/i18n/index.js"></script>
+  <script>
+    if (window.RFS_I18N) {
+      RFS_I18N.initLang();
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        el.textContent = RFS_I18N.t(el.dataset.i18n);
+      });
+    }
+  </script>
 </body>
 </html>

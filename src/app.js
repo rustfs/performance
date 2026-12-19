@@ -1,58 +1,161 @@
-/* RustFS performance dashboard. Public, no login. Vanilla JS + Chart.js 4. */
+/* RustFS Trust Center (trust.rustfs.com). Public, no login. Vanilla JS + Chart.js 4. */
 'use strict';
 
 const REPO = 'https://github.com/rustfs/performance';
-const KINDS = [
-  { id: 'nightly', label: 'Nightly', long: 'Nightly build' },
-  { id: 'snapshot', label: 'Release', long: 'Release' },
-  { id: 'minio', label: 'MinIO Baseline', long: 'MinIO Baseline' },
-];
+const RUSTFS_WEB = 'https://rustfs.com';
 const OPS = ['get', 'put', 'mixed'];
-const SECTION_PAGES = {
-  performance: [
-    { route: 'report', label: 'Reports' },
-    { route: 'compare', label: 'Compare' },
-    { route: 'trends', label: 'Trends' },
-  ],
-  function: [
-    { route: 'tests', hash: 'smoke-testing', label: 'Smoke-testing' },
-    { route: 'dst', label: 'DST' },
-    { route: 'jespen', label: 'Jespen' },
-    { route: 'chaos', label: 'Chaos' },
-  ],
-  security: [],
-};
-const VIEW_SECTION = {
-  report: 'performance',
-  compare: 'performance',
-  trends: 'performance',
-  tests: 'function',
-  dst: 'function',
-  jespen: 'function',
-  chaos: 'function',
-  security: 'security',
+const TABS = ['jepsen', 'performance', 's3chaos', 'autotesting', 'fuzz'];
+
+const PRODUCT_NAV = [
+  {
+    key: 'replication',
+    href: `${RUSTFS_WEB}/product/replication/`,
+    items: [
+      { key: 'bucket', href: `${RUSTFS_WEB}/product/replication/#bucket-replication` },
+      { key: 'site', href: `${RUSTFS_WEB}/product/replication/#site-replication` },
+    ],
+  },
+  {
+    key: 'poolExpansion',
+    href: `${RUSTFS_WEB}/product/pool-expansion/`,
+    items: [
+      { key: 'hot', href: `${RUSTFS_WEB}/product/pool-expansion/#hot-expansion` },
+      { key: 'cold', href: `${RUSTFS_WEB}/product/pool-expansion/#cold-expansion` },
+    ],
+  },
+  {
+    key: 'multiProtocol',
+    href: `${RUSTFS_WEB}/product/multiple-protocol-access/`,
+    items: [
+      { key: 's3', href: `${RUSTFS_WEB}/product/multiple-protocol-access/#s3-api-compatibility` },
+      { key: 'webdav', href: `${RUSTFS_WEB}/product/multiple-protocol-access/#webdav` },
+      { key: 'swift', href: `${RUSTFS_WEB}/product/multiple-protocol-access/#swift-api` },
+      { key: 'ftp', href: `${RUSTFS_WEB}/product/multiple-protocol-access/#ftp-ftps` },
+      { key: 'mcp', href: `${RUSTFS_WEB}/product/multiple-protocol-access/#mcp` },
+    ],
+  },
+  {
+    key: 'rdma',
+    href: `${RUSTFS_WEB}/product/rdma/`,
+    items: [
+      { key: 'httpsRdma', href: `${RUSTFS_WEB}/product/rdma/#s3-over-rdma` },
+    ],
+  },
+  {
+    key: 'dataManagement',
+    href: `${RUSTFS_WEB}/product/data-management/`,
+    items: [
+      { key: 'migration', href: `${RUSTFS_WEB}/product/data-management/#on-demand-migration` },
+      { key: 's3', href: `${RUSTFS_WEB}/product/data-management/#s3` },
+      { key: 's3Tables', href: `${RUSTFS_WEB}/product/data-management/#s3-tables` },
+      { key: 'kvBucket', href: `${RUSTFS_WEB}/product/data-management/#kv-bucket` },
+    ],
+  },
+  {
+    key: 'highAvailability',
+    href: `${RUSTFS_WEB}/product/high-availability-scale/`,
+    items: [
+      { key: 'distributed', href: `${RUSTFS_WEB}/product/high-availability-scale/#distributed-deployment` },
+      { key: 'ec', href: `${RUSTFS_WEB}/product/high-availability-scale/#ec-configuration` },
+      { key: 'elastic', href: `${RUSTFS_WEB}/product/high-availability-scale/#elastic-scaling` },
+      { key: 'healing', href: `${RUSTFS_WEB}/product/high-availability-scale/#node-healing` },
+    ],
+  },
+  {
+    key: 'securityCompliance',
+    href: `${RUSTFS_WEB}/product/security-compliance/`,
+    items: [
+      { key: 'iam', href: `${RUSTFS_WEB}/product/security-compliance/#identity-and-access-management` },
+      { key: 'encryption', href: `${RUSTFS_WEB}/product/security-compliance/#data-encryption` },
+      { key: 'audit', href: `${RUSTFS_WEB}/product/security-compliance/#security-audit` },
+      { key: 'auth', href: `${RUSTFS_WEB}/product/security-compliance/#authentication` },
+      { key: 'mtls', href: `${RUSTFS_WEB}/product/security-compliance/#mtls` },
+    ],
+  },
+  {
+    key: 'operations',
+    href: `${RUSTFS_WEB}/product/operational-observability/`,
+    items: [
+      { key: 'multiTenant', href: `${RUSTFS_WEB}/product/operational-observability/#multi-tenant-management` },
+      { key: 'console', href: `${RUSTFS_WEB}/product/operational-observability/#console-operations` },
+      { key: 'otel', href: `${RUSTFS_WEB}/product/operational-observability/#otel-support` },
+      { key: 'insights', href: `${RUSTFS_WEB}/product/operational-observability/#cluster-insights` },
+      { key: 'cli', href: `${RUSTFS_WEB}/product/operational-observability/#rustfs-client-cli` },
+    ],
+  },
+];
+
+const RESOURCE_NAV = [
+  { key: 'ecCalculator', href: `${RUSTFS_WEB}/erasure-code-calculator/`, shortcut: true },
+  { key: 'configGenerator', href: `${RUSTFS_WEB}/rustfs-config-generator/`, shortcut: true },
+  { key: 'multiTenant', href: `${RUSTFS_WEB}/product/operational-observability/#multi-tenant-management`, shortcut: false },
+  { key: 'documentation', href: 'https://docs.rustfs.com/en', shortcut: true, docs: true },
+  { key: 'blog', href: `${RUSTFS_WEB}/blog/`, shortcut: false },
+  { key: 'knowledgeCenter', href: `${RUSTFS_WEB}/knowledge-center/`, shortcut: false },
+];
+
+function docsHref() {
+  return window.RFS_I18N && window.RFS_I18N.getLang() === 'zh'
+    ? 'https://docs.rustfs.com/zh/'
+    : 'https://docs.rustfs.com/en';
+}
+
+/* Real 33 cargo-fuzz targets maintained in github.com/rustfs/rustfs/tree/main/fuzz/fuzz_targets */
+const FUZZ_TARGETS = [
+  { name: 'fuzz_http1_etag', domain: 'protocol' },
+  { name: 'fuzz_list_objects_v1_marker', domain: 'protocol' },
+  { name: 'fuzz_s3_select_sql', domain: 'protocol' },
+  { name: 'fuzz_s3_sigv4_and_xml', domain: 'protocol' },
+  { name: 'notify_xml', domain: 'protocol' },
+  { name: 's3_http_operation_attribution', domain: 'protocol' },
+  { name: 'fuzz_iam_policy_eval', domain: 'auth' },
+  { name: 'fuzz_kms_envelope', domain: 'auth' },
+  { name: 'policy_ingress', domain: 'auth' },
+  { name: 'sigv4_request', domain: 'auth' },
+  { name: 'fuzz_bitrot_framing', domain: 'storage' },
+  { name: 'fuzz_compression_stream', domain: 'storage' },
+  { name: 'fuzz_erasure_range_decode', domain: 'storage' },
+  { name: 'fuzz_multipart_checksum', domain: 'storage' },
+  { name: 'fuzz_multipart_read_ranges', domain: 'storage' },
+  { name: 'bucket_resync_status', domain: 'metadata' },
+  { name: 'fuzz_filemeta_decode', domain: 'metadata' },
+  { name: 'fuzz_filemeta_version_history', domain: 'metadata' },
+  { name: 'local_metadata', domain: 'metadata' },
+  { name: 'peer_ip_snapshot', domain: 'metadata' },
+  { name: 'fuzz_delete_legacy_ambiguous', domain: 'lifecycle' },
+  { name: 'fuzz_delete_log_record', domain: 'lifecycle' },
+  { name: 'fuzz_delete_metadata_quorum', domain: 'lifecycle' },
+  { name: 'fuzz_lifecycle_version_selection', domain: 'lifecycle' },
+  { name: 'replication_expired_retention', domain: 'lifecycle' },
+  { name: 'archive_extract', domain: 'security' },
+  { name: 'bucket_validation', domain: 'security' },
+  { name: 'bucket_validation_storage_api', domain: 'security' },
+  { name: 'fuzz_extract_quota', domain: 'security' },
+  { name: 'path_containment', domain: 'security' },
+  { name: 'path_containment_storage_api', domain: 'security' },
+  { name: 'admission_permit', domain: 'healing' },
+  { name: 'heal_admission', domain: 'healing' },
+];
+
+const METRICS = {
+  throughput: { key: 'throughput_mib', short: 'MiB/s', unit: 'MiB/s', higher: true, digits: 2 },
+  objps: { key: 'obj_per_sec', short: 'obj/s', unit: 'obj/s', higher: true, digits: 2 },
+  avg_ms: { key: 'avg_ms', short: 'Avg', unit: 'ms', higher: false, digits: 1 },
+  p50_ms: { key: 'p50_ms', short: 'P50', unit: 'ms', higher: false, digits: 1 },
+  p90_ms: { key: 'p90_ms', short: 'P90', unit: 'ms', higher: false, digits: 1 },
+  p99_ms: { key: 'p99_ms', short: 'P99', unit: 'ms', higher: false, digits: 1 },
+  ttfb_avg_ms: { key: 'ttfb_avg_ms', short: 'TTFB avg', unit: 'ms', higher: false, digits: 1 },
+  ttfb_p99_ms: { key: 'ttfb_p99_ms', short: 'TTFB P99', unit: 'ms', higher: false, digits: 1 },
+  get_avg_ms: { key: 'get_avg_ms', short: 'GET avg', unit: 'ms', higher: false, digits: 1 },
+  put_avg_ms: { key: 'put_avg_ms', short: 'PUT avg', unit: 'ms', higher: false, digits: 1 },
 };
 
-/* Metric catalogue. `key` is the field in reports.json; MIXED uses its own latency fields. */
-const METRICS = {
-  throughput: { key: 'throughput_mib', name: 'throughput', short: 'MiB/s', unit: 'MiB/s', higher: true, digits: 2 },
-  objps: { key: 'obj_per_sec', name: 'object rate', short: 'obj/s', unit: 'obj/s', higher: true, digits: 2 },
-  avg_ms: { key: 'avg_ms', name: 'average latency', short: 'Avg', unit: 'ms', higher: false, digits: 1 },
-  p50_ms: { key: 'p50_ms', name: 'P50 latency', short: 'P50', unit: 'ms', higher: false, digits: 1 },
-  p90_ms: { key: 'p90_ms', name: 'P90 latency', short: 'P90', unit: 'ms', higher: false, digits: 1 },
-  p99_ms: { key: 'p99_ms', name: 'P99 latency', short: 'P99', unit: 'ms', higher: false, digits: 1 },
-  ttfb_avg_ms: { key: 'ttfb_avg_ms', name: 'TTFB average', short: 'TTFB avg', unit: 'ms', higher: false, digits: 1 },
-  ttfb_p99_ms: { key: 'ttfb_p99_ms', name: 'TTFB P99', short: 'TTFB P99', unit: 'ms', higher: false, digits: 1 },
-  get_avg_ms: { key: 'get_avg_ms', name: 'GET average latency', short: 'GET avg', unit: 'ms', higher: false, digits: 1 },
-  put_avg_ms: { key: 'put_avg_ms', name: 'PUT average latency', short: 'PUT avg', unit: 'ms', higher: false, digits: 1 },
-};
 const TREND_METRICS = {
   get: ['throughput', 'objps', 'avg_ms', 'p50_ms', 'p90_ms', 'p99_ms', 'ttfb_avg_ms', 'ttfb_p99_ms'],
   put: ['throughput', 'objps', 'avg_ms', 'p50_ms', 'p90_ms', 'p99_ms', 'ttfb_avg_ms', 'ttfb_p99_ms'],
   mixed: ['throughput', 'objps', 'get_avg_ms', 'put_avg_ms'],
 };
 
-/* Standard nightly lab setup, shown only when a report does not record its own environment. */
 const STANDARD_SETUP = {
   topology: '4 nodes × 4 drives',
   disk: '200 GB NVMe SSD',
@@ -66,11 +169,18 @@ const STANDARD_SETUP = {
 
 const FONT_MONO = '"Geist Mono", ui-monospace, Menlo, monospace';
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const $ = id => document.getElementById(id);
+const t = (key, vars) => (window.RFS_I18N ? window.RFS_I18N.t(key, vars) : key);
 
 let reports = [];
 let testResults = [];
+const charts = {};
+let lastModalTrigger = null;
+let lastPdfTrigger = null;
+
 const state = {
-  view: 'report',
+  tab: 'jepsen',
+  perfMode: 'report', // report | compare | trends
   op: { report: 'get', compare: 'get', trends: 'get' },
   kind: null,
   id: null,
@@ -81,19 +191,33 @@ const state = {
   metric: 'throughput',
   tMetric: 'throughput',
   tSize: null,
-  testCategory: 'pf',
-  testDate: null,
+  jepsenDate: null,
+  jepsenFilter: 'all',
+  jepsenQuery: '',
+  chaosTrack: 'dst', // dst | k8s
+  dstDate: null,
+  autoCategory: 'ft', // ft | pf
+  autoDate: null,
+  autoFilter: 'all',
+  autoShowAllRuns: false,
+  fuzzDomain: 'all',
+  fuzzQuery: '',
+  pdfModalTab: 'trust',
   pdfReportId: null,
   pdfBaselineId: null,
   pdfOperation: null,
+  pdfPreviousTitle: null,
 };
-const charts = {};
-const $ = id => document.getElementById(id);
 
 /* ---------------- Boot ---------------- */
 
 document.addEventListener('DOMContentLoaded', () => {
+  if (window.RFS_I18N) window.RFS_I18N.initLang();
   bindChrome();
+  applyStaticI18n();
+  renderNavigationMenus();
+  renderFooter();
+
   const fonts = document.fonts
     ? Promise.all([
       document.fonts.load('500 12px "Geist Mono"'),
@@ -101,19 +225,21 @@ document.addEventListener('DOMContentLoaded', () => {
       document.fonts.load('600 14px Geist'),
     ]).catch(() => {})
     : Promise.resolve();
-  Promise.all([fonts, loadReports()]).then(([, ok]) => {
+
+  Promise.all([fonts, loadData()]).then(([, ok]) => {
     $('load-state').hidden = true;
     if (!ok) {
       $('load-error').hidden = false;
       return;
     }
+    $('suite-stage').hidden = false;
     bindViews();
     applyRoute();
     window.addEventListener('hashchange', applyRoute);
   });
 });
 
-async function loadReports() {
+async function loadData() {
   try {
     const [reportsRes, testRes] = await Promise.all([
       fetch('reports.json', { cache: 'no-cache' }),
@@ -128,72 +254,457 @@ async function loadReports() {
   }
 }
 
-/* ---------------- Theme, menu ---------------- */
+/* ---------------- i18n Application ---------------- */
+
+function applyStaticI18n() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  const desc = document.querySelector('meta[name="description"]');
+  if (desc) desc.setAttribute('content', t('meta.description'));
+  $('skip-link').textContent = t('nav.skip');
+  $('brand-home-link').setAttribute('aria-label', t('nav.homeAria'));
+  $('main-nav').setAttribute('aria-label', t('nav.mainAria'));
+  $('mobile-nav').setAttribute('aria-label', t('nav.mainAria'));
+  $('lang-toggle').setAttribute('aria-label', t('nav.languageAria'));
+  $('lang-menu').setAttribute('aria-label', t('nav.language'));
+  $('pillar-tabs').setAttribute('aria-label', t('tabs.ariaLabel'));
+  $('pdf-modal-close').setAttribute('aria-label', t('pdf.closeModal'));
+  $('report-prev').setAttribute('aria-label', t('perf.olderReport'));
+  $('report-next').setAttribute('aria-label', t('perf.newerReport'));
+  $('compare-swap').setAttribute('aria-label', t('perf.swapAria'));
+  $('report-unit').setAttribute('aria-label', t('perf.unitAria'));
+  $('compare-metrics').setAttribute('aria-label', t('perf.metricAria'));
+  $('version-copy').setAttribute('aria-label', t('perf.copyVersionAria'));
+  $('jepsen-search').placeholder = t('jepsen.searchPlaceholder');
+  $('fuzz-search').placeholder = t('fuzz.searchPlaceholder');
+
+  const tabMap = {
+    jepsen: 'tabs.jepsen.label',
+    performance: 'tabs.performance.label',
+    s3chaos: 'tabs.s3chaos.label',
+    autotesting: 'tabs.autotesting.label',
+    fuzz: 'tabs.fuzz.label',
+  };
+  for (const [id, key] of Object.entries(tabMap)) {
+    const btn = $(`tab-${id}`);
+    if (btn) {
+      btn.textContent = t(key);
+      btn.title = t(`tabs.${id}.summary`);
+    }
+  }
+  $('hero-stat-nodes').textContent = t('hero.statNodesValue');
+  $('hero-stat-drives').textContent = t('hero.statDrivesValue');
+  $('hero-stat-pillars').textContent = t('hero.statPillarsValue');
+
+  const loc = window.RFS_I18N.getLocale();
+  $('lang-current').textContent = loc.shortCode;
+  renderLangMenu();
+  updateThemeButtonLabel();
+}
+
+function setLanguage(code) {
+  window.RFS_I18N.setLang(code);
+  applyStaticI18n();
+  renderNavigationMenus();
+  renderFooter();
+  if (reports.length || testResults.length) render();
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set('lang', code);
+    history.replaceState(null, '', url.pathname + url.search + url.hash);
+  } catch { /* ignore */ }
+}
+
+/* ---------------- Header Chrome, Mega-Menus, Language & Theme ---------------- */
+
+let openMega = null;
+
+function closePopovers() {
+  openMega = null;
+  ['product', 'resources'].forEach(name => {
+    const btn = $(`nav-${name}-btn`);
+    const panel = $(`mega-${name}`);
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    if (panel) panel.hidden = true;
+  });
+  const langBtn = $('lang-toggle');
+  const langMenu = $('lang-menu');
+  if (langBtn) langBtn.setAttribute('aria-expanded', 'false');
+  if (langMenu) langMenu.hidden = true;
+}
+
+function updateThemeButtonLabel() {
+  const mode = document.documentElement.dataset.theme || 'system';
+  const modeLabel = t(`nav.theme.${mode}`);
+  const toggle = $('theme-toggle');
+  toggle.setAttribute('aria-label', t('nav.theme.aria', { mode: modeLabel }));
+  toggle.title = t('nav.theme.title', { mode: modeLabel });
+}
+
+function renderLangMenu() {
+  const cur = window.RFS_I18N.getLang();
+  const locales = window.RFS_I18N.listLocales();
+  $('lang-menu').innerHTML = locales.map(loc => `
+    <button type="button" class="lang-option" role="menuitemradio" data-lang="${esc(loc.code)}" aria-checked="${loc.code === cur}">
+      <span>${esc(loc.nativeName)}</span>
+      <span class="lang-option-code">${esc(loc.code)}</span>
+    </button>
+  `).join('');
+}
+
+function renderNavigationMenus() {
+  const resHref = r => (r.docs ? docsHref() : r.href);
+  const shortcuts = RESOURCE_NAV.filter(r => r.shortcut).map(r => `
+    <a href="${esc(resHref(r))}">
+      <span>${esc(t(`nav.resourceItems.${r.key}.title`))}</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14" style="fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square;"><path d="M8 6h10v10M18 6L6 18"/></svg>
+    </a>
+  `).join('');
+
+  $('mega-product-content').innerHTML = `
+    <div class="mega-grid-4">
+      ${PRODUCT_NAV.map(group => `
+        <div class="mega-card">
+          <a class="mega-card-head" href="${esc(group.href)}">${esc(t(`nav.productGroups.${group.key}.title`))}</a>
+          <ul class="mega-list">
+            ${group.items.map(item => `<li><a href="${esc(item.href)}">${esc(t(`nav.productGroups.${group.key}.items.${item.key}`))}</a></li>`).join('')}
+          </ul>
+        </div>
+      `).join('')}
+    </div>
+    <div class="mega-shortcuts">
+      <span class="mega-label mega-shortcuts-label"><span class="mega-shortcuts-sq" aria-hidden="true"></span>${esc(t('nav.toolsAndGuides'))}</span>
+      ${shortcuts}
+    </div>
+  `;
+
+  $('mega-resources-content').innerHTML = `
+    <div class="mega-grid-3">
+      ${RESOURCE_NAV.map(item => `
+        <div class="mega-card">
+          <a class="mega-card-head" href="${esc(resHref(item))}">${esc(t(`nav.resourceItems.${item.key}.title`))}</a>
+          <p class="mega-card-desc">${esc(t(`nav.resourceItems.${item.key}.desc`))}</p>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  // Mobile Drawer
+  const curLang = window.RFS_I18N.getLang();
+  const locales = window.RFS_I18N.listLocales();
+  $('mobile-nav').innerHTML = `
+    <div class="mobile-section">
+      <p class="mobile-section-title">${esc(t('nav.mobileLinks'))}</p>
+      <div class="mobile-links">
+        <a href="#jepsen" aria-current="page">${esc(t('nav.trust'))}</a>
+        <a href="${RUSTFS_WEB}/integration/">${esc(t('nav.integrations'))}</a>
+        <a href="${RUSTFS_WEB}/pricing/">${esc(t('nav.pricing'))}</a>
+        <a href="https://github.com/rustfs/rustfs" target="_blank" rel="noopener noreferrer">${esc(t('nav.github'))}</a>
+      </div>
+      <div class="mobile-cta-row">
+        <a class="btn btn-primary" href="${RUSTFS_WEB}/download/">${esc(t('nav.download'))}</a>
+        <button type="button" class="btn btn-outline" id="mobile-pdf-btn">${esc(t('hero.downloadPdf'))}</button>
+      </div>
+    </div>
+    <div class="mobile-section">
+      <p class="mobile-section-title">${esc(t('nav.product'))}</p>
+      <div class="mobile-links">
+        ${PRODUCT_NAV.map(g => `<a href="${esc(g.href)}">${esc(t(`nav.productGroups.${g.key}.title`))}</a>`).join('')}
+      </div>
+    </div>
+    <div class="mobile-section">
+      <p class="mobile-section-title">${esc(t('nav.resources'))}</p>
+      <div class="mobile-links">
+        ${RESOURCE_NAV.map(r => `<a href="${esc(resHref(r))}">${esc(t(`nav.resourceItems.${r.key}.title`))}</a>`).join('')}
+      </div>
+    </div>
+    <div class="mobile-section">
+      <p class="mobile-section-title">${esc(t('nav.language'))}</p>
+      <div class="mobile-lang-grid">
+        ${locales.map(l => `<button type="button" class="mobile-lang-btn" data-mobile-lang="${esc(l.code)}" aria-checked="${l.code === curLang}">${esc(l.nativeName)}</button>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderFooter() {
+  const productLinks = [
+    { label: t('nav.productGroups.replication.title'), href: `${RUSTFS_WEB}/product/replication/` },
+    { label: t('nav.productGroups.multiProtocol.items.s3'), href: `${RUSTFS_WEB}/product/multiple-protocol-access/#s3-api-compatibility` },
+    { label: t('nav.productGroups.dataManagement.items.s3Tables'), href: `${RUSTFS_WEB}/product/data-management/#s3-tables` },
+    { label: t('nav.productGroups.poolExpansion.title'), href: `${RUSTFS_WEB}/product/pool-expansion/` },
+    { label: t('nav.productGroups.rdma.title'), href: `${RUSTFS_WEB}/product/rdma/` },
+    { label: t('nav.productGroups.highAvailability.title'), href: `${RUSTFS_WEB}/product/high-availability-scale/` },
+    { label: t('nav.productGroups.securityCompliance.title'), href: `${RUSTFS_WEB}/product/security-compliance/` },
+    { label: t('nav.productGroups.operations.title'), href: `${RUSTFS_WEB}/product/operational-observability/` },
+  ];
+  const resourceLinks = [
+    { label: t('nav.download'), href: `${RUSTFS_WEB}/download/` },
+    { label: t('nav.resourceItems.documentation.title'), href: docsHref() },
+    { label: t('nav.resourceItems.ecCalculator.title'), href: `${RUSTFS_WEB}/erasure-code-calculator/` },
+    { label: t('nav.resourceItems.configGenerator.title'), href: `${RUSTFS_WEB}/rustfs-config-generator/` },
+    { label: t('nav.resourceItems.blog.title'), href: `${RUSTFS_WEB}/blog/` },
+    { label: t('nav.resourceItems.knowledgeCenter.title'), href: `${RUSTFS_WEB}/knowledge-center/` },
+  ];
+  const companyLinks = [
+    { label: t('footer.companyLinks.about'), href: `${RUSTFS_WEB}/about/` },
+    { label: t('footer.companyLinks.legal'), href: 'https://github.com/rustfs/rustfs/blob/main/LICENSE' },
+    { label: t('footer.companyLinks.privacy'), href: `${RUSTFS_WEB}/privacy-policy/` },
+    { label: t('footer.companyLinks.cookie'), href: `${RUSTFS_WEB}/cookie-policy/` },
+    { label: t('footer.companyLinks.contact'), href: `${RUSTFS_WEB}/contact-us/` },
+  ];
+
+  $('footer-grid').innerHTML = `
+    <div class="footer-brand">
+      <a class="brand-home" href="${RUSTFS_WEB}/" aria-label="${esc(t('nav.homeAria'))}">
+        <img class="logo logo-light" src="assets/logo/rustfs-wordmark.svg" alt="" width="118" height="20">
+        <img class="logo logo-dark" src="assets/logo/rustfs-wordmark-white.svg" alt="" width="118" height="20">
+      </a>
+      <p>${esc(t('footer.tagline'))}</p>
+      <svg class="stripe" viewBox="0 0 91.2 12" width="91" height="12" role="img" aria-label="${esc(t('footer.stripeAria'))}">
+        <rect x="0" y="0" width="12" height="12" class="d"/>
+        <rect x="15.84" y="0" width="12" height="12" class="d"/>
+        <rect x="31.68" y="0" width="12" height="12" class="d"/>
+        <rect x="47.52" y="0" width="12" height="12" class="d"/>
+        <rect x="63.36" y="0" width="12" height="12" class="p"/>
+        <rect x="79.2" y="0" width="12" height="12" class="p"/>
+      </svg>
+      <div class="footer-contact">
+        <a href="mailto:hello@rustfs.com">${esc(t('footer.emailLabel'))}</a>
+        <span>${esc(t('footer.address'))}</span>
+      </div>
+    </div>
+    <nav aria-labelledby="f-trust">
+      <h2 id="f-trust">${esc(t('footer.colTrust'))}</h2>
+      <a href="#jepsen">${esc(t('footer.trustLinks.jepsen'))}</a>
+      <a href="#performance">${esc(t('footer.trustLinks.performance'))}</a>
+      <a href="#s3chaos">${esc(t('footer.trustLinks.s3chaos'))}</a>
+      <a href="#autotesting">${esc(t('footer.trustLinks.autotesting'))}</a>
+      <a href="#fuzz">${esc(t('footer.trustLinks.fuzz'))}</a>
+      <a href="${REPO}/tree/main/reports" target="_blank" rel="noopener noreferrer">${esc(t('footer.trustLinks.rawReports'))}</a>
+      <button type="button" class="footer-link-btn" id="footer-pdf-link">${esc(t('footer.trustLinks.downloadPdf'))}</button>
+    </nav>
+    <nav aria-labelledby="f-product">
+      <h2 id="f-product">${esc(t('footer.colProduct'))}</h2>
+      ${productLinks.map(l => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}
+    </nav>
+    <nav aria-labelledby="f-resources">
+      <h2 id="f-resources">${esc(t('footer.colResources'))}</h2>
+      ${resourceLinks.map(l => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}
+    </nav>
+    <nav aria-labelledby="f-company">
+      <h2 id="f-company">${esc(t('footer.colCompany'))}</h2>
+      ${companyLinks.map(l => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}
+    </nav>
+  `;
+  $('footer-copyright').textContent = t('footer.copyright');
+  $('footer-disclaimer').textContent = t('footer.disclaimer');
+  const fPdf = $('footer-pdf-link');
+  if (fPdf) fPdf.addEventListener('click', () => openPdfModal('trust'));
+}
 
 function bindChrome() {
   const root = document.documentElement;
   const toggle = $('theme-toggle');
   const media = window.matchMedia('(prefers-color-scheme: dark)');
-  const labels = { system: 'system', light: 'light', dark: 'dark' };
-  const apply = mode => {
+
+  const applyTheme = mode => {
     root.dataset.theme = mode;
     root.classList.toggle('dark', mode === 'dark' || (mode === 'system' && media.matches));
-    toggle.setAttribute('aria-label', `Colour theme: ${labels[mode]}. Switch theme`);
-    toggle.title = `Theme: ${labels[mode]}`;
-    if (reports.length) render();
+    updateThemeButtonLabel();
+    if (reports.length || testResults.length) render();
   };
   toggle.addEventListener('click', () => {
     const order = ['system', 'light', 'dark'];
     const next = order[(order.indexOf(root.dataset.theme || 'system') + 1) % order.length];
     try { localStorage.setItem('rfs-theme', next); } catch { /* private mode */ }
-    apply(next);
+    applyTheme(next);
   });
-  media.addEventListener('change', () => { if ((root.dataset.theme || 'system') === 'system') apply('system'); });
-  apply(root.dataset.theme || 'system');
+  media.addEventListener('change', () => {
+    if ((root.dataset.theme || 'system') === 'system') applyTheme('system');
+  });
+  applyTheme(root.dataset.theme || 'system');
 
-  const menu = $('menu-toggle');
-  const panel = $('mobile-nav');
-  const setMenu = open => {
-    menu.setAttribute('aria-expanded', String(open));
-    menu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    panel.hidden = !open;
-  };
-  menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
-  panel.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { setMenu(false); menu.focus(); } });
-  window.matchMedia('(min-width: 768px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
-}
-
-/* ---------------- Controls ---------------- */
-
-function bindViews() {
-  $('section-tabs').addEventListener('keydown', e => {
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
-    const items = [...e.currentTarget.querySelectorAll('[role="tab"]')];
-    const i = items.indexOf(document.activeElement);
-    if (i < 0) return;
-    e.preventDefault();
-    const next = e.key === 'Home' ? 0
-      : e.key === 'End' ? items.length - 1
-        : (i + (e.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length;
-    items[next].focus();
-    items[next].click();
+  // Desktop Mega Popovers
+  ['product', 'resources'].forEach(name => {
+    const btn = $(`nav-${name}-btn`);
+    const panel = $(`mega-${name}`);
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const willOpen = openMega !== name;
+      closePopovers();
+      if (willOpen) {
+        openMega = name;
+        btn.setAttribute('aria-expanded', 'true');
+        panel.hidden = false;
+      }
+    });
   });
 
-  $('test-category').addEventListener('click', e => {
-    const btn = e.target.closest('button[data-category]');
-    if (!btn) return;
-    state.testCategory = btn.dataset.category;
-    state.testDate = null;
-    commit();
+  // Language switcher (with keyboard Arrow/Home/End navigation)
+  const langBtn = $('lang-toggle');
+  const langMenu = $('lang-menu');
+  langBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    const willOpen = langMenu.hidden;
+    closePopovers();
+    if (willOpen) {
+      langBtn.setAttribute('aria-expanded', 'true');
+      langMenu.hidden = false;
+      const activeOpt = langMenu.querySelector('[aria-checked="true"]') || langMenu.querySelector('button[data-lang]');
+      if (activeOpt) activeOpt.focus();
+    }
   });
-  for (const id of ['test-date', 'dst-date', 'jespen-date']) {
-    $(id).addEventListener('change', e => {
-      state.testDate = e.target.value;
-      commit();
+  langMenu.addEventListener('click', e => {
+    const opt = e.target.closest('button[data-lang]');
+    if (!opt) return;
+    closePopovers();
+    setLanguage(opt.dataset.lang);
+    langBtn.focus();
+  });
+  langMenu.addEventListener('keydown', e => {
+    const opts = [...langMenu.querySelectorAll('button[data-lang]')];
+    const i = opts.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      const next = e.key === 'Home' ? 0
+        : e.key === 'End' ? opts.length - 1
+          : (i + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length;
+      opts[next]?.focus();
+    } else if (e.key === 'Tab') {
+      closePopovers();
+    }
+  });
+
+  const trustLink = $('nav-trust-link');
+  if (trustLink) {
+    trustLink.addEventListener('click', e => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
     });
   }
-  // Reports
+
+  // Outside click closes popovers
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#site-header')) closePopovers();
+  });
+
+  // Mobile menu
+  const menuBtn = $('menu-toggle');
+  const mobileNav = $('mobile-nav');
+  const setMenu = open => {
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? t('nav.closeMenu') : t('nav.openMenu'));
+    mobileNav.hidden = !open;
+  };
+  menuBtn.addEventListener('click', () => {
+    closePopovers();
+    setMenu(menuBtn.getAttribute('aria-expanded') !== 'true');
+  });
+  mobileNav.addEventListener('click', e => {
+    const langOpt = e.target.closest('button[data-mobile-lang]');
+    if (langOpt) {
+      setLanguage(langOpt.dataset.mobileLang);
+      setMenu(false);
+      return;
+    }
+    if (e.target.closest('#mobile-pdf-btn')) {
+      setMenu(false);
+      openPdfModal('trust');
+      return;
+    }
+    if (e.target.closest('a')) setMenu(false);
+  });
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', e => {
+    if (e.matches) setMenu(false);
+  });
+
+  // Escape & Modal Focus Trap
+  document.addEventListener('keydown', e => {
+    if (!$('pdf-modal').hidden && e.key === 'Tab') {
+      const box = $('pdf-modal').querySelector('.modal-box');
+      const focusables = [...box.querySelectorAll('a[href], button:not(:disabled), select:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])')]
+        .filter(el => el.offsetParent !== null);
+      if (focusables.length) {
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+      return;
+    }
+    if (e.key !== 'Escape') return;
+    if (!$('pdf-modal').hidden) {
+      closePdfModal();
+      return;
+    }
+    if (document.body.classList.contains('pdf-exporting')) {
+      closePdfExport();
+      return;
+    }
+    if (openMega || !$('lang-menu').hidden) {
+      const wasLang = !$('lang-menu').hidden;
+      closePopovers();
+      if (wasLang) langBtn.focus();
+      return;
+    }
+    if (!mobileNav.hidden) {
+      setMenu(false);
+      menuBtn.focus();
+    }
+  });
+
+  // PDF Modal buttons
+  $('hero-pdf-btn').addEventListener('click', () => openPdfModal('trust'));
+  $('perf-pdf-btn').addEventListener('click', () => openPdfModal('compare'));
+  $('pdf-modal-close').addEventListener('click', closePdfModal);
+  $('pdf-modal').addEventListener('click', e => {
+    if (e.target === $('pdf-modal')) closePdfModal();
+  });
+  $('pdf-modal-tabs').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-pdf-tab]');
+    if (!btn) return;
+    setPdfModalTab(btn.dataset.pdfTab);
+  });
+}
+
+/* ---------------- Controls & Event Bindings ---------------- */
+
+function bindViews() {
+  // Primary 5-tab strip
+  $('pillar-tabs').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-tab]');
+    if (!btn) return;
+    state.tab = btn.dataset.tab;
+    commit();
+  });
+
+  // Jepsen controls
+  $('jepsen-date').addEventListener('change', e => { state.jepsenDate = e.target.value; commit(); });
+  $('jepsen-filter').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-filter]');
+    if (!btn) return;
+    state.jepsenFilter = btn.dataset.filter;
+    renderJepsen();
+  });
+  $('jepsen-search').addEventListener('input', e => {
+    state.jepsenQuery = e.target.value.trim().toLowerCase();
+    renderJepsen();
+  });
+
+  // Performance mode & controls
+  $('perf-mode').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-mode]');
+    if (!btn) return;
+    state.perfMode = btn.dataset.mode;
+    commit();
+  });
   $('report-kind').addEventListener('click', e => {
     const btn = e.target.closest('button[data-kind]');
     if (!btn || btn.disabled) return;
@@ -210,21 +721,19 @@ function bindViews() {
     state.unit = btn.dataset.unit;
     commit();
   });
-  $('version-copy').addEventListener('click', copyVersion);
-  $('pdf-report-select').addEventListener('change', e => {
-    state.pdfReportId = e.target.value;
-    renderPdfExportControls();
+  $('version-copy').addEventListener('click', () => {
+    const report = reports.find(r => r.id === state.id);
+    if (report?.version) copyCommandText('version-copy', report.version);
   });
-  $('pdf-baseline-select').addEventListener('change', e => {
-    state.pdfBaselineId = e.target.value || null;
+  $('s3chaos-copy').addEventListener('click', () => {
+    copyCommandText(
+      's3chaos-copy',
+      "git clone https://github.com/rustfs/s3chaos.git && cd s3chaos && make install\ns3chaos init --kind fault --target lab --context '<kube-context>' --storage-class '<StorageClass>' --image 'rustfs/rustfs:latest'\ns3chaos validate fault smoke\ns3chaos run fault --target lab --suite smoke",
+    );
   });
-  $('pdf-operation-select').addEventListener('change', e => {
-    state.pdfOperation = e.target.value;
+  $('fuzz-copy').addEventListener('click', () => {
+    copyCommandText('fuzz-copy', 'cargo install cargo-fuzz && rustup toolchain install nightly\ncd fuzz && cargo +nightly fuzz list\ncargo +nightly fuzz run fuzz_s3_sigv4_and_xml -- -max_total_time=300');
   });
-  $('pdf-export-button').addEventListener('click', exportPdf);
-  $('pdf-export-close').addEventListener('click', closePdfExport);
-  $('pdf-export-print').addEventListener('click', () => window.print());
-  window.addEventListener('afterprint', closePdfExport);
 
   // Compare
   $('compare-a').addEventListener('change', e => { state.a = e.target.value; commit(); });
@@ -242,7 +751,7 @@ function bindViews() {
   $('trend-metric').addEventListener('change', e => { state.tMetric = e.target.value; commit(); });
   $('trend-size').addEventListener('change', e => { state.tSize = e.target.value; commit(); });
 
-  // Operation tabs
+  // Performance operation tabs
   [['report-ops', 'report'], ['compare-ops', 'compare'], ['trend-ops', 'trends']].forEach(([id, key]) => {
     $(id).addEventListener('click', e => {
       const btn = e.target.closest('button[data-op]');
@@ -252,7 +761,61 @@ function bindViews() {
     });
   });
 
-  // Arrow keys move through tabs and segmented controls (roving tabindex).
+  // S3 Chaos controls
+  $('chaos-mode').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-track]');
+    if (!btn) return;
+    state.chaosTrack = btn.dataset.track;
+    commit();
+  });
+  $('dst-date').addEventListener('change', e => { state.dstDate = e.target.value; commit(); });
+
+  // Auto-testing controls
+  $('auto-lane').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-category]');
+    if (!btn) return;
+    state.autoCategory = btn.dataset.category;
+    state.autoDate = null;
+    state.autoShowAllRuns = false;
+    commit();
+  });
+  $('auto-date').addEventListener('change', e => {
+    state.autoDate = e.target.value;
+    state.autoShowAllRuns = false;
+    commit();
+  });
+  $('auto-filter').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-filter]');
+    if (!btn) return;
+    state.autoFilter = btn.dataset.filter;
+    renderAutoTesting();
+  });
+  $('auto-runs-toggle').addEventListener('click', () => {
+    state.autoShowAllRuns = !state.autoShowAllRuns;
+    renderAutoTesting();
+  });
+
+  // Fuzz controls
+  $('fuzz-domain').addEventListener('change', e => { state.fuzzDomain = e.target.value; renderFuzz(); });
+  $('fuzz-search').addEventListener('input', e => {
+    state.fuzzQuery = e.target.value.trim().toLowerCase();
+    renderFuzz();
+  });
+
+  // PDF controls
+  $('pdf-report-select').addEventListener('change', e => {
+    state.pdfReportId = e.target.value;
+    renderPdfExportControls();
+  });
+  $('pdf-baseline-select').addEventListener('change', e => { state.pdfBaselineId = e.target.value || null; });
+  $('pdf-operation-select').addEventListener('change', e => { state.pdfOperation = e.target.value; });
+  $('pdf-export-button').addEventListener('click', exportComparePdf);
+  $('pdf-trust-preview-btn').addEventListener('click', exportTrustPdfPreview);
+  $('pdf-export-close').addEventListener('click', closePdfExport);
+  $('pdf-export-print').addEventListener('click', () => window.print());
+  window.addEventListener('afterprint', closePdfExport);
+
+  // Keyboard navigation across all tablists & radiogroups (RTL-aware)
   document.querySelectorAll('[role="tablist"], [role="radiogroup"]').forEach(group => {
     group.addEventListener('keydown', e => {
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
@@ -260,14 +823,15 @@ function bindViews() {
       const i = items.indexOf(document.activeElement);
       if (i < 0) return;
       e.preventDefault();
+      const rtl = document.documentElement.dir === 'rtl';
+      const step = e.key === 'ArrowRight' ? (rtl ? -1 : 1) : (rtl ? 1 : -1);
       const next = e.key === 'Home' ? 0
         : e.key === 'End' ? items.length - 1
-          : (i + (e.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length;
+          : (i + step + items.length) % items.length;
       items[next].click();
-      // The click re-renders the group; focus the button with the same value.
       const sel = items[next].dataset;
       const attr = Object.keys(sel)[0];
-      const again = group.querySelector(`button[data-${attr}="${sel[attr]}"]`);
+      const again = attr ? group.querySelector(`button[data-${attr}="${sel[attr]}"]`) : null;
       (again || items[next]).focus();
     });
   });
@@ -280,58 +844,97 @@ function stepReport(dir) {
   if (next) { state.id = next.id; commit(); }
 }
 
-/* ---------------- Routing ---------------- */
+/* ---------------- Routing (New 5-Tab + Legacy Hash Aliases) ---------------- */
 
 function applyRoute() {
-  const raw = (location.hash || '#report').slice(1);
-  let [name, query] = raw.split('?');
-  if (name === 'smoke-testing') name = 'tests';
-  state.view = Object.hasOwn(VIEW_SECTION, name) ? name : 'report';
+  const raw = (location.hash || '#jepsen').slice(1);
+  const [rawName, query] = raw.split('?');
+  const name = (rawName || 'jepsen').toLowerCase();
   const p = new URLSearchParams(query || '');
-  const op = p.get('op');
-  if (OPS.includes(op)) state.op[state.view] = op;
-  if (state.view === 'tests' || state.view === 'dst' || state.view === 'jespen') {
-    if (state.view === 'tests' && ['pf', 'ft'].includes(p.get('category'))) state.testCategory = p.get('category');
-    if (p.get('date')) state.testDate = p.get('date');
-  } else if (state.view === 'report') {
-    const byId = p.get('id') && reports.find(r => r.id === p.get('id'));
-    if (byId) { state.kind = byId.kind; state.id = byId.id; }
-    else if (KINDS.some(k => k.id === p.get('kind'))) { state.kind = p.get('kind'); state.id = null; }
-    if (['mib', 'obj'].includes(p.get('unit'))) state.unit = p.get('unit');
-  } else if (state.view === 'compare') {
-    if (p.has('a')) state.a = p.get('a');
-    if (p.has('b')) state.b = p.get('b');
-    if (p.has('ref')) state.ref = p.get('ref');
-    if (['throughput', 'objps', 'p50_ms', 'p99_ms'].includes(p.get('metric'))) state.metric = p.get('metric');
-  } else if (state.view === 'trends') {
-    if (METRICS[p.get('metric')]) state.tMetric = p.get('metric');
-    if (p.get('size')) state.tSize = p.get('size');
+
+  // Optional ?lang= in hash
+  if (p.get('lang') && window.RFS_I18N) {
+    const norm = window.RFS_I18N.normalizeLang(p.get('lang'));
+    if (norm && norm !== window.RFS_I18N.getLang()) {
+      window.RFS_I18N.setLang(norm);
+      applyStaticI18n();
+      renderNavigationMenus();
+      renderFooter();
+    }
   }
+
+  // Map primary + legacy hashes
+  if (name === 'jepsen' || name === 'jespen') {
+    state.tab = 'jepsen';
+    if (p.get('date')) state.jepsenDate = p.get('date');
+  } else if (name === 'performance' || name === 'report' || name === 'compare' || name === 'trends') {
+    state.tab = 'performance';
+    if (name === 'compare' || name === 'trends' || name === 'report') state.perfMode = name;
+    else if (['report', 'compare', 'trends'].includes(p.get('mode'))) state.perfMode = p.get('mode');
+    const op = p.get('op');
+    if (OPS.includes(op)) state.op[state.perfMode] = op;
+    if (state.perfMode === 'report') {
+      const byId = p.get('id') && reports.find(r => r.id === p.get('id'));
+      if (byId) { state.kind = byId.kind; state.id = byId.id; }
+      else if (['nightly', 'snapshot', 'minio'].includes(p.get('kind'))) { state.kind = p.get('kind'); state.id = null; }
+      if (['mib', 'obj'].includes(p.get('unit'))) state.unit = p.get('unit');
+    } else if (state.perfMode === 'compare') {
+      if (p.has('a')) state.a = p.get('a');
+      if (p.has('b')) state.b = p.get('b');
+      if (p.has('ref')) state.ref = p.get('ref');
+      if (['throughput', 'objps', 'p50_ms', 'p99_ms'].includes(p.get('metric'))) state.metric = p.get('metric');
+    } else if (state.perfMode === 'trends') {
+      if (METRICS[p.get('metric')]) state.tMetric = p.get('metric');
+      if (p.get('size')) state.tSize = p.get('size');
+    }
+  } else if (name === 's3chaos' || name === 's3-chaos' || name === 'chaos' || name === 'dst') {
+    state.tab = 's3chaos';
+    if (name === 'chaos' || p.get('track') === 'k8s') state.chaosTrack = 'k8s';
+    else state.chaosTrack = 'dst';
+    if (p.get('date')) state.dstDate = p.get('date');
+  } else if (name === 'autotesting' || name === 'auto-testing' || name === 'tests' || name === 'smoke-testing') {
+    state.tab = 'autotesting';
+    if (['ft', 'pf'].includes(p.get('category'))) state.autoCategory = p.get('category');
+    if (p.get('date')) state.autoDate = p.get('date');
+  } else if (name === 'fuzz' || name === 'security') {
+    state.tab = 'fuzz';
+  } else {
+    state.tab = 'jepsen';
+  }
+
   render();
 }
 
 function writeHash() {
   const p = new URLSearchParams();
-  if (state.op[state.view]) p.set('op', state.op[state.view]);
-  if (state.view === 'tests') {
-    p.set('category', state.testCategory);
-    if (state.testDate) p.set('date', state.testDate);
-  } else if (state.view === 'dst' || state.view === 'jespen') {
-    if (state.testDate) p.set('date', state.testDate);
-  } else if (state.view === 'report') {
-    if (state.kind) p.set('kind', state.kind);
-    if (state.id) p.set('id', state.id);
-    if (state.unit !== 'mib') p.set('unit', state.unit);
-  } else if (state.view === 'compare') {
-    if (state.a) p.set('a', state.a);
-    if (state.b) p.set('b', state.b);
-    p.set('ref', state.ref || '');
-    p.set('metric', state.metric);
-  } else if (state.view === 'trends') {
-    p.set('metric', state.tMetric);
-    if (state.tSize) p.set('size', state.tSize);
+  let next = `#${state.tab}`;
+  if (state.tab === 'jepsen') {
+    if (state.jepsenDate) p.set('date', state.jepsenDate);
+  } else if (state.tab === 'performance') {
+    p.set('mode', state.perfMode);
+    p.set('op', state.op[state.perfMode]);
+    if (state.perfMode === 'report') {
+      if (state.kind) p.set('kind', state.kind);
+      if (state.id) p.set('id', state.id);
+      if (state.unit !== 'mib') p.set('unit', state.unit);
+    } else if (state.perfMode === 'compare') {
+      if (state.a) p.set('a', state.a);
+      if (state.b) p.set('b', state.b);
+      p.set('ref', state.ref || '');
+      p.set('metric', state.metric);
+    } else if (state.perfMode === 'trends') {
+      p.set('metric', state.tMetric);
+      if (state.tSize) p.set('size', state.tSize);
+    }
+  } else if (state.tab === 's3chaos') {
+    p.set('track', state.chaosTrack);
+    if (state.chaosTrack === 'dst' && state.dstDate) p.set('date', state.dstDate);
+  } else if (state.tab === 'autotesting') {
+    p.set('category', state.autoCategory);
+    if (state.autoDate) p.set('date', state.autoDate);
   }
-  const next = `#${state.view}?${p}`;
+  const qs = p.toString();
+  if (qs) next += `?${qs}`;
   if (location.hash !== next) history.replaceState(null, '', next);
 }
 
@@ -341,84 +944,37 @@ function commit() {
 }
 
 function render() {
-  const section = VIEW_SECTION[state.view];
-  document.querySelectorAll('[data-section]').forEach(a => {
-    if (a.dataset.section === section) a.setAttribute('aria-current', 'page');
-    else a.removeAttribute('aria-current');
+  // Update 5-tab selection
+  TABS.forEach(tab => {
+    const btn = $(`tab-${tab}`);
+    const panel = $(`panel-${tab}`);
+    const active = tab === state.tab;
+    if (btn) {
+      btn.setAttribute('aria-selected', String(active));
+      btn.tabIndex = active ? 0 : -1;
+      if (active && typeof btn.scrollIntoView === 'function') {
+        btn.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+      }
+    }
+    if (panel) panel.hidden = !active;
   });
-  renderSectionTabs(section);
-  document.querySelectorAll('.view').forEach(el => { el.hidden = el.id !== `view-${state.view}`; });
-  const names = {
-    report: 'Reports',
-    compare: 'Compare',
-    trends: 'Trends',
-    tests: 'Smoke-testing',
-    dst: 'DST',
-    jespen: 'Jespen',
-    chaos: 'Chaos',
-    security: 'Security',
-  };
-  document.title = `${names[state.view]} · RustFS performance`;
-  if (state.view === 'report') renderReport();
-  else if (state.view === 'compare') renderCompare();
-  else if (state.view === 'tests') renderTestResults('test');
-  else if (state.view === 'dst' || state.view === 'jespen') renderTestResults(state.view);
-  else if (state.view === 'trends') renderTrends();
-  else renderPlaceholderPage(state.view);
+
+  const tabTitle = t(`tabs.${state.tab}.label`);
+  document.title = t('meta.titleWithTab', { tab: tabTitle });
+
+  if (state.tab === 'jepsen') renderJepsen();
+  else if (state.tab === 'performance') renderPerformance();
+  else if (state.tab === 's3chaos') renderS3Chaos();
+  else if (state.tab === 'autotesting') renderAutoTesting();
+  else if (state.tab === 'fuzz') renderFuzz();
 }
 
-function renderSectionTabs(section) {
-  const nav = $('section-tabs');
-  const pages = SECTION_PAGES[section];
-  nav.closest('.section-nav-wrap').hidden = pages.length === 0;
-  nav.setAttribute('aria-label', section === 'performance' ? 'Performance pages' : 'Function pages');
-  if (nav.dataset.section !== section) {
-    nav.innerHTML = pages.map(page => `
-      <a class="tab" role="tab" href="#${page.hash || page.route}" data-route="${page.route}">${page.label}</a>
-    `).join('');
-    nav.dataset.section = section;
-  }
-  nav.querySelectorAll('[role="tab"]').forEach(tab => {
-    const selected = tab.dataset.route === state.view;
-    tab.setAttribute('aria-selected', String(selected));
-    tab.tabIndex = selected ? 0 : -1;
-  });
-}
-
-function renderPlaceholderPage(view) {
-  const pages = {
-    chaos: { title: 'Chaos', emptyId: 'chaos-empty', text: 'No Chaos results are published on this site yet.' },
-    security: {
-      title: 'Security',
-      emptyId: 'security-empty',
-      text: 'No security results are published on this site yet.',
-      href: REPO,
-      action: 'Open source repository',
-    },
-  };
-  const page = pages[view];
-  $(page.emptyId).innerHTML = emptyState({
-    title: `${page.title} results are not available`,
-    text: page.text,
-    href: page.href || '#smoke-testing',
-    action: page.action || 'Open Smoke-testing',
-  });
-}
-
-/* ---------------- Data helpers ---------------- */
+/* ---------------- Data & Formatting Helpers ---------------- */
 
 function byDate(a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.id < b.id ? -1 : 1; }
 function reportsOf(kind) { return reports.filter(r => r.kind === kind); }
 function latestOf(kind) { const list = reportsOf(kind); return list[list.length - 1]; }
 function nightlies() { return reports.filter(r => r.kind === 'nightly' && isDate(r.date)); }
-function calendar(from, to) {
-  const out = [];
-  const end = Date.parse(`${to}T00:00:00Z`);
-  for (let t = Date.parse(`${from}T00:00:00Z`); t <= end && out.length < 3660; t += 86400000) {
-    out.push(new Date(t).toISOString().slice(0, 10));
-  }
-  return out;
-}
 function isDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s); }
 function rowsOf(report, op) { return (report && report[op]) || []; }
 function rowAt(report, op, size) { return rowsOf(report, op).find(r => r.size === size) || null; }
@@ -428,116 +984,19 @@ function val(row, metricId) {
   return v == null ? null : v;
 }
 function valueAt(report, op, size, metricId) { return val(rowAt(report, op, size), metricId); }
-function kindLabel(kind, long) { const k = KINDS.find(x => x.id === kind); return k ? (long ? k.long : k.label) : kind; }
+function kindLabel(kind, long) {
+  return t(`perf.kinds.${kind}${long ? 'Long' : ''}`);
+}
+function metricName(id) { return t(`perf.metrics.${id}`); }
+function metricShort(id) { return t(`perf.metricsShort.${id}`); }
 
-const TEST_LANE_EYEBROW = {
-  pf: 'Performance lane',
-  ft: 'Functional lane',
-  dst: 'DST lane',
-  jespen: 'Jespen lane',
-};
-
-function renderTestResults(prefix) {
-  const fixed = prefix === 'dst' || prefix === 'jespen';
-  const category = fixed ? prefix : (state.testCategory === 'ft' ? 'ft' : 'pf');
-  const reportsForCategory = testResults
-    .filter(report => report.category === category)
-    .slice()
-    .sort((a, b) => b.date.localeCompare(a.date));
-  const node = id => $(`${prefix}-${id}`);
-
-  if (!fixed) {
-    document.querySelectorAll('#test-category button[data-category]').forEach(button => {
-      const selected = button.dataset.category === category;
-      button.setAttribute('aria-checked', String(selected));
-      button.tabIndex = selected ? 0 : -1;
-    });
+function calendar(from, to) {
+  const out = [];
+  const end = Date.parse(`${to}T00:00:00Z`);
+  for (let ms = Date.parse(`${from}T00:00:00Z`); ms <= end && out.length < 3660; ms += 86400000) {
+    out.push(new Date(ms).toISOString().slice(0, 10));
   }
-  node('path').textContent = `reports/${category}`;
-
-  const dateSelect = node('date');
-  dateSelect.innerHTML = reportsForCategory.length
-    ? reportsForCategory.map(report => `<option value="${esc(report.date)}">${esc(report.date)}</option>`).join('')
-    : '<option value="">No reports</option>';
-  if (!state.testDate || !reportsForCategory.some(report => report.date === state.testDate)) {
-    state.testDate = reportsForCategory[0]?.date || null;
-  }
-  if (state.testDate) dateSelect.value = state.testDate;
-
-  const report = reportsForCategory.find(item => item.date === state.testDate);
-  if (!report) {
-    node('eyebrow').textContent = 'No daily report';
-    node('lede').textContent = 'No published report is available for this lane.';
-    node('tiles').innerHTML = '';
-    node('suite-table').innerHTML = '<p class="empty-line">No suite reports have been published.</p>';
-    node('case-table').innerHTML = '<p class="empty-line">No case results have been published.</p>';
-    return;
-  }
-
-  const sections = report.sections || [];
-  const pass = sections.filter(section => section.result === 'PASS').length;
-  const fail = sections.filter(section => section.result === 'FAIL').length;
-  const caseRows = sections.flatMap(section => (section.cases || []).map(item => ({ ...item, suite: section.suite })));
-  const caseCounts = sections.reduce((counts, section) => {
-    const source = section.cases?.length
-      ? section.cases.reduce((items, item) => {
-        items[item.status] = (items[item.status] || 0) + 1;
-        return items;
-      }, {})
-      : section.case_counts || {};
-    for (const [status, count] of Object.entries(source)) {
-      counts[status] = (counts[status] || 0) + count;
-    }
-    return counts;
-  }, {});
-  const caseCount = sections.reduce((count, section) => (
-    count + (section.cases?.length || section.case_count || 0)
-  ), 0);
-  const casePass = caseCounts.PASS || 0;
-  const caseFail = caseCounts.FAIL || 0;
-  node('eyebrow').textContent = TEST_LANE_EYEBROW[category];
-  node('lede').textContent = `${sections.length} suite runs · ${caseCount} case rows`;
-  node('tiles').innerHTML = [
-    ['Suite pass', pass],
-    ['Suite fail', fail],
-    ['Case pass', casePass],
-    ['Case fail', caseFail],
-  ].map(([label, value]) => `
-    <article class="tile">
-      <p class="tile-label"><span>${esc(label)}</span></p>
-      <p class="tile-value"><b>${value}</b></p>
-    </article>
-  `).join('');
-
-  node('suite-table').innerHTML = `
-    <table>
-      <thead><tr><th>Suite</th><th>Result</th><th>Trigger</th><th>Commit</th><th>Run ID</th><th>Attempt</th><th>Run</th></tr></thead>
-      <tbody>${sections.length ? sections.map(section => `
-        <tr>
-          <td>${esc(section.suite)}</td>
-          <td><span class="test-status test-status-${esc(section.result.toLowerCase())}">${esc(section.result)}</span></td>
-          <td>${esc(section.trigger)}</td>
-          <td class="num">${esc(section.commit === 'unknown' ? '—' : section.commit.slice(0, 12))}</td>
-          <td class="num">${esc(section.run_id || '—')}</td>
-          <td class="num">${esc(section.attempt || '—')}</td>
-          <td>${safeExternalHref(section.run_url) ? `<a href="${esc(safeExternalHref(section.run_url))}">${esc(section.run_label || 'View run')}</a>` : '—'}</td>
-        </tr>
-      `).join('') : '<tr><td colspan="7">No suite results recorded.</td></tr>'}</tbody>
-    </table>
-  `;
-  node('case-table').innerHTML = `
-    <table>
-      <thead><tr><th>Suite</th><th>Case</th><th>Name</th><th>Result</th></tr></thead>
-      <tbody>${caseRows.length ? caseRows.map(item => `
-        <tr>
-          <td>${esc(item.suite)}</td>
-          <td>${esc(item.case)}</td>
-          <td>${esc(item.name)}</td>
-          <td><span class="test-status test-status-${esc(item.status.toLowerCase())}">${esc(item.status)}</span></td>
-        </tr>
-      `).join('') : '<tr><td colspan="4">No case-level results recorded.</td></tr>'}</tbody>
-    </table>
-  `;
+  return out;
 }
 
 function sizeBytes(label) {
@@ -552,15 +1011,11 @@ function unionSizes(...lists) {
   lists.forEach(rows => rows.forEach(r => set.add(r.size)));
   return [...set].sort(sizeCompare);
 }
-/* "1MiB" → "1 MiB": a space before units. */
 function sizeText(s) { return String(s).replace(/^(\d+(?:\.\d+)?)\s*(KiB|MiB|GiB)/i, '$1 $2'); }
-
-/* Prefer 1 MiB as the headline size; otherwise the middle size that has data. */
 function headlineSize(sizes) {
   if (sizes.includes('1MiB')) return '1MiB';
   return sizes[Math.floor((sizes.length - 1) / 2)] || null;
 }
-
 function columnHead(letter, report) {
   const stamp = shortLabel(report);
   return stamp ? `${letter} <span class="u">(${esc(stamp)})</span>` : letter;
@@ -571,22 +1026,42 @@ function safeGithub(url) {
   try {
     const u = new URL(url);
     return u.protocol === 'https:' && u.hostname === 'github.com' ? u.href : null;
-  } catch {
-    return null;
-  }
+  } catch { return null; }
+}
+function safeExternalHref(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' ? url.href : null;
+  } catch { return null; }
 }
 
-/* ---------------- Formatting ---------------- */
-
+function numLocale() {
+  const code = window.RFS_I18N ? window.RFS_I18N.getLang() : 'en';
+  return ({
+    en: 'en-US',
+    zh: 'zh-CN',
+    ja: 'ja-JP',
+    ko: 'ko-KR',
+    fr: 'fr-FR',
+    de: 'de-DE',
+    es: 'es-ES',
+    ar: 'en-US',
+  }[code] || 'en-US');
+}
+function opMetricStr(op, metricId) {
+  return t('perf.opMetric', { op: op.toUpperCase(), metric: metricName(metricId) });
+}
+function opMetricSizedStr(op, metricId, size) {
+  return t('perf.opMetricSized', { op: op.toUpperCase(), metric: metricName(metricId), size: sizeText(size) });
+}
 function pct(from, to) {
   if (from == null || to == null || from === 0) return null;
   return ((to - from) / from) * 100;
 }
 function fmt(v, digits) {
   if (v == null || Number.isNaN(v)) return '—';
-  return Number(v).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return Number(v).toLocaleString(numLocale(), { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
-/* Precision that scales with magnitude, for headline numbers. */
 function fmtAuto(v) {
   if (v == null || Number.isNaN(v)) return '—';
   const a = Math.abs(v);
@@ -596,9 +1071,8 @@ function fmtTick(v) {
   const a = Math.abs(v);
   if (a >= 1e6) return `${fmt(v / 1e6, a % 1e6 ? 1 : 0)}M`;
   if (a >= 1e4) return `${fmt(v / 1e3, 0)}k`;
-  return Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  return Number(v).toLocaleString(numLocale(), { maximumFractionDigits: 2 });
 }
-/* Bar labels: at most four significant characters (8.88, 34.7, 127, 3.2k, 14k). */
 function fmtCompact(v) {
   if (v == null) return '';
   const a = Math.abs(v);
@@ -614,52 +1088,36 @@ function deltaInfo(d, higher) {
   const cls = Math.abs(d) <= 1 ? 'flat' : (d > 0) === higher ? 'up' : 'down';
   const arrow = Math.abs(d) <= 1 ? '' : d > 0 ? '↑ ' : '↓ ';
   const text = `${arrow}${d > 0 ? '+' : d < 0 ? '−' : '±'}${fmt(Math.abs(d), 1)}%`;
-  const word = cls === 'flat' ? 'unchanged' : cls === 'up' ? 'better' : 'worse';
+  const word = cls === 'flat' ? t('perf.wordUnchanged') : cls === 'up' ? t('perf.wordBetter') : t('perf.wordWorse');
   return { cls, text, word };
 }
-function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-/* Headline text: escape, then keep dates and "1 MiB"-style sizes on one line. */
+function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+const BIDI_TOKEN_RE = /(?<![\w.])(\d{4}-\d{2}-\d{2}(?:\s*[–-]\s*\d{4}-\d{2}-\d{2})?|[+\-−±]?\d[\d,.\u202F\u00A0]*(?:\s*(?:%|KiB\/s|MiB\/s|GiB\/s|KiB|MiB|GiB|obj\/s|ms|s|m))(?![\w/]))/g;
 function headline(text) {
-  return esc(text).replace(/(?<![\w.])(\d{4}-\d{2}-\d{2}|\d+(?:\.\d+)? (?:KiB|MiB|GiB)(?:\/s)?)/g, '<span class="nowrap">$1</span>');
+  return esc(text).replace(BIDI_TOKEN_RE, '<span class="ltr-inline nowrap" dir="ltr">$1</span>');
 }
-/* Mono labels are uppercase, but units keep their exact case (KiB, MiB/s, obj/s, ms, 5m). */
 function lbl(text) {
-  return esc(text).replace(/(\d+(?:\.\d+)?\s?(?:KiB|MiB|GiB|m|s|ms)\b|MiB\/s|obj\/s|\bms\b)/g, '<span class="u">$1</span>');
+  return esc(text).replace(/([+\-−±]?\d[\d,.\u202F\u00A0]*\s*(?:%|KiB\/s|MiB\/s|GiB\/s|KiB|MiB|GiB|obj\/s|ms|s|m)(?![\w/])|MiB\/s|obj\/s|\bms\b)/g, '<span class="u" dir="ltr">$1</span>');
 }
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
-
-function safeExternalHref(value) {
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' ? url.href : null;
-  } catch {
-    return null;
-  }
+function ltr(s) {
+  return `<span class="ltr-inline" dir="ltr">${esc(s)}</span>`;
 }
-
-/* ---------------- Shared UI builders ---------------- */
-
-function renderOpTabs(id, key, counts) {
-  const current = state.op[key];
-  $(id).innerHTML = OPS.map(op => {
-    const n = counts[op] || 0;
-    const on = op === current;
-    return `<button type="button" class="tab" role="tab" data-op="${op}" aria-selected="${on}" tabindex="${on ? 0 : -1}"${n ? '' : ' disabled'}>${op.toUpperCase()}<span class="count" aria-label="${n} object sizes">${n}</span></button>`;
-  }).join('');
+function isolateIsoDates(htmlStr) {
+  return String(htmlStr).replace(BIDI_TOKEN_RE, '<span class="ltr-inline nowrap" dir="ltr">$1</span>');
 }
-
-/* If the selected operation has no rows, fall back to the first one that does. */
-function ensureOp(key, counts) {
-  if (!counts[state.op[key]]) {
-    const first = OPS.find(op => counts[op]);
-    if (first) state.op[key] = first;
-  }
+function statusBadge(status) {
+  const code = String(status || 'UNKNOWN').toUpperCase();
+  const label = t(`common.status.${code}`) || code;
+  return `<span class="test-status test-status-${esc(code.toLowerCase())}">${esc(label)}</span>`;
 }
 
 function setRadios(groupId, attr, value) {
-  $(groupId).querySelectorAll(`button[data-${attr}]`).forEach(btn => {
+  const group = $(groupId);
+  if (!group) return;
+  group.querySelectorAll(`button[data-${attr}]`).forEach(btn => {
     const on = btn.dataset[attr] === value;
     btn.setAttribute('aria-checked', String(on));
     btn.tabIndex = on ? 0 : -1;
@@ -667,11 +1125,11 @@ function setRadios(groupId, attr, value) {
 }
 
 function tile({ label, value, unit, foot, key, missing }) {
-  return `<div class="tile${missing ? ' is-missing' : ''}">
+  return `<article class="tile${missing ? ' is-missing' : ''}">
     <p class="tile-label">${key ? `<i class="key" style="background:${key}" aria-hidden="true"></i>` : ''}<span>${lbl(label)}</span></p>
     <p class="tile-value"><b>${value}</b>${unit ? `<span class="unit">${esc(unit)}</span>` : ''}</p>
-    ${foot ? `<p class="tile-foot">${foot}</p>` : ''}
-  </div>`;
+    ${foot ? `<p class="tile-foot">${isolateIsoDates(foot)}</p>` : ''}
+  </article>`;
 }
 
 function emptyState({ title, text, href, action }) {
@@ -694,20 +1152,198 @@ function sourceLine(rs) {
   if (one) {
     const tool = one.tool ? one.tool.split(/[ ,(]/)[0] + (/v\d/.test(one.tool) ? ` ${(one.tool.match(/v[\d.]+/) || [''])[0]}` : '') : 'warp';
     parts.push(esc(tool));
-    if (one.config?.concurrency) parts.push(`concurrency ${one.config.concurrency}`);
+    if (one.config?.concurrency) parts.push(`${esc(t('perf.concurrencyWord'))} ${one.config.concurrency}`);
     if (one.config?.duration) parts.push(esc(one.config.duration));
     if (isDate(one.date)) parts.push(`<span class="nowrap">${one.date}</span>`);
   }
-  parts.push(list.map(r => `<a href="${sourceUrl(r)}">reports/${esc(r.id)}.md</a>`).join(', '));
-  return `Source · ${parts.join(' · ')}`;
+  parts.push(list.map(r => `<a href="${sourceUrl(r)}" target="_blank" rel="noopener noreferrer">reports/${esc(r.id)}.md</a>`).join(', '));
+  return `${esc(t('perf.sourcePrefix'))} · ${parts.join(' · ')}`;
 }
 
-/* ---------------- Chart setup ---------------- */
+async function copyCommandText(btnId, rawText) {
+  const btn = $(btnId);
+  if (!btn) return;
+  const label = btn.querySelector('.code-copy-label');
+  const clean = String(rawText).split('\n').map(l => l.replace(/^\$ /, '')).join('\n');
+  try {
+    await navigator.clipboard.writeText(clean);
+    btn.dataset.copied = 'true';
+    label.textContent = t('perf.copied');
+  } catch {
+    label.textContent = t('perf.copyFailed');
+  }
+  clearTimeout(btn._copyTimer);
+  btn._copyTimer = setTimeout(() => {
+    btn.dataset.copied = 'false';
+    label.textContent = t('perf.copy');
+  }, 1600);
+}
 
-function theme() {
+function suiteRunsTable(sections) {
+  return `<table>
+    <thead><tr>
+      <th>${esc(t('common.colSuite'))}</th>
+      <th>${esc(t('common.colResult'))}</th>
+      <th>${esc(t('common.colTrigger'))}</th>
+      <th>${esc(t('common.colCommit'))}</th>
+      <th class="num">${esc(t('common.colRunId'))}</th>
+      <th class="num">${esc(t('common.colAttempt'))}</th>
+      <th>${esc(t('common.colRun'))}</th>
+    </tr></thead>
+    <tbody>${sections.length ? sections.map(s => `
+      <tr>
+        <td class="mono-id">${ltr(s.suite)}</td>
+        <td>${statusBadge(s.result)}</td>
+        <td class="mono-id">${ltr(s.trigger)}</td>
+        <td class="mono-id">${s.commit === 'unknown' ? '<span class="dim">—</span>' : ltr(s.commit.slice(0, 12))}</td>
+        <td class="num">${esc(s.run_id || '—')}</td>
+        <td class="num">${esc(s.attempt || '—')}</td>
+        <td>${safeExternalHref(s.run_url) ? `<a href="${esc(safeExternalHref(s.run_url))}" target="_blank" rel="noopener noreferrer">${esc(t('common.viewRun'))}</a>` : '—'}</td>
+      </tr>
+    `).join('') : `<tr><td colspan="7">${esc(t('common.noSuiteReports'))}</td></tr>`}</tbody>
+  </table>`;
+}
+
+/* ---------------- Tab 1: Jepsen ---------------- */
+
+function renderJepsen() {
+  $('jepsen-eyebrow').textContent = t('jepsen.eyebrow');
+  $('jepsen-title').textContent = t('jepsen.title');
+  $('jepsen-lede').textContent = t('jepsen.lede');
+  $('jepsen-note').textContent = t('jepsen.transparencyNote');
+  setRadios('jepsen-filter', 'filter', state.jepsenFilter);
+
+  const list = testResults.filter(r => r.category === 'jespen').slice().sort((a, b) => b.date.localeCompare(a.date));
+  const sel = $('jepsen-date');
+  sel.innerHTML = list.length
+    ? list.map(r => `<option value="${esc(r.date)}">${esc(r.date)}</option>`).join('')
+    : `<option value="">${esc(t('common.noReports'))}</option>`;
+  if (!state.jepsenDate || !list.some(r => r.date === state.jepsenDate)) {
+    state.jepsenDate = list[0]?.date || null;
+  }
+  if (state.jepsenDate) sel.value = state.jepsenDate;
+
+  const report = list.find(r => r.date === state.jepsenDate);
+  if (!report) {
+    $('jepsen-tiles').innerHTML = '';
+    $('jepsen-bar').innerHTML = '';
+    $('jepsen-case-table').innerHTML = `<p class="table-empty">${esc(t('common.noLaneReport'))}</p>`;
+    $('jepsen-suite-table').innerHTML = `<p class="table-empty">${esc(t('common.noSuiteReports'))}</p>`;
+    return;
+  }
+
+  const sections = report.sections || [];
+  const allCases = sections.flatMap(s => (s.cases || []).map(c => ({ ...c, suite: s.suite })));
+  const passed = allCases.filter(c => c.status === 'PASS').length;
+  const failed = allCases.filter(c => c.status === 'FAIL').length;
+  const other = allCases.length - passed - failed;
+  const total = allCases.length;
+  const passRate = total ? Math.round((passed / total) * 100) : 0;
+
+  $('jepsen-tiles').innerHTML = [
+    tile({
+      label: t('jepsen.tilePassed'),
+      value: `<span class="up">${passed}</span>`,
+      foot: t('jepsen.passRateFoot', { rate: passRate, date: report.date }),
+    }),
+    tile({
+      label: t('jepsen.tileFailed'),
+      value: `<span class="${failed ? 'down' : 'flat'}">${failed}</span>`,
+      foot: other ? t('jepsen.unknownFoot', { n: other }) : t('jepsen.classifiedFoot'),
+    }),
+    tile({
+      label: t('jepsen.tileTotal'),
+      value: String(total),
+      foot: esc(sections[0]?.suite || 'expansion-gate'),
+    }),
+    tile({
+      label: t('jepsen.tileDays'),
+      value: String(list.length),
+      foot: list.length ? t('perf.toDate', { from: list[list.length - 1].date, to: list[0].date }) : '—',
+    }),
+  ].join('');
+
+  if (total > 0) {
+    const pW = ((passed / total) * 100).toFixed(2);
+    const fW = ((failed / total) * 100).toFixed(2);
+    const oW = ((other / total) * 100).toFixed(2);
+    $('jepsen-bar').innerHTML = `
+      <div class="outcome-bar-meta">
+        <span>${esc(t('jepsen.progressLabel', { pass: passed, fail: failed, other }))}</span>
+        <span>${ltr(t('jepsen.pctFormat', { rate: passRate }))}</span>
+      </div>
+      <div class="outcome-bar" role="img" aria-label="${esc(t('jepsen.progressLabel', { pass: passed, fail: failed, other }))}">
+        ${passed ? `<div class="outcome-seg-pass" style="width:${pW}%"></div>` : ''}
+        ${failed ? `<div class="outcome-seg-fail" style="width:${fW}%"></div>` : ''}
+        ${other ? `<div class="outcome-seg-other" style="width:${oW}%"></div>` : ''}
+      </div>
+    `;
+  } else {
+    $('jepsen-bar').innerHTML = '';
+  }
+
+  const filtered = allCases.filter(item => {
+    if (state.jepsenFilter === 'pass' && item.status !== 'PASS') return false;
+    if (state.jepsenFilter === 'fail' && item.status === 'PASS') return false;
+    if (state.jepsenQuery) {
+      const hay = `${item.case} ${item.name} ${item.status}`.toLowerCase();
+      if (!hay.includes(state.jepsenQuery)) return false;
+    }
+    return true;
+  });
+
+  $('jepsen-case-table').innerHTML = `<table>
+    <thead><tr>
+      <th>${esc(t('common.colCase'))}</th>
+      <th>${esc(t('common.colDetail'))}</th>
+      <th>${esc(t('common.colResult'))}</th>
+    </tr></thead>
+    <tbody>${filtered.length ? filtered.map(c => `
+      <tr>
+        <td class="mono-id">${ltr(c.case)}</td>
+        <td class="wrap-cell">${esc(c.name)}</td>
+        <td>${statusBadge(c.status)}</td>
+      </tr>
+    `).join('') : `<tr><td colspan="3">${esc(t('jepsen.noMatchingScenarios'))}</td></tr>`}</tbody>
+  </table>`;
+
+  $('jepsen-suite-table').innerHTML = suiteRunsTable(sections);
+}
+
+/* ---------------- Tab 2: Performance (Report / Compare / Trends) ---------------- */
+
+function renderPerformance() {
+  setRadios('perf-mode', 'mode', state.perfMode);
+  ['report', 'compare', 'trends'].forEach(m => {
+    $(`perf-view-${m}`).hidden = m !== state.perfMode;
+  });
+  if (state.perfMode === 'report') renderReport();
+  else if (state.perfMode === 'compare') renderCompare();
+  else renderTrends();
+}
+
+function theme(forceLight = false) {
+  const dark = !forceLight && document.documentElement.classList.contains('dark');
+  if (forceLight) {
+    return {
+      dark: false,
+      text: '#5A616D',
+      strongText: '#424853',
+      grid: '#DCE0E6',
+      axis: '#C4C9D2',
+      card: '#FFFFFF',
+      brand: '#0062FF',
+      minio: '#00AEAE',
+      ref: '#C51B32',
+      neutralA: '#424853',
+      blueTones: ['#5C99FF', '#0062FF', '#062F8C'],
+      tealTones: ['#00AEAE66', '#00AEAE99', '#00AEAE'],
+      tooltipBg: '#0B0E14',
+      tooltipBorder: '#0B0E14',
+    };
+  }
   const cs = getComputedStyle(document.documentElement);
   const v = n => cs.getPropertyValue(n).trim();
-  const dark = document.documentElement.classList.contains('dark');
   return {
     dark,
     text: v('--muted'),
@@ -716,12 +1352,9 @@ function theme() {
     axis: v('--strong'),
     card: v('--card'),
     brand: '#0062FF',
-    // Identity colours: RustFS is Signal Blue. A MinIO report on its own page is Teal.
-    // The Compare reference series is danger red, and a second RustFS run is a strong neutral ("before").
     minio: '#00AEAE',
     ref: v('--ref') || (dark ? '#FF6B78' : '#C51B32'),
     neutralA: dark ? '#9AA0AC' : '#424853',
-    // Percentile tones: P50 (dashed), P90, P99, in the report's own hue.
     blueTones: dark ? ['#5C99FF', '#0062FF', '#C3DBFE'] : ['#5C99FF', '#0062FF', '#062F8C'],
     tealTones: ['#00AEAE66', '#00AEAE99', '#00AEAE'],
     tooltipBg: dark ? '#1E232B' : '#0B0E14',
@@ -729,9 +1362,6 @@ function theme() {
   };
 }
 
-/* Value above every bar, in the same digits as the table. Horizontal when the
-   labels clear each other; otherwise turned upright so a narrow chart still
-   shows each number without stacking them on top of one another. */
 const valueLabels = {
   id: 'valueLabels',
   afterDatasetsDraw(chart, _args, opts) {
@@ -791,8 +1421,6 @@ function makeChart(id, config) {
   return charts[id];
 }
 
-/* Give grouped bars enough width that upright value labels do not collide.
-   The frame scrolls when the plot is wider than the page. */
 function sizePlot(canvasId, categories, seriesCount) {
   const plot = $(canvasId)?.parentElement;
   if (!plot || !plot.classList.contains('chart-plot')) return;
@@ -800,20 +1428,20 @@ function sizePlot(canvasId, categories, seriesCount) {
   plot.style.minWidth = `${need}px`;
 }
 
-function chartOptions({ unit, labels = false, xDates = false, digits = 2, full = false }) {
-  const t = theme();
+function chartOptions({ unit, labels = false, xDates = false, digits = 2, full = false, forceLight = false }) {
+  const th = theme(forceLight);
   return {
     responsive: true,
     maintainAspectRatio: false,
-    animation: reduceMotion.matches ? false : { duration: 420, easing: 'easeOutQuart' },
+    animation: reduceMotion.matches ? false : { duration: 320, easing: 'easeOutQuart' },
     interaction: { mode: 'index', intersect: false },
     layout: { padding: { top: labels ? (full ? 64 : 18) : 6, right: 8 } },
     plugins: {
       legend: { display: false },
-      valueLabels: { display: labels, color: t.strongText, digits, full },
+      valueLabels: { display: labels, color: th.strongText, digits, full },
       tooltip: {
-        backgroundColor: t.tooltipBg,
-        borderColor: t.tooltipBorder,
+        backgroundColor: th.tooltipBg,
+        borderColor: th.tooltipBorder,
         borderWidth: 1,
         cornerRadius: 0,
         padding: { x: 12, y: 10 },
@@ -838,9 +1466,9 @@ function chartOptions({ unit, labels = false, xDates = false, digits = 2, full =
     scales: {
       x: {
         grid: { display: false },
-        border: { color: t.axis },
+        border: { color: th.axis },
         ticks: {
-          color: t.text,
+          color: th.text,
           font: { family: FONT_MONO, size: 11 },
           maxRotation: 0,
           autoSkip: true,
@@ -851,10 +1479,10 @@ function chartOptions({ unit, labels = false, xDates = false, digits = 2, full =
       y: {
         beginAtZero: true,
         grace: labels ? '6%' : 0,
-        grid: { color: t.grid, drawTicks: false },
+        grid: { color: th.grid, drawTicks: false },
         border: { display: false },
-        title: { display: true, text: unit, color: t.text, font: { family: FONT_MONO, size: 11 }, padding: { bottom: 8 } },
-        ticks: { color: t.text, font: { family: FONT_MONO, size: 11 }, padding: 8, maxTicksLimit: 6, callback: v => fmtTick(v) },
+        title: { display: true, text: unit, color: th.text, font: { family: FONT_MONO, size: 11 }, padding: { bottom: 8 } },
+        ticks: { color: th.text, font: { family: FONT_MONO, size: 11 }, padding: 8, maxTicksLimit: 6, callback: v => fmtTick(v) },
       },
     },
   };
@@ -889,47 +1517,75 @@ function barSet(label, data, color) {
     barPercentage: 0.9,
   };
 }
-
 function legendHtml(items) {
   return items.map(i => `<li><i class="${i.dashed ? 'dash' : ''}" style="${i.dashed ? `border-color:${i.color}` : `background:${i.color}`}" aria-hidden="true"></i>${esc(i.label)}</li>`).join('');
 }
 
-/* ---------------- Reports view ---------------- */
+function renderOpTabs(id, key, counts) {
+  const current = state.op[key];
+  const el = $(id);
+  el.setAttribute('aria-label', t('perf.opAria'));
+  el.innerHTML = OPS.map(op => {
+    const n = counts[op] || 0;
+    const on = op === current;
+    return `<button type="button" class="tab" role="tab" data-op="${op}" aria-selected="${on}" tabindex="${on ? 0 : -1}"${n ? '' : ' disabled'}>${op.toUpperCase()}<span class="count" aria-label="${esc(t('perf.opSizesAria', { n }))}">${n}</span></button>`;
+  }).join('');
+}
+
+function ensureOp(key, counts) {
+  if (!counts[state.op[key]]) {
+    const first = OPS.find(op => counts[op]);
+    if (first) state.op[key] = first;
+  }
+}
+
+function rangeFinding(rows, metricId, subject) {
+  const m = METRICS[metricId];
+  const pts = rows.map(r => ({ size: r.size, v: val(r, metricId) })).filter(p => p.v != null);
+  if (!pts.length) return t('perf.rangeNotRecorded', { subject });
+  if (pts.length === 1) {
+    return t('perf.rangeSingle', { subject, val: fmtAuto(pts[0].v), unit: m.unit, size: sizeText(pts[0].size) });
+  }
+  const a = pts[0];
+  const b = pts[pts.length - 1];
+  const dir = b.v > a.v ? t('perf.dirRises') : b.v < a.v ? t('perf.dirFalls') : t('perf.dirHolds');
+  return t('perf.rangeMulti', {
+    subject, dir,
+    a: fmtAuto(a.v), unit: m.unit, sizeA: sizeText(a.size),
+    b: fmtAuto(b.v), sizeB: sizeText(b.size),
+  });
+}
 
 function renderReport() {
+  const kindIds = ['nightly', 'snapshot', 'minio'];
   if (!state.kind || !reportsOf(state.kind).length) {
-    state.kind = (KINDS.find(k => reportsOf(k.id).length) || KINDS[0]).id;
+    state.kind = kindIds.find(k => reportsOf(k).length) || 'nightly';
   }
   const list = reportsOf(state.kind);
-  let report = list.find(r => r.id === state.id);
-  if (!report) report = list[list.length - 1];
+  let report = list.find(r => r.id === state.id) || list[list.length - 1];
   state.id = report ? report.id : null;
 
-  // Set control with counts.
-  $('report-kind').innerHTML = KINDS.map(k => {
-    const n = reportsOf(k.id).length;
-    const on = k.id === state.kind;
-    return `<button type="button" role="radio" data-kind="${k.id}" aria-checked="${on}" tabindex="${on ? 0 : -1}"${n ? '' : ' disabled'}>${k.label}<span class="count">${n}</span></button>`;
+  $('report-kind').innerHTML = kindIds.map(k => {
+    const n = reportsOf(k).length;
+    const on = k === state.kind;
+    return `<button type="button" role="radio" data-kind="${k}" aria-checked="${on}" tabindex="${on ? 0 : -1}"${n ? '' : ' disabled'}>${esc(kindLabel(k, false))}<span class="count">${n}</span></button>`;
   }).join('');
 
-  // Every report select uses the short label: a date, a release name, or MinIO Baseline.
   const sel = $('report-select');
   const newest = list.slice().reverse();
-  const pickerLabel = shortLabel;
   if (state.kind === 'nightly') {
     const months = [...new Set(newest.map(r => r.date.slice(0, 7)))];
-    sel.innerHTML = months.map(m => `<optgroup label="${esc(m)}">${newest.filter(r => r.date.startsWith(m)).map(r => `<option value="${esc(r.id)}">${esc(pickerLabel(r))}</option>`).join('')}</optgroup>`).join('');
+    sel.innerHTML = months.map(m => `<optgroup label="${esc(m)}">${newest.filter(r => r.date.startsWith(m)).map(r => `<option value="${esc(r.id)}">${esc(shortLabel(r))}</option>`).join('')}</optgroup>`).join('');
   } else {
-    sel.innerHTML = newest.map(r => `<option value="${esc(r.id)}">${esc(pickerLabel(r))}</option>`).join('');
+    sel.innerHTML = newest.map(r => `<option value="${esc(r.id)}">${esc(shortLabel(r))}</option>`).join('');
   }
   sel.disabled = list.length < 2;
   if (report) sel.value = report.id;
   const idx = list.indexOf(report);
   $('report-prev').disabled = idx <= 0;
   $('report-next').disabled = idx < 0 || idx >= list.length - 1;
-
   if (!report) return;
-  renderPdfExportControls();
+
   const counts = { get: report.get.length, put: report.put.length, mixed: report.mixed.length };
   ensureOp('report', counts);
   const op = state.op.report;
@@ -937,34 +1593,30 @@ function renderReport() {
   const rows = rowsOf(report, op);
   const minio = report.kind === 'minio';
 
-  // Head
-  const path = $('report-path');
-  path.innerHTML = `<a href="${sourceUrl(report)}">reports/${esc(report.id)}.md</a>`;
-  $('report-eyebrow').textContent = `Report · ${kindLabel(report.kind, true)}`;
+  $('report-path').innerHTML = `<a href="${sourceUrl(report)}" target="_blank" rel="noopener noreferrer">reports/${esc(report.id)}.md</a>`;
+  $('report-eyebrow').textContent = t('perf.reportEyebrow', { kind: kindLabel(report.kind, true) });
   $('report-title').innerHTML = headline(shortLabel(report));
-  document.title = `${shortLabel(report)} · Reports · RustFS performance`;
+
   const run = safeGithub(report.run_url);
-  const chips = [
+  $('report-chips').innerHTML = [
     `<span class="chip"><i class="mark${minio ? ' mark-minio' : ''}" aria-hidden="true"></i>${esc(kindLabel(report.kind, true))}</span>`,
     isDate(report.date) ? `<span class="chip">${report.date}</span>` : '',
-    report.config?.concurrency ? `<span class="chip">Concurrency ${report.config.concurrency}</span>` : '',
-    report.config?.duration ? `<span class="chip">${lbl(report.config.duration)} per round</span>` : '',
-    run ? `<a class="chip chip-link" href="${esc(run)}">Workflow run<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h10v10M18 6L6 18"/></svg></a>` : '',
-  ];
-  $('report-chips').innerHTML = chips.join('');
-  $('report-lede').textContent = report.software ? `Software under test: ${report.software}.` : (report.note || '');
+    report.config?.concurrency ? `<span class="chip">${esc(t('perf.concurrencyChip', { n: report.config.concurrency }))}</span>` : '',
+    report.config?.duration ? `<span class="chip">${lbl(t('perf.durationChip', { dur: report.config.duration }))}</span>` : '',
+    run ? `<a class="chip chip-link" href="${esc(run)}" target="_blank" rel="noopener noreferrer">${esc(t('perf.workflowRun'))}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h10v10M18 6L6 18"/></svg></a>` : '',
+  ].join('');
+  $('report-lede').textContent = report.software ? t('perf.softwareUnderTest', { software: report.software }) : (report.note || '');
 
   renderOpTabs('report-ops', 'report', counts);
-  $('report-tiles').innerHTML = reportTiles(rows, op, minio ? theme().minio : theme().brand);
+  const th = theme();
+  const color = minio ? th.minio : th.brand;
+  $('report-tiles').innerHTML = reportTiles(rows, op, color);
 
-  // Throughput / object-rate chart
   setRadios('report-unit', 'unit', state.unit);
   const mId = state.unit === 'obj' ? 'objps' : 'throughput';
   const m = METRICS[mId];
-  const t = theme();
-  const color = minio ? t.minio : t.brand;
-  const tpTitle = rangeFinding(rows, mId, `${OP} ${m.name}`);
-  $('throughput-eyebrow').innerHTML = lbl(`${m.name} · ${m.unit}`);
+  const tpTitle = rangeFinding(rows, mId, opMetricStr(op, mId));
+  $('throughput-eyebrow').innerHTML = lbl(`${metricName(mId)} · ${m.unit}`);
   $('throughput-title').innerHTML = headline(tpTitle);
   $('throughput-source').innerHTML = sourceLine([report]);
   const tp = makeChart('throughput-chart', {
@@ -973,20 +1625,19 @@ function renderReport() {
     options: chartOptions({ unit: m.unit, labels: true, digits: m.digits }),
     plugins: [valueLabels],
   });
-  tp.canvas.setAttribute('aria-label', `${tpTitle}. Values are listed in the table below.`);
+  tp.canvas.setAttribute('aria-label', `${tpTitle}. ${t('perf.chartAriaSuffix')}`);
 
-  // Latency chart
-  const tones = minio ? t.tealTones : t.blueTones;
+  const tones = minio ? th.tealTones : th.blueTones;
   const specs = op === 'mixed'
-    ? [{ id: 'get_avg_ms', label: 'GET avg', color: tones[1] }, { id: 'put_avg_ms', label: 'PUT avg', color: tones[2] }]
+    ? [{ id: 'get_avg_ms', label: metricShort('get_avg_ms'), color: tones[1] }, { id: 'put_avg_ms', label: metricShort('put_avg_ms'), color: tones[2] }]
     : [
       { id: 'p50_ms', label: 'P50', color: tones[0], dashed: true },
       { id: 'p90_ms', label: 'P90', color: tones[1] },
       { id: 'p99_ms', label: 'P99', color: tones[2] },
     ];
   const focus = op === 'mixed' ? 'put_avg_ms' : 'p99_ms';
-  const latTitle = rangeFinding(rows, focus, `${op === 'mixed' ? 'MIXED' : OP} ${METRICS[focus].name}`);
-  $('latency-eyebrow').innerHTML = lbl(op === 'mixed' ? 'Latency · average · ms' : 'Latency · percentiles · ms');
+  const latTitle = rangeFinding(rows, focus, opMetricStr(op === 'mixed' ? 'MIXED' : OP, focus));
+  $('latency-eyebrow').innerHTML = lbl(op === 'mixed' ? t('perf.latencyAvgEyebrow') : t('perf.latencyPctEyebrow'));
   $('latency-title').innerHTML = headline(latTitle);
   $('latency-legend').innerHTML = legendHtml(specs);
   $('latency-source').innerHTML = sourceLine([report]);
@@ -995,23 +1646,11 @@ function renderReport() {
     data: { labels: rows.map(r => r.size), datasets: specs.map(s => lineSet(s.label, rows.map(r => val(r, s.id)), s.color, { dashed: s.dashed })) },
     options: chartOptions({ unit: 'ms', digits: 1 }),
   });
-  lat.canvas.setAttribute('aria-label', `${latTitle}. Values are listed in the table below.`);
+  lat.canvas.setAttribute('aria-label', `${latTitle}. ${t('perf.chartAriaSuffix')}`);
 
   $('report-table').innerHTML = reportTable(rows, op);
   renderSetup(report);
   renderVersion(report);
-}
-
-/* "GET throughput rises from 8.88 MiB/s at 1 KiB to 1,234 MiB/s at 64 MiB" */
-function rangeFinding(rows, metricId, subject) {
-  const m = METRICS[metricId];
-  const pts = rows.map(r => ({ size: r.size, v: val(r, metricId) })).filter(p => p.v != null);
-  if (!pts.length) return `${subject}: not recorded for this run`;
-  if (pts.length === 1) return `${subject} is ${fmtAuto(pts[0].v)} ${m.unit} at ${sizeText(pts[0].size)}`;
-  const a = pts[0];
-  const b = pts[pts.length - 1];
-  const verb = b.v > a.v ? 'rises' : b.v < a.v ? 'falls' : 'holds';
-  return `${subject} ${verb} from ${fmtAuto(a.v)} ${m.unit} at ${sizeText(a.size)} to ${fmtAuto(b.v)} ${m.unit} at ${sizeText(b.size)}`;
 }
 
 function reportTiles(rows, op, key) {
@@ -1029,92 +1668,92 @@ function reportTiles(rows, op, key) {
     key,
     label: `${OP} · obj/s · ${sizeText(small?.size || '—')}`,
     value: fmtAuto(small?.obj_per_sec), unit: 'obj/s', missing: !small,
-    foot: small ? `${fmtAuto(small.throughput_mib)} MiB/s` : 'Not recorded',
+    foot: small ? `${fmtAuto(small.throughput_mib)} MiB/s` : t('perf.notRecorded'),
   }));
   out.push(tile({
     key,
-    label: `${OP} · Throughput · ${sizeText(midSize || '—')}`,
+    label: `${OP} · ${metricShort('throughput')} · ${sizeText(midSize || '—')}`,
     value: fmtAuto(mid?.throughput_mib), unit: 'MiB/s', missing: mid?.throughput_mib == null,
-    foot: mid ? `${fmtAuto(mid.obj_per_sec)} obj/s` : 'Not recorded',
+    foot: mid ? `${fmtAuto(mid.obj_per_sec)} obj/s` : t('perf.notRecorded'),
   }));
   if (op === 'mixed') {
     out.push(tile({
-    key,
-      label: `MIXED · GET avg · ${sizeText(midSize || '—')}`,
+      key,
+      label: `MIXED · ${metricShort('get_avg_ms')} · ${sizeText(midSize || '—')}`,
       value: fmtAuto(mid?.get_avg_ms), unit: 'ms', missing: mid?.get_avg_ms == null,
-      foot: 'Average GET latency inside the mix',
+      foot: t('perf.mixedGetFoot'),
     }));
     out.push(tile({
-    key,
-      label: `MIXED · PUT avg · ${sizeText(midSize || '—')}`,
+      key,
+      label: `MIXED · ${metricShort('put_avg_ms')} · ${sizeText(midSize || '—')}`,
       value: fmtAuto(mid?.put_avg_ms), unit: 'ms', missing: mid?.put_avg_ms == null,
-      foot: 'Average PUT latency inside the mix',
+      foot: t('perf.mixedPutFoot'),
     }));
   } else {
     out.push(tile({
-    key,
-      label: `${OP} · Throughput · ${sizeText(large?.size || '—')}`,
+      key,
+      label: `${OP} · ${metricShort('throughput')} · ${sizeText(large?.size || '—')}`,
       value: fmtAuto(large?.throughput_mib), unit: 'MiB/s', missing: !large,
-      foot: large ? `${fmtAuto(large.obj_per_sec)} obj/s` : 'Not recorded',
+      foot: large ? `${fmtAuto(large.obj_per_sec)} obj/s` : t('perf.notRecorded'),
     }));
     out.push(tile({
-    key,
-      label: `${OP} · P99 latency · ${sizeText(midSize || '—')}`,
+      key,
+      label: `${OP} · ${metricShort('p99_ms')} · ${sizeText(midSize || '—')}`,
       value: fmtAuto(mid?.p99_ms), unit: 'ms', missing: mid?.p99_ms == null,
-      foot: mid ? `P50 ${fmt(mid.p50_ms, 1)} ms${sep}P90 ${fmt(mid.p90_ms, 1)} ms` : 'Not recorded',
+      foot: mid ? `${ltr(`P50 ${fmt(mid.p50_ms, 1)} ms`)}${sep}${ltr(`P90 ${fmt(mid.p90_ms, 1)} ms`)}` : t('perf.notRecorded'),
     }));
   }
   return out.join('');
 }
 
 function reportTable(rows, op) {
-  if (!rows.length) return '<p class="table-empty">No rows recorded for this operation.</p>';
-  const h = (label, unit) => `<th class="num" scope="col">${label}<span class="sub">${unit}</span></th>`;
+  if (!rows.length) return `<p class="table-empty">${esc(t('perf.noRowsOp'))}</p>`;
+  const h = (label, unit) => `<th class="num" scope="col">${esc(label)}<span class="sub">${esc(unit)}</span></th>`;
   if (op === 'mixed') {
-    return `<table><thead><tr><th scope="col">Object size</th>${h('Throughput', 'MiB/s')}${h('Objects', 'obj/s')}${h('GET avg', 'ms')}${h('PUT avg', 'ms')}</tr></thead><tbody>${
-      rows.map(r => `<tr><td class="size">${esc(sizeText(r.size))}</td><td class="num">${fmtCell(r.throughput_mib, 2)}</td><td class="num">${fmtCell(r.obj_per_sec, 2)}</td><td class="num">${fmtCell(r.get_avg_ms, 1)}</td><td class="num">${fmtCell(r.put_avg_ms, 1)}</td></tr>`).join('')
+    return `<table><thead><tr><th scope="col">${esc(t('perf.objectSize'))}</th>${h(metricShort('throughput'), 'MiB/s')}${h(metricShort('objps'), 'obj/s')}${h(metricShort('get_avg_ms'), 'ms')}${h(metricShort('put_avg_ms'), 'ms')}</tr></thead><tbody>${
+      rows.map(r => `<tr><td class="size">${ltr(sizeText(r.size))}</td><td class="num">${fmtCell(r.throughput_mib, 2)}</td><td class="num">${fmtCell(r.obj_per_sec, 2)}</td><td class="num">${fmtCell(r.get_avg_ms, 1)}</td><td class="num">${fmtCell(r.put_avg_ms, 1)}</td></tr>`).join('')
     }</tbody></table>`;
   }
-  return `<table><thead><tr><th scope="col">Object size</th>${h('Throughput', 'MiB/s')}${h('Objects', 'obj/s')}${h('Avg', 'ms')}${h('P50', 'ms')}${h('P90', 'ms')}${h('P99', 'ms')}${h('TTFB avg', 'ms')}${h('TTFB P99', 'ms')}${h('TTFB worst', 'ms')}</tr></thead><tbody>${
-    rows.map(r => `<tr><td class="size">${esc(sizeText(r.size))}</td><td class="num">${fmtCell(r.throughput_mib, 2)}</td><td class="num">${fmtCell(r.obj_per_sec, 2)}</td><td class="num">${fmtCell(r.avg_ms, 1)}</td><td class="num">${fmtCell(r.p50_ms, 1)}</td><td class="num">${fmtCell(r.p90_ms, 1)}</td><td class="num">${fmtCell(r.p99_ms, 1)}</td><td class="num">${fmtCell(r.ttfb_avg_ms, 1)}</td><td class="num">${fmtCell(r.ttfb_p99_ms, 1)}</td><td class="num">${fmtCell(r.ttfb_worst_ms, 1)}</td></tr>`).join('')
+  return `<table><thead><tr><th scope="col">${esc(t('perf.objectSize'))}</th>${h(metricShort('throughput'), 'MiB/s')}${h(metricShort('objps'), 'obj/s')}${h(metricShort('avg_ms'), 'ms')}${h('P50', 'ms')}${h('P90', 'ms')}${h('P99', 'ms')}${h(metricShort('ttfb_avg_ms'), 'ms')}${h(metricShort('ttfb_p99_ms'), 'ms')}${h(metricShort('ttfb_worst_ms'), 'ms')}</tr></thead><tbody>${
+    rows.map(r => `<tr><td class="size">${ltr(sizeText(r.size))}</td><td class="num">${fmtCell(r.throughput_mib, 2)}</td><td class="num">${fmtCell(r.obj_per_sec, 2)}</td><td class="num">${fmtCell(r.avg_ms, 1)}</td><td class="num">${fmtCell(r.p50_ms, 1)}</td><td class="num">${fmtCell(r.p90_ms, 1)}</td><td class="num">${fmtCell(r.p99_ms, 1)}</td><td class="num">${fmtCell(r.ttfb_avg_ms, 1)}</td><td class="num">${fmtCell(r.ttfb_p99_ms, 1)}</td><td class="num">${fmtCell(r.ttfb_worst_ms, 1)}</td></tr>`).join('')
   }</tbody></table>`;
 }
 
 function renderSetup(report) {
-  const item = (label, value, cls = '') => `<div class="${cls}"><dt>${label}</dt><dd>${value}</dd></div>`;
+  const item = (labelKey, value, cls = '') => `<div class="${cls}"><dt>${esc(t(`perf.setupFields.${labelKey}`))}</dt><dd>${value}</dd></div>`;
   const run = safeGithub(report.run_url);
-  const runHtml = run ? `<a href="${esc(run)}">${esc(run.replace('https://github.com/', ''))}</a>` : '<span class="dim">Not recorded</span>';
-  const src = `<a href="${sourceUrl(report)}">reports/${esc(report.id)}.md</a>`;
+  const runHtml = run ? `<a href="${esc(run)}" target="_blank" rel="noopener noreferrer">${esc(run.replace('https://github.com/', ''))}</a>` : `<span class="dim">${esc(t('perf.notRecorded'))}</span>`;
+  const src = `<a href="${sourceUrl(report)}" target="_blank" rel="noopener noreferrer">reports/${esc(report.id)}.md</a>`;
   const conc = report.config?.concurrency;
   const dur = report.config?.duration;
   let html;
   if (report.environment) {
-    $('setup-note').textContent = 'As recorded in the report.';
+    $('setup-note').textContent = t('perf.setupRecorded');
     html = [
-      item('Date', esc(isDate(report.date) ? report.date : '—')),
-      item('Concurrency', conc ? String(conc) : '<span class="dim">Not recorded</span>'),
-      dur ? item('Duration per round', esc(dur)) : '',
-      item('Source', src, dur ? '' : 'wide'),
-      report.software ? item('Software under test', esc(report.software), 'wide') : '',
-      item('Benchmark tool', esc(report.tool || 'warp'), 'wide'),
-      report.method ? item('Method', esc(report.method), 'full') : '',
-      item('Environment', esc(report.environment), 'full'),
-      run ? item('Workflow run', runHtml, 'full') : '',
+      item('date', esc(isDate(report.date) ? report.date : '—')),
+      item('concurrency', conc ? String(conc) : `<span class="dim">${esc(t('perf.notRecorded'))}</span>`),
+      dur ? item('duration', esc(dur)) : '',
+      item('source', src, dur ? '' : 'wide'),
+      report.software ? item('software', esc(report.software), 'wide') : '',
+      item('tool', esc(report.tool || 'warp'), 'wide'),
+      report.method ? item('method', esc(report.method), 'full') : '',
+      item('environment', esc(report.environment), 'full'),
+      run ? item('workflow', runHtml, 'full') : '',
     ];
   } else {
-    $('setup-note').textContent = 'This report does not record its own environment. The values below are the standard nightly setup; concurrency and duration come from the report when it states them.';
+    $('setup-note').textContent = t('perf.setupStandard');
     html = [
-      item('Topology', STANDARD_SETUP.topology),
-      item('Disk', STANDARD_SETUP.disk),
-      item('Node', STANDARD_SETUP.node),
-      item('EC configuration', STANDARD_SETUP.ec),
-      item('Method', esc(report.method || STANDARD_SETUP.method)),
-      item('Tool', esc(report.tool || STANDARD_SETUP.tool)),
-      item('Concurrency', String(conc || STANDARD_SETUP.concurrency)),
-      item('Duration per round', esc(dur || STANDARD_SETUP.duration)),
-      item('Date', esc(isDate(report.date) ? report.date : '—')),
-      item('Source', src),
-      item('Workflow run', runHtml, 'wide'),
+      item('topology', esc(t('perf.stdTopology'))),
+      item('disk', STANDARD_SETUP.disk),
+      item('node', esc(t('perf.stdNode'))),
+      item('ec', esc(t('perf.stdEc'))),
+      item('method', esc(report.method || STANDARD_SETUP.method)),
+      item('tool', esc(report.tool || STANDARD_SETUP.tool)),
+      item('concurrency', String(conc || STANDARD_SETUP.concurrency)),
+      item('duration', esc(dur || STANDARD_SETUP.duration)),
+      item('date', esc(isDate(report.date) ? report.date : '—')),
+      item('source', src),
+      item('workflow', runHtml, 'wide'),
     ];
   }
   $('report-setup').innerHTML = html.join('');
@@ -1138,195 +1777,17 @@ function renderVersion(report) {
     : `<span class="out">${esc(l)}</span>`)).join('\n');
   const btn = $('version-copy');
   btn.dataset.copied = 'false';
-  btn.querySelector('.code-copy-label').textContent = 'Copy';
+  btn.querySelector('.code-copy-label').textContent = t('perf.copy');
 }
 
-function renderPdfExportControls() {
-  const reportIds = new Set(reports.map(report => report.id));
-  if (!reportIds.has(state.pdfReportId)) state.pdfReportId = state.id;
-  const report = reports.find(item => item.id === state.pdfReportId);
-  if (!report) return;
-
-  if (!reportIds.has(state.pdfBaselineId) || state.pdfBaselineId === report.id) {
-    const minio = reportsOf('minio').find(item => item.id !== report.id);
-    const other = reports.slice().reverse().find(item => item.id !== report.id);
-    state.pdfBaselineId = (minio || other)?.id || null;
-  }
-  if (!state.pdfOperation || !rowsOf(report, state.pdfOperation).length) {
-    state.pdfOperation = rowsOf(report, state.op.report).length
-      ? state.op.report
-      : OPS.find(op => rowsOf(report, op).length) || 'get';
-  }
-
-  $('pdf-report-select').innerHTML = compareOptions(false);
-  $('pdf-baseline-select').innerHTML = compareOptions(true);
-  $('pdf-report-select').value = report.id;
-  $('pdf-baseline-select').value = state.pdfBaselineId || '';
-  $('pdf-baseline-select').querySelectorAll('option').forEach(option => {
-    option.disabled = option.value === report.id;
-  });
-  $('pdf-operation-select').value = state.pdfOperation;
-  $('pdf-operation-select').querySelectorAll('option').forEach(option => {
-    option.disabled = !rowsOf(report, option.value).length;
-  });
-}
-
-function pdfSetup(report) {
-  const item = (label, value, cls = '') => `<div class="${cls}"><dt>${label}</dt><dd>${value}</dd></div>`;
-  const date = isDate(report.date) ? report.date : '—';
-  const conc = report.config?.concurrency;
-  const duration = report.config?.duration;
-  const source = `reports/${esc(report.id)}.md`;
-  const fields = report.environment
-    ? [
-      item('Date', esc(date)),
-      item('Concurrency', conc ? esc(conc) : 'Not recorded'),
-      item('Duration per round', duration ? esc(duration) : 'Not recorded'),
-      item('Benchmark tool', esc(report.tool || 'warp')),
-      report.software ? item('Software under test', esc(report.software), 'wide') : '',
-      report.method ? item('Method', esc(report.method), 'full') : '',
-      item('Environment', esc(report.environment), 'full'),
-      item('Source', esc(source), 'full'),
-    ]
-    : [
-      item('Topology', esc(STANDARD_SETUP.topology)),
-      item('Disk', esc(STANDARD_SETUP.disk)),
-      item('Node', esc(STANDARD_SETUP.node)),
-      item('EC configuration', esc(STANDARD_SETUP.ec)),
-      item('Method', esc(report.method || STANDARD_SETUP.method), 'wide'),
-      item('Benchmark tool', esc(report.tool || STANDARD_SETUP.tool)),
-      item('Concurrency', esc(conc || STANDARD_SETUP.concurrency)),
-      item('Duration per round', esc(duration || STANDARD_SETUP.duration)),
-      item('Date', esc(date)),
-      item('Source', esc(source), 'wide'),
-    ];
-  return `<dl class="spec pdf-spec">${fields.join('')}</dl>`;
-}
-
-function pdfVersion(report, label) {
-  return `<section class="pdf-section">
-    <h3>${esc(label)} · ${esc(shortLabel(report))}</h3>
-    ${report.version
-      ? `<pre class="pdf-version">${esc(report.version)}</pre>`
-      : '<p class="empty-line">Version information was not recorded for this report.</p>'}
-  </section>`;
-}
-
-async function exportPdf() {
-  const report = reports.find(item => item.id === state.pdfReportId);
-  if (!report) return;
-  const baseline = reports.find(item => item.id === state.pdfBaselineId) || null;
-  const op = state.pdfOperation;
-  const series = [report, baseline].filter(Boolean);
-  const sizes = unionSizes(...series.map(item => rowsOf(item, op)));
-  const t = theme();
-  const reportColor = report.kind === 'minio' ? t.minio : t.brand;
-  const baselineColor = baseline?.kind === 'minio' ? t.ref : t.neutralA;
-  const datasets = [
-    barSet(shortLabel(report), sizes.map(size => valueAt(report, op, size, 'throughput')), reportColor),
-    ...(baseline ? [barSet(shortLabel(baseline), sizes.map(size => valueAt(baseline, op, size, 'throughput')), baselineColor)] : []),
-  ];
-  const chartSource = series.map((item, index) =>
-    `${index === 0 ? 'Report' : 'Baseline'} · ${sourceLine([item]).replace(/^Source · /, '')}`,
-  ).join('<br>');
-  const legendItems = [
-    { label: `Report · ${shortLabel(report)}`, color: reportColor },
-    ...(baseline ? [{ label: `Baseline · ${shortLabel(baseline)}`, color: baselineColor }] : []),
-  ];
-  const stamp = baseline ? `${shortLabel(report)} vs ${shortLabel(baseline)}` : shortLabel(report);
-  const title = `${stamp} · ${op.toUpperCase()} benchmark report · RustFS performance`;
-  state.pdfPreviousTitle = document.title;
-  document.title = title;
-
-  $('pdf-export-content').innerHTML = `
-    <header class="page-head">
-      <p class="eyebrow">RustFS performance · Benchmark report · ${esc(op.toUpperCase())}</p>
-      <h1>${headline(stamp)}</h1>
-      <p class="lede">Generated ${new Date().toISOString().slice(0, 10)}. The baseline is shown separately; test environments may differ.</p>
-    </header>
-    <section class="pdf-section">
-      <h2 class="block-title">1. Test environment</h2>
-      <div class="pdf-report-pair">
-        <section><h3>Report · ${esc(shortLabel(report))}</h3>${pdfSetup(report)}</section>
-        ${baseline ? `<section><h3>Baseline · ${esc(shortLabel(baseline))}</h3>${pdfSetup(baseline)}</section>` : ''}
-      </div>
-    </section>
-    <section class="pdf-section">
-      <h2 class="block-title">2. Software version information</h2>
-      <div class="pdf-report-pair">
-        ${pdfVersion(report, report.kind === 'minio' ? 'MinIO version information' : 'RustFS version information')}
-        ${baseline ? pdfVersion(baseline, baseline.kind === 'minio' ? 'MinIO version information' : 'RustFS version information') : ''}
-      </div>
-    </section>
-    <section class="pdf-section">
-      <h2 class="block-title">3. Data comparison</h2>
-      <figure class="panel pdf-chart-panel">
-        <div class="panel-head">
-          <div><p class="panel-eyebrow">${esc(op.toUpperCase())} · Throughput · MiB/s</p><h3 class="panel-title">Throughput by object size</h3></div>
-          <ul class="legend" aria-label="Chart series">${legendHtml(legendItems)}</ul>
-        </div>
-        ${sizes.length ? `<div class="chart-frame pdf-chart-frame"><canvas id="pdf-chart" role="img" aria-label="${esc(op.toUpperCase())} throughput comparison by object size"></canvas></div>` : '<p class="table-empty">No data is recorded for this operation.</p>'}
-        <figcaption class="source">${chartSource}</figcaption>
-      </figure>
-      <div class="table-wrap pdf-table-wrap">${
-        baseline
-          ? compareTable(sizes, report, baseline, null, op)
-          : reportTable(rowsOf(report, op), op)
-      }</div>
-    </section>`;
-
-  $('pdf-export').hidden = false;
-  document.body.classList.add('pdf-exporting');
-  window.scrollTo(0, 0);
-  await document.fonts?.ready;
-  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-
-  if (sizes.length) {
-    makeChart('pdf-chart', {
-      type: 'bar',
-      data: { labels: sizes, datasets },
-      options: chartOptions({ unit: 'MiB/s', labels: true, digits: 2 }),
-      plugins: [valueLabels],
-    });
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  }
-}
-
-function closePdfExport() {
-  if (!document.body.classList.contains('pdf-exporting')) return;
-  charts['pdf-chart']?.destroy();
-  delete charts['pdf-chart'];
-  document.body.classList.remove('pdf-exporting');
-  $('pdf-export').hidden = true;
-  if (state.pdfPreviousTitle) document.title = state.pdfPreviousTitle;
-  state.pdfPreviousTitle = null;
-}
-
-async function copyVersion() {
-  const report = reports.find(r => r.id === state.id);
-  if (!report?.version) return;
-  const btn = $('version-copy');
-  const label = btn.querySelector('.code-copy-label');
-  // The $ prompt is never copied.
-  const text = report.version.split('\n').map(l => l.replace(/^\$ /, '')).join('\n');
-  try {
-    await navigator.clipboard.writeText(text);
-    btn.dataset.copied = 'true';
-    label.textContent = 'Copied';
-  } catch {
-    label.textContent = 'Copy failed';
-  }
-  clearTimeout(copyVersion.t);
-  copyVersion.t = setTimeout(() => { btn.dataset.copied = 'false'; label.textContent = 'Copy'; }, 1600);
-}
-
-/* ---------------- Compare view ---------------- */
+/* ---------------- Compare Sub-view ---------------- */
 
 function compareOptions(includeNone) {
-  const groups = KINDS.map(k => [k.long, reportsOf(k.id).slice().reverse()]);
-  return (includeNone ? '<option value="">None</option>' : '') + groups.map(([label, list]) => (list.length
-    ? `<optgroup label="${esc(label)}">${list.map(r => `<option value="${esc(r.id)}">${esc(shortLabel(r))}</option>`).join('')}</optgroup>`
-    : '')).join('');
+  const groups = ['nightly', 'snapshot', 'minio'].map(k => [kindLabel(k, true), reportsOf(k).slice().reverse()]);
+  return (includeNone ? `<option value="">${esc(t('pdf.noneOption'))}</option>` : '')
+    + groups.map(([label, list]) => (list.length
+      ? `<optgroup label="${esc(label)}">${list.map(r => `<option value="${esc(r.id)}">${esc(shortLabel(r))}</option>`).join('')}</optgroup>`
+      : '')).join('');
 }
 
 function pickCompareDefaults() {
@@ -1358,12 +1819,10 @@ function renderCompare() {
     $('compare-b').innerHTML = compareOptions(false);
     $('compare-ref').innerHTML = compareOptions(true);
     empty.innerHTML = emptyState({
-      title: 'Compare needs two reports',
-      text: only
-        ? `One report is published so far: ${esc(shortLabel(only))}. A second run, such as a RustFS nightly build, unlocks the side-by-side view.`
-        : 'No reports are published yet. Add Markdown files under reports/ and run the build.',
-      href: only ? `#report?kind=${only.kind}&id=${encodeURIComponent(only.id)}` : null,
-      action: 'Open the report',
+      title: t('perf.compareEmptyTitle'),
+      text: only ? esc(t('perf.compareEmptyOne', { name: shortLabel(only) })) : esc(t('perf.compareEmptyNone')),
+      href: only ? `#performance?mode=report&kind=${only.kind}&id=${encodeURIComponent(only.id)}` : null,
+      action: t('perf.openReport'),
     });
     return;
   }
@@ -1388,7 +1847,6 @@ function renderCompare() {
   const op = state.op.compare;
   const OP = op.toUpperCase();
 
-  // MIXED runs record averages only, so P50 and P99 are unavailable there.
   const latencyOk = op !== 'mixed';
   $('compare-metrics').querySelectorAll('button').forEach(btn => {
     btn.disabled = !latencyOk && /^p\d/.test(btn.dataset.metric);
@@ -1397,22 +1855,20 @@ function renderCompare() {
   setRadios('compare-metrics', 'metric', state.metric);
   const m = METRICS[state.metric];
 
-  // Colours: the reference series is red. The newer RustFS run is Signal Blue, the older one a strong neutral.
-  // A MinIO report used as A or B keeps Teal.
-  const t = theme();
+  const th = theme();
   const colors = new Map();
   let blueUsed = false;
   [b, a, ref].forEach(r => {
     if (!r || colors.has(r)) return;
-    if (ref && r === ref) colors.set(r, t.ref);
-    else if (r.kind === 'minio') colors.set(r, t.minio);
-    else if (!blueUsed) { colors.set(r, t.brand); blueUsed = true; } else colors.set(r, t.neutralA);
+    if (ref && r === ref) colors.set(r, th.ref);
+    else if (r.kind === 'minio') colors.set(r, th.minio);
+    else if (!blueUsed) { colors.set(r, th.brand); blueUsed = true; } else colors.set(r, th.neutralA);
   });
   const key = r => colors.get(r);
-  document.querySelector('#view-compare .key-a').style.background = key(a);
-  document.querySelector('#view-compare .key-b').style.background = key(b);
-  document.querySelector('#view-compare .key-ref').style.background = ref ? key(ref) : 'transparent';
-  document.querySelector('#view-compare .key-ref').style.outline = ref ? '' : `1px solid ${t.axis}`;
+  document.querySelector('#perf-view-compare .key-a').style.background = key(a);
+  document.querySelector('#perf-view-compare .key-b').style.background = key(b);
+  document.querySelector('#perf-view-compare .key-ref').style.background = ref ? key(ref) : 'transparent';
+  document.querySelector('#perf-view-compare .key-ref').style.outline = ref ? '' : `1px solid ${th.axis}`;
 
   const sizes = unionSizes(...series.map(r => rowsOf(r, op)));
   const shared = sizes.filter(s => rowAt(a, op, s) && rowAt(b, op, s));
@@ -1422,16 +1878,15 @@ function renderCompare() {
   const d = pct(va, vb);
   const info = deltaInfo(d, m.higher);
 
-  // Finding
   let finding;
-  if (a === b) finding = 'Report A and report B are the same run. Pick two different runs.';
-  else if (d == null) finding = `${OP} ${m.name} for ${shortLabel(b)} and ${shortLabel(a)}`;
-  else if (Math.abs(d) <= 1) finding = `At ${sizeText(hs)}, ${OP} ${m.name} of ${shortLabel(b)} is within 1% of ${shortLabel(a)}`;
-  else finding = `At ${sizeText(hs)}, ${OP} ${m.name} of ${shortLabel(b)} is ${fmt(Math.abs(d), 1)}% ${d > 0 ? 'higher' : 'lower'} than ${shortLabel(a)}`;
+  if (a === b) finding = t('perf.sameRun');
+  else if (d == null) finding = t('perf.compareNoDelta', { op: OP, metric: metricName(state.metric), b: shortLabel(b), a: shortLabel(a) });
+  else if (Math.abs(d) <= 1) finding = t('perf.compareFlat', { size: sizeText(hs), op: OP, metric: metricName(state.metric), b: shortLabel(b), a: shortLabel(a) });
+  else finding = t('perf.compareDiff', { size: sizeText(hs), op: OP, metric: metricName(state.metric), b: shortLabel(b), pct: fmt(Math.abs(d), 1), dir: d > 0 ? t('perf.higher') : t('perf.lower'), a: shortLabel(a) });
+
   $('compare-finding').innerHTML = headline(finding);
   $('compare-eyebrow').innerHTML = lbl(`${OP} · ${m.unit}`);
-  $('compare-meta').textContent = `B relative to A, matched by object size on one zero-based scale.${ref ? ` ${shortLabel(ref)} is drawn in red as a reference.` : ''} Each report keeps its own environment; check the setup of each before reading a gap as a regression.`;
-  document.title = `${seriesLegend(a, 'A')} vs ${seriesLegend(b, 'B')} · Compare · RustFS performance`;
+  $('compare-meta').textContent = `${t('perf.compareMeta')}${ref ? ` ${t('perf.compareMetaRef', { ref: shortLabel(ref) })}` : ''} ${t('perf.compareMetaEnv')}`;
 
   renderOpTabs('compare-ops', 'compare', counts);
 
@@ -1439,19 +1894,18 @@ function renderCompare() {
   const tiles = [
     tile({ label: seriesLegend(a, 'A'), key: key(a), value: fmtAuto(va), unit: m.unit, missing: va == null, foot: `${OP}${sep}${esc(sizeText(hs || '—'))}` }),
     tile({ label: seriesLegend(b, 'B'), key: key(b), value: fmtAuto(vb), unit: m.unit, missing: vb == null, foot: `${OP}${sep}${esc(sizeText(hs || '—'))}` }),
-    tile({ label: 'Change · B vs A', value: `<span class="${info.cls}">${info.text}</span>`, missing: d == null, foot: info.word ? `${m.higher ? 'Higher' : 'Lower'} is better${sep}${info.word}` : 'Needs both values' }),
+    tile({ label: t('perf.changeBvsA'), value: `<span class="${info.cls}">${info.text}</span>`, missing: d == null, foot: info.word ? `${m.higher ? t('perf.higherBetter') : t('perf.lowerBetter')}${sep}${info.word}` : t('perf.needsBoth') }),
   ];
   if (ref) {
     const vr = valueAt(ref, op, hs, state.metric);
-    tiles.push(tile({ label: `Ref · ${shortLabel(ref)}`, key: key(ref), value: fmtAuto(vr), unit: m.unit, missing: vr == null, foot: `${OP}${sep}${esc(sizeText(hs || '—'))}` }));
+    tiles.push(tile({ label: `${t('perf.refPrefix')} · ${shortLabel(ref)}`, key: key(ref), value: fmtAuto(vr), unit: m.unit, missing: vr == null, foot: `${OP}${sep}${esc(sizeText(hs || '—'))}` }));
   } else {
-    tiles.push(tile({ label: 'Object sizes', value: String(shared.length), unit: `of ${sizes.length}`, foot: 'Measured in both A and B' }));
+    tiles.push(tile({ label: t('perf.objectSizes'), value: String(shared.length), unit: t('perf.ofN', { n: sizes.length }), foot: t('perf.measuredBoth') }));
   }
   $('compare-tiles').innerHTML = tiles.join('');
 
-  // Main chart
-  const title = `${OP} ${m.name} by object size`;
-  $('compare-eyebrow-2').innerHTML = lbl(`${m.name} · ${m.unit}`);
+  const title = t('perf.bySizeChart', { op: OP, metric: metricName(state.metric) });
+  $('compare-eyebrow-2').innerHTML = lbl(`${metricName(state.metric)} · ${m.unit}`);
   $('compare-title').textContent = title;
   $('compare-legend').innerHTML = legendHtml([
     { label: seriesLegend(a, 'A'), color: key(a) },
@@ -1467,12 +1921,10 @@ function renderCompare() {
     options: chartOptions({ unit: m.unit, labels: true, digits: m.digits, full: true }),
     plugins: [valueLabels],
   });
-  main.canvas.setAttribute('aria-label', `${finding}. Values are listed in the table below.`);
+  main.canvas.setAttribute('aria-label', `${finding}. ${t('perf.chartAriaSuffix')}`);
 
-  // Latency companion chart
   const latId = op === 'mixed' ? 'put_avg_ms' : state.metric === 'p99_ms' ? 'p50_ms' : 'p99_ms';
-  const lm = METRICS[latId];
-  const latTitle = `${op === 'mixed' ? 'MIXED' : OP} ${lm.name} by object size`;
+  const latTitle = t('perf.bySizeChart', { op: op === 'mixed' ? 'MIXED' : OP, metric: metricName(latId) });
   $('compare-latency-title').textContent = latTitle;
   $('compare-latency-source').innerHTML = sourceLine(series);
   sizePlot('compare-latency-chart', sizes.length, series.length);
@@ -1482,27 +1934,26 @@ function renderCompare() {
     options: chartOptions({ unit: 'ms', labels: true, digits: 1, full: true }),
     plugins: [valueLabels],
   });
-  lat.canvas.setAttribute('aria-label', `${latTitle}. Values are listed in the table below.`);
+  lat.canvas.setAttribute('aria-label', `${latTitle}. ${t('perf.chartAriaSuffix')}`);
 
   $('compare-table').innerHTML = compareTable(sizes, a, b, ref, op);
 }
 
 function compareTable(sizes, a, b, ref, op) {
   const ids = op === 'mixed' ? ['throughput', 'objps', 'get_avg_ms', 'put_avg_ms'] : ['throughput', 'objps', 'p50_ms', 'p99_ms'];
-  // The selected metric leads.
   const ordered = ids.includes(state.metric) ? [state.metric, ...ids.filter(i => i !== state.metric)] : ids;
   const span = ref ? 4 : 3;
-  const top = [`<th rowspan="2" scope="col">Object size</th>`].concat(ordered.map(id => {
+  const top = [`<th rowspan="2" scope="col">${esc(t('perf.objectSize'))}</th>`].concat(ordered.map(id => {
     const m = METRICS[id];
-    return `<th colspan="${span}" class="group-start" scope="colgroup">${esc(m.short === 'MiB/s' ? 'Throughput' : m.short === 'obj/s' ? 'Objects' : m.short)} <span class="sub" style="display:inline">${m.unit}</span></th>`;
+    return `<th colspan="${span}" class="group-start" scope="colgroup">${esc(metricShort(id))} <span class="sub" style="display:inline">${m.unit}</span></th>`;
   }));
   const sub = [];
   ordered.forEach(() => {
-    sub.push(`<th class="num group-start" scope="col">${columnHead('A', a)}</th><th class="num" scope="col">${columnHead('B', b)}</th><th class="num" scope="col">Change</th>`);
-    if (ref) sub.push('<th class="num" scope="col">Ref</th>');
+    sub.push(`<th class="num group-start" scope="col">${columnHead('A', a)}</th><th class="num" scope="col">${columnHead('B', b)}</th><th class="num" scope="col">${esc(t('perf.changeCol'))}</th>`);
+    if (ref) sub.push(`<th class="num" scope="col">${esc(t('perf.refCol'))}</th>`);
   });
   const body = sizes.map(size => {
-    const cells = [`<td class="size">${esc(sizeText(size))}</td>`];
+    const cells = [`<td class="size">${ltr(sizeText(size))}</td>`];
     ordered.forEach(id => {
       const m = METRICS[id];
       const va = valueAt(a, op, size, id);
@@ -1516,7 +1967,7 @@ function compareTable(sizes, a, b, ref, op) {
   return `<table><thead><tr class="group">${top.join('')}</tr><tr>${sub.join('')}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
-/* ---------------- Trends view ---------------- */
+/* ---------------- Trends Sub-view ---------------- */
 
 function renderTrends() {
   const series = nightlies();
@@ -1527,14 +1978,14 @@ function renderTrends() {
   if (!series.length) {
     body.hidden = true;
     empty.hidden = false;
-    $('trend-metric').innerHTML = '<option>Throughput</option>';
+    $('trend-metric').innerHTML = `<option>${esc(metricShort('throughput'))}</option>`;
     $('trend-size').innerHTML = '<option>1 MiB</option>';
     const latest = reports[reports.length - 1];
     empty.innerHTML = emptyState({
-      title: 'No nightly runs published yet',
-      text: 'Trend points come from dated nightly reports, <code>reports/YYYY-MM-DD.md</code>. Each night adds one point per object size once the nightly workflow uploads here.',
-      href: latest ? `#report?kind=${latest.kind}&id=${encodeURIComponent(latest.id)}` : null,
-      action: 'Open the latest report',
+      title: t('perf.trendEmptyTitle'),
+      text: esc(t('perf.trendEmptyText')),
+      href: latest ? `#performance?mode=report&kind=${latest.kind}&id=${encodeURIComponent(latest.id)}` : null,
+      action: t('perf.openLatest'),
     });
     return;
   }
@@ -1551,7 +2002,7 @@ function renderTrends() {
   if (!allowed.includes(state.tMetric)) state.tMetric = 'throughput';
   $('trend-metric').innerHTML = allowed.map(id => {
     const m = METRICS[id];
-    return `<option value="${id}">${esc(cap(m.name))} (${m.unit})</option>`;
+    return `<option value="${id}">${esc(cap(metricName(id)))} (${m.unit})</option>`;
   }).join('');
   $('trend-metric').value = state.tMetric;
 
@@ -1564,7 +2015,6 @@ function renderTrends() {
   const size = state.tSize;
   const values = series.map(r => valueAt(r, op, size, state.tMetric));
   const points = series.map((r, i) => ({ r, v: values[i] })).filter(p => p.v != null);
-  // One slot per calendar day, so a night without a report is a real gap in the line.
   const days = calendar(series[0].date, series[series.length - 1].date);
   const byDay = new Map(series.map((r, i) => [r.date, values[i]]));
   const dayValues = days.map(d => (byDay.has(d) ? byDay.get(d) : null));
@@ -1572,15 +2022,17 @@ function renderTrends() {
   const prev = points[points.length - 2];
   const d = last && prev ? pct(prev.v, last.v) : null;
   const info = deltaInfo(d, m.higher);
-  const subject = `${OP} ${m.name} at ${sizeText(size)}`;
+  const subject = opMetricSizedStr(op, state.tMetric, size);
 
   let finding;
-  if (!last) finding = `No nightly ${OP} points at ${sizeText(size)} for this metric`;
-  else if (!prev) finding = `${subject}: ${fmtAuto(last.v)} ${m.unit} on ${shortLabel(last.r)}, the only nightly point so far`;
-  else if (Math.abs(d) <= 1) finding = `${subject} holds at ${fmtAuto(last.v)} ${m.unit} on ${shortLabel(last.r)}, within 1% of the previous night`;
-  else finding = `${subject} is ${fmtAuto(last.v)} ${m.unit} on ${shortLabel(last.r)}, ${fmt(Math.abs(d), 1)}% ${d > 0 ? 'higher' : 'lower'} than the previous night`;
+  if (!last) finding = t('perf.trendNoPoints', { op: OP, size: sizeText(size) });
+  else if (!prev) finding = t('perf.trendSingle', { subject, val: fmtAuto(last.v), unit: m.unit, date: shortLabel(last.r) });
+  else if (Math.abs(d) <= 1) finding = t('perf.trendFlat', { subject, val: fmtAuto(last.v), unit: m.unit, date: shortLabel(last.r) });
+  else finding = t('perf.trendDiff', { subject, val: fmtAuto(last.v), unit: m.unit, date: shortLabel(last.r), pct: fmt(Math.abs(d), 1), dir: d > 0 ? t('perf.higher') : t('perf.lower') });
+
   $('trend-finding').innerHTML = headline(finding);
-  $('trend-eyebrow').innerHTML = lbl(`${OP} · ${sizeText(size)} · ${series.length} ${series.length === 1 ? 'night' : 'nights'}`);
+  const nightLabel = series.length === 1 ? t('perf.nightSingle', { n: 1 }) : t('perf.nightPlural', { n: series.length });
+  $('trend-eyebrow').innerHTML = lbl(`${OP} · ${sizeText(size)} · ${nightLabel}`);
 
   renderOpTabs('trend-ops', 'trends', counts);
 
@@ -1588,33 +2040,625 @@ function renderTrends() {
   const lo = points.reduce((x, p) => (!x || p.v < x.v ? p : x), null);
   const hi = points.reduce((x, p) => (!x || p.v > x.v ? p : x), null);
   $('trend-tiles').innerHTML = [
-    tile({ label: 'Latest', value: fmtAuto(last?.v), unit: m.unit, missing: !last, foot: last ? shortLabel(last.r) : 'No data' }),
-    tile({ label: 'Vs previous night', value: `<span class="${info.cls}">${info.text}</span>`, missing: d == null, foot: prev ? `${shortLabel(prev.r)}${sep}${fmtAuto(prev.v)} ${m.unit}` : 'Needs two nights' }),
-    tile({ label: 'Lowest', value: fmtAuto(lo?.v), unit: m.unit, missing: !lo, foot: lo ? shortLabel(lo.r) : 'No data' }),
-    tile({ label: 'Highest', value: fmtAuto(hi?.v), unit: m.unit, missing: !hi, foot: hi ? shortLabel(hi.r) : 'No data' }),
+    tile({ label: t('perf.tileLatest'), value: fmtAuto(last?.v), unit: m.unit, missing: !last, foot: last ? shortLabel(last.r) : t('perf.noData') }),
+    tile({ label: t('perf.tileVsPrev'), value: `<span class="${info.cls}">${info.text}</span>`, missing: d == null, foot: prev ? `${shortLabel(prev.r)}${sep}${fmtAuto(prev.v)} ${m.unit}` : t('perf.needsTwoNights') }),
+    tile({ label: t('perf.tileLowest'), value: fmtAuto(lo?.v), unit: m.unit, missing: !lo, foot: lo ? shortLabel(lo.r) : t('perf.noData') }),
+    tile({ label: t('perf.tileHighest'), value: fmtAuto(hi?.v), unit: m.unit, missing: !hi, foot: hi ? shortLabel(hi.r) : t('perf.noData') }),
   ].join('');
 
-  const title = `${subject} per nightly run`;
-  $('trend-panel-eyebrow').innerHTML = lbl(`${m.name} · ${m.unit}`);
+  const title = t('perf.perNightlyRun', { subject });
+  $('trend-panel-eyebrow').innerHTML = lbl(`${metricName(state.tMetric)} · ${m.unit}`);
   $('trend-title').textContent = title;
   const first = series[0];
   const missingNights = days.length - series.length;
-  $('trend-source').innerHTML = `Source · ${missingNights > 0 ? `${missingNights} ${missingNights === 1 ? 'night' : 'nights'} without a report · ` : ''}${series.length} nightly ${series.length === 1 ? 'report' : 'reports'} · <span class="nowrap">${shortLabel(first)} to ${shortLabel(series[series.length - 1])}</span> · <a href="${REPO}/tree/main/reports">reports/</a>`;
-  const t = theme();
+  $('trend-source').innerHTML = `${esc(t('perf.sourcePrefix'))} · ${missingNights > 0 ? `${esc(t('perf.missingNightsSource', { n: missingNights }))} · ` : ''}${esc(t('perf.nightlyReportsCount', { n: series.length }))} · <span class="nowrap">${esc(t('perf.toDate', { from: shortLabel(first), to: shortLabel(series[series.length - 1]) }))}</span> · <a href="${REPO}/tree/main/reports" target="_blank" rel="noopener noreferrer">reports/</a>`;
+
+  const th = theme();
   const chart = makeChart('trend-chart', {
     type: 'line',
-    data: { labels: days, datasets: [lineSet(m.short, dayValues, t.brand, { emphasizeLast: true })] },
+    data: { labels: days, datasets: [lineSet(m.short, dayValues, th.brand, { emphasizeLast: true })] },
     options: chartOptions({ unit: m.unit, xDates: true, digits: m.digits }),
   });
-  chart.canvas.setAttribute('aria-label', `${finding}. Values are listed in the table below.`);
+  chart.canvas.setAttribute('aria-label', `${finding}. ${t('perf.chartAriaSuffix')}`);
 
   const rowsHtml = series.map((r, i) => {
     const v = values[i];
-    let p = null;
-    for (let j = i - 1; j >= 0; j--) { if (values[j] != null) { p = values[j]; break; } }
-    const di = deltaInfo(pct(p, v), m.higher);
+    let pVal = null;
+    for (let j = i - 1; j >= 0; j--) { if (values[j] != null) { pVal = values[j]; break; } }
+    const di = deltaInfo(pct(pVal, v), m.higher);
     const run = safeGithub(r.run_url);
-    return `<tr><td><a href="#report?kind=nightly&id=${encodeURIComponent(r.id)}&op=${op}">${esc(shortLabel(r))}</a></td><td class="num">${fmtCell(v, m.digits)}</td><td class="num ${di.cls}">${di.text}</td><td>${run ? `<a href="${esc(run)}">Run</a>` : '<span class="dim">—</span>'}</td></tr>`;
+    return `<tr><td><a href="#performance?mode=report&kind=nightly&id=${encodeURIComponent(r.id)}&op=${op}">${esc(shortLabel(r))}</a></td><td class="num">${fmtCell(v, m.digits)}</td><td class="num ${di.cls}">${di.text}</td><td>${run ? `<a href="${esc(run)}" target="_blank" rel="noopener noreferrer">${esc(t('perf.runLink'))}</a>` : '<span class="dim">—</span>'}</td></tr>`;
   }).reverse().join('');
-  $('trend-table').innerHTML = `<table><thead><tr><th scope="col">Date</th><th class="num" scope="col">${esc(cap(m.name))}<span class="sub">${m.unit}</span></th><th class="num" scope="col">Vs previous</th><th scope="col">Workflow</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
+  $('trend-table').innerHTML = `<table><thead><tr><th scope="col">${esc(t('perf.dateCol'))}</th><th class="num" scope="col">${esc(cap(metricName(state.tMetric)))}<span class="sub">${m.unit}</span></th><th class="num" scope="col">${esc(t('perf.vsPrevCol'))}</th><th scope="col">${esc(t('perf.workflowCol'))}</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
+}
+
+/* ---------------- Tab 3: S3 Chaos (DST + Kubernetes S3Chaos) ---------------- */
+
+function renderS3Chaos() {
+  setRadios('chaos-mode', 'track', state.chaosTrack);
+  const isDst = state.chaosTrack === 'dst';
+  $('chaos-track-dst').hidden = !isDst;
+  $('chaos-track-k8s').hidden = isDst;
+  $('chaos-date-field').hidden = !isDst;
+
+  const repoLink = $('chaos-repo-link');
+  repoLink.href = isDst ? 'https://github.com/rustfs/dst' : 'https://github.com/rustfs/s3chaos';
+  $('chaos-repo-label').textContent = isDst ? t('chaos.dstRepoLink') : t('chaos.k8sRepoLink');
+
+  if (isDst) {
+    $('dst-eyebrow').textContent = t('chaos.dstEyebrow');
+    $('dst-title').textContent = t('chaos.dstTitle');
+    $('dst-lede').textContent = t('chaos.dstLede');
+
+    const list = testResults.filter(r => r.category === 'dst').slice().sort((a, b) => b.date.localeCompare(a.date));
+    const sel = $('dst-date');
+    sel.innerHTML = list.length
+      ? list.map(r => `<option value="${esc(r.date)}">${esc(r.date)}</option>`).join('')
+      : `<option value="">${esc(t('common.noReports'))}</option>`;
+    if (!state.dstDate || !list.some(r => r.date === state.dstDate)) {
+      state.dstDate = list[0]?.date || null;
+    }
+    if (state.dstDate) sel.value = state.dstDate;
+
+    const report = list.find(r => r.date === state.dstDate);
+    if (!report) {
+      $('dst-tiles').innerHTML = '';
+      $('dst-case-table').innerHTML = `<p class="table-empty">${esc(t('common.noLaneReport'))}</p>`;
+      $('dst-suite-table').innerHTML = `<p class="table-empty">${esc(t('common.noSuiteReports'))}</p>`;
+      return;
+    }
+
+    const sections = report.sections || [];
+    const passRuns = sections.filter(s => s.result === 'PASS').length;
+    const failRuns = sections.filter(s => s.result === 'FAIL').length;
+    const totalCasesPassed = sections.reduce((sum, s) => sum + (s.cases?.filter(c => c.status === 'PASS').length || s.case_counts?.PASS || 0), 0);
+
+    $('dst-tiles').innerHTML = [
+      tile({
+        label: t('chaos.tilePass'),
+        value: `<span class="up">${passRuns}</span>`,
+        foot: t('chaos.dstFootTotal', { n: sections.length }),
+      }),
+      tile({
+        label: t('chaos.tileFail'),
+        value: `<span class="${failRuns ? 'down' : 'up'}">${failRuns}</span>`,
+        foot: failRuns === 0 ? t('chaos.dstFootAllPass', { date: report.date }) : report.date,
+      }),
+      tile({
+        label: t('chaos.tileCases'),
+        value: String(totalCasesPassed),
+        foot: esc(sections[0]?.suite || 'production-ecstore'),
+      }),
+      tile({
+        label: t('chaos.tileDays'),
+        value: String(list.length),
+        foot: list.length ? t('perf.toDate', { from: list[list.length - 1].date, to: list[0].date }) : '—',
+      }),
+    ].join('');
+
+    // Show the latest run's deduplicated invariants cleanly
+    const latestSection = sections[sections.length - 1] || sections[0];
+    const cases = latestSection?.cases || [];
+    $('dst-case-table').innerHTML = `<table>
+      <thead><tr>
+        <th>${esc(t('common.colCase'))}</th>
+        <th>${esc(t('common.colDetail'))}</th>
+        <th>${esc(t('common.colResult'))}</th>
+      </tr></thead>
+      <tbody>${cases.length ? cases.map(c => `
+        <tr>
+          <td class="mono-id">${ltr(c.case)}</td>
+          <td class="wrap-cell">${esc(c.name)}</td>
+          <td>${statusBadge(c.status)}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="3">${esc(t('common.noCaseResults'))}</td></tr>`}</tbody>
+    </table>`;
+
+    $('dst-suite-table').innerHTML = suiteRunsTable(sections.slice().reverse());
+  } else {
+    const scenarios = t('chaos.k8sScenarios') || [];
+    $('k8s-scenario-table').innerHTML = `<table>
+      <thead><tr>
+        <th>${esc(t('chaos.k8sColScenario'))}</th>
+        <th>${esc(t('chaos.k8sColBackend'))}</th>
+        <th>${esc(t('chaos.k8sColVerify'))}</th>
+      </tr></thead>
+      <tbody>${scenarios.map(s => `
+        <tr>
+          <td><strong>${esc(s.name)}</strong><br><span class="mono-id" style="color:var(--muted)">${ltr(s.id)}</span></td>
+          <td class="mono-id">${ltr(s.backend)}</td>
+          <td class="wrap-cell">${esc(s.verify)}</td>
+        </tr>
+      `).join('')}</tbody>
+    </table>`;
+  }
+}
+
+/* ---------------- Tab 4: Auto-testing ---------------- */
+
+function renderAutoTesting() {
+  const cat = state.autoCategory === 'pf' ? 'pf' : 'ft';
+  setRadios('auto-lane', 'category', cat);
+  setRadios('auto-filter', 'filter', state.autoFilter);
+
+  $('auto-eyebrow').textContent = cat === 'ft' ? t('auto.eyebrowFt') : t('auto.eyebrowPf');
+  $('auto-title').textContent = t('auto.title');
+  $('auto-lede').textContent = cat === 'ft' ? t('auto.ledeFt') : t('auto.ledePf');
+
+  const list = testResults.filter(r => r.category === cat).slice().sort((a, b) => b.date.localeCompare(a.date));
+  const sel = $('auto-date');
+  sel.innerHTML = list.length
+    ? list.map(r => `<option value="${esc(r.date)}">${esc(r.date)}</option>`).join('')
+    : `<option value="">${esc(t('common.noReports'))}</option>`;
+  if (!state.autoDate || !list.some(r => r.date === state.autoDate)) {
+    state.autoDate = list[0]?.date || null;
+  }
+  if (state.autoDate) sel.value = state.autoDate;
+
+  const report = list.find(r => r.date === state.autoDate);
+  if (!report) {
+    $('auto-tiles').innerHTML = '';
+    $('auto-subsystems-block').hidden = true;
+    $('auto-suite-table').innerHTML = `<p class="table-empty">${esc(t('common.noLaneReport'))}</p>`;
+    $('auto-case-table').innerHTML = `<p class="table-empty">${esc(t('common.noCaseResults'))}</p>`;
+    return;
+  }
+
+  const sections = report.sections || [];
+  // Deduplicate latest status per subsystem for clean human readability
+  const latestMap = new Map();
+  for (const s of sections) latestMap.set(s.suite, s);
+  const latestSuites = [...latestMap.values()];
+  const passSuites = latestSuites.filter(s => s.result === 'PASS').length;
+  const failSuites = latestSuites.filter(s => s.result !== 'PASS').length;
+  const totalCases = sections.reduce((sum, s) => sum + (s.cases?.length || s.case_count || 0), 0);
+
+  const partialFoot = cat === 'ft' && latestSuites.length < 15
+    ? t('auto.partialFoot', { reported: latestSuites.length, date: report.date })
+    : report.date;
+  $('auto-tiles').innerHTML = [
+    tile({ label: t('auto.tileSubsystems'), value: String(latestSuites.length), foot: partialFoot }),
+    tile({ label: t('auto.tilePass'), value: `<span class="up">${passSuites}</span>`, foot: t('jepsen.pctFormat', { rate: latestSuites.length ? Math.round((passSuites / latestSuites.length) * 100) : 0 }) }),
+    tile({ label: t('auto.tileFail'), value: `<span class="${failSuites ? 'down' : 'flat'}">${failSuites}</span>`, foot: t('common.runsAndCases', { runs: sections.length, cases: totalCases }) }),
+    tile({ label: t('auto.tileCases'), value: String(totalCases), foot: `reports/${cat}/${report.date}.md` }),
+  ].join('');
+
+  const matchStatus = s => {
+    if (state.autoFilter === 'pass') return s.result === 'PASS';
+    if (state.autoFilter === 'fail') return s.result !== 'PASS';
+    return true;
+  };
+
+  const filteredLatest = latestSuites.filter(matchStatus);
+  $('auto-subsystems-block').hidden = latestSuites.length === 0;
+  $('auto-subsystem-grid').innerHTML = filteredLatest.length
+    ? filteredLatest.map(s => `
+      <div class="subsystem-card">
+        <span class="subsystem-name" title="${esc(s.suite)}">${esc(s.suite)}</span>
+        <div class="subsystem-foot">
+          ${statusBadge(s.result)}
+          ${safeExternalHref(s.run_url) ? `<a href="${esc(safeExternalHref(s.run_url))}" target="_blank" rel="noopener noreferrer">${esc(t('common.viewRun'))}</a>` : '<span>—</span>'}
+        </div>
+      </div>
+    `).join('')
+    : `<p class="table-empty">${esc(t('auto.noMatchingSuites'))}</p>`;
+
+  const allFiltered = sections.slice().reverse().filter(matchStatus);
+  const displayRuns = state.autoShowAllRuns ? allFiltered : filteredLatest;
+  const toggleBtn = $('auto-runs-toggle');
+  if (allFiltered.length > filteredLatest.length) {
+    toggleBtn.hidden = false;
+    toggleBtn.textContent = state.autoShowAllRuns
+      ? t('auto.showLatestRuns')
+      : t('auto.showAllRuns', { n: allFiltered.length });
+    $('auto-runs-note').textContent = state.autoShowAllRuns
+      ? ''
+      : t('auto.latestPerSubsystem', { shown: filteredLatest.length, total: allFiltered.length });
+  } else {
+    toggleBtn.hidden = true;
+    $('auto-runs-note').textContent = '';
+  }
+
+  $('auto-suite-table').innerHTML = suiteRunsTable(displayRuns);
+
+  const caseRows = latestSuites
+    .flatMap(s => (s.cases || []).map(c => ({ ...c, suite: s.suite })))
+    .filter(c => {
+      if (state.autoFilter === 'pass') return c.status === 'PASS';
+      if (state.autoFilter === 'fail') return c.status !== 'PASS';
+      return true;
+    });
+
+  $('auto-case-table').innerHTML = `<table>
+    <thead><tr>
+      <th>${esc(t('common.colSuite'))}</th>
+      <th>${esc(t('common.colCase'))}</th>
+      <th>${esc(t('common.colDetail'))}</th>
+      <th>${esc(t('common.colResult'))}</th>
+    </tr></thead>
+    <tbody>${caseRows.length ? caseRows.map(c => `
+      <tr>
+        <td class="mono-id">${ltr(c.suite)}</td>
+        <td class="mono-id">${ltr(c.case)}</td>
+        <td class="wrap-cell">${esc(c.name)}</td>
+        <td>${statusBadge(c.status)}</td>
+      </tr>
+    `).join('') : `<tr><td colspan="4">${esc(t('common.noCaseResults'))}</td></tr>`}</tbody>
+  </table>`;
+}
+
+/* ---------------- Tab 5: Fuzz ---------------- */
+
+function renderFuzz() {
+  const domainKeys = ['protocol', 'auth', 'storage', 'metadata', 'lifecycle', 'security', 'healing'];
+  $('fuzz-tiles').innerHTML = [
+    tile({ label: t('fuzz.tileTargets'), value: String(FUZZ_TARGETS.length), foot: 'fuzz/fuzz_targets/*.rs' }),
+    tile({ label: t('fuzz.tileDomains'), value: String(domainKeys.length), foot: 'cargo-fuzz' }),
+    tile({ label: t('fuzz.tileLang'), value: esc(t('fuzz.langValue')), foot: esc(t('fuzz.langFoot')) }),
+    tile({ label: t('fuzz.tileLicense'), value: esc(t('fuzz.licenseValue')), foot: 'rustfs/rustfs' }),
+  ].join('');
+
+  const sel = $('fuzz-domain');
+  sel.innerHTML = `<option value="all">${esc(t('fuzz.filterAll'))} (${FUZZ_TARGETS.length})</option>`
+    + domainKeys.map(k => {
+      const count = FUZZ_TARGETS.filter(ft => ft.domain === k).length;
+      return `<option value="${k}">${esc(t(`fuzz.domains.${k}`))} (${count})</option>`;
+    }).join('');
+  sel.value = state.fuzzDomain;
+
+  const filtered = FUZZ_TARGETS.filter(item => {
+    if (state.fuzzDomain !== 'all' && item.domain !== state.fuzzDomain) return false;
+    if (state.fuzzQuery) {
+      const scope = t(`fuzz.targetScopes.${item.name}`) || t(`fuzz.domainScopes.${item.domain}`);
+      const hay = `${item.name} ${t(`fuzz.domains.${item.domain}`)} ${scope}`.toLowerCase();
+      if (!hay.includes(state.fuzzQuery)) return false;
+    }
+    return true;
+  });
+
+  $('fuzz-table').innerHTML = `<table>
+    <thead><tr>
+      <th>${esc(t('fuzz.colTarget'))}</th>
+      <th>${esc(t('fuzz.colDomain'))}</th>
+      <th>${esc(t('fuzz.colScope'))}</th>
+      <th>${esc(t('fuzz.colSource'))}</th>
+    </tr></thead>
+    <tbody>${filtered.map(item => `
+      <tr>
+        <td class="mono-id">${ltr(item.name)}</td>
+        <td><span class="chip">${esc(t(`fuzz.domains.${item.domain}`))}</span></td>
+        <td class="wrap-cell">${esc(t(`fuzz.targetScopes.${item.name}`))}</td>
+        <td><a href="https://github.com/rustfs/rustfs/blob/main/fuzz/fuzz_targets/${esc(item.name)}.rs" target="_blank" rel="noopener noreferrer">${esc(t('fuzz.viewFile'))}</a></td>
+      </tr>
+    `).join('')}</tbody>
+  </table>`;
+}
+
+/* ---------------- PDF Download Modal & Visual PDF Export ---------------- */
+
+function openPdfModal(tab = 'trust') {
+  lastModalTrigger = document.activeElement;
+  renderPdfExportControls();
+  setPdfModalTab(tab);
+  $('pdf-modal').hidden = false;
+  document.body.classList.add('modal-open');
+  $('pdf-modal-close').focus();
+}
+
+function closePdfModal({ restoreFocus = true } = {}) {
+  $('pdf-modal').hidden = true;
+  document.body.classList.remove('modal-open');
+  if (restoreFocus && lastModalTrigger && typeof lastModalTrigger.focus === 'function') {
+    lastModalTrigger.focus();
+  }
+}
+
+function setPdfModalTab(tab) {
+  state.pdfModalTab = tab;
+  $('pdf-modal-tabs').querySelectorAll('button[data-pdf-tab]').forEach(btn => {
+    const on = btn.dataset.pdfTab === tab;
+    btn.setAttribute('aria-selected', String(on));
+    btn.tabIndex = on ? 0 : -1;
+  });
+  $('pdf-tab-trust').hidden = tab !== 'trust';
+  $('pdf-tab-compare').hidden = tab !== 'compare';
+}
+
+function renderPdfExportControls() {
+  if (!reports.length) return;
+  const reportIds = new Set(reports.map(r => r.id));
+  if (!reportIds.has(state.pdfReportId)) {
+    state.pdfReportId = state.id || latestOf('nightly')?.id || reports[reports.length - 1]?.id;
+  }
+  const report = reports.find(item => item.id === state.pdfReportId) || reports[reports.length - 1];
+  if (!report) return;
+
+  if (!reportIds.has(state.pdfBaselineId) || state.pdfBaselineId === report.id) {
+    const minio = reportsOf('minio').find(item => item.id !== report.id);
+    const other = reports.slice().reverse().find(item => item.id !== report.id);
+    state.pdfBaselineId = (minio || other)?.id || null;
+  }
+  if (!state.pdfOperation || !rowsOf(report, state.pdfOperation).length) {
+    state.pdfOperation = rowsOf(report, state.op.report).length
+      ? state.op.report
+      : OPS.find(op => rowsOf(report, op).length) || 'get';
+  }
+
+  $('pdf-report-select').innerHTML = compareOptions(false);
+  $('pdf-baseline-select').innerHTML = compareOptions(true);
+  $('pdf-report-select').value = report.id;
+  $('pdf-baseline-select').value = state.pdfBaselineId || '';
+  $('pdf-baseline-select').querySelectorAll('option').forEach(option => {
+    option.disabled = option.value === report.id;
+  });
+  $('pdf-operation-select').value = state.pdfOperation;
+  $('pdf-operation-select').querySelectorAll('option').forEach(option => {
+    option.disabled = !rowsOf(report, option.value).length;
+  });
+}
+
+function pdfSetup(report) {
+  const item = (labelKey, value, cls = '') => `<div class="${cls}"><dt>${esc(t(`perf.setupFields.${labelKey}`))}</dt><dd>${value}</dd></div>`;
+  const date = isDate(report.date) ? report.date : '—';
+  const conc = report.config?.concurrency;
+  const duration = report.config?.duration;
+  const source = `reports/${esc(report.id)}.md`;
+  const fields = report.environment
+    ? [
+      item('date', esc(date)),
+      item('concurrency', conc ? esc(conc) : esc(t('perf.notRecorded'))),
+      item('duration', duration ? esc(duration) : esc(t('perf.notRecorded'))),
+      item('tool', esc(report.tool || 'warp')),
+      report.software ? item('software', esc(report.software), 'wide') : '',
+      report.method ? item('method', esc(report.method), 'full') : '',
+      item('environment', esc(report.environment), 'full'),
+      item('source', esc(source), 'full'),
+    ]
+    : [
+      item('topology', esc(t('perf.stdTopology'))),
+      item('disk', esc(STANDARD_SETUP.disk)),
+      item('node', esc(t('perf.stdNode'))),
+      item('ec', esc(t('perf.stdEc'))),
+      item('method', esc(report.method || STANDARD_SETUP.method), 'wide'),
+      item('tool', esc(report.tool || STANDARD_SETUP.tool)),
+      item('concurrency', esc(conc || STANDARD_SETUP.concurrency)),
+      item('duration', esc(duration || STANDARD_SETUP.duration)),
+      item('date', esc(date)),
+      item('source', esc(source), 'wide'),
+    ];
+  return `<dl class="spec pdf-spec">${fields.join('')}</dl>`;
+}
+
+function pdfVersion(report, label) {
+  return `<section class="pdf-section">
+    <h3>${esc(label)} · ${esc(shortLabel(report))}</h3>
+    ${report.version
+      ? `<pre class="pdf-version">${esc(report.version)}</pre>`
+      : `<p class="empty-line">${esc(t('pdf.verNotRecorded'))}</p>`}
+  </section>`;
+}
+
+async function exportTrustPdfPreview() {
+  lastPdfTrigger = lastModalTrigger || document.activeElement;
+  closePdfModal({ restoreFocus: false });
+  const latestRustfs = latestOf('nightly') || latestOf('snapshot') || reports[reports.length - 1];
+  const minio = latestOf('minio') || null;
+  const series = [latestRustfs, minio].filter(Boolean);
+  const sizes = latestRustfs ? unionSizes(...series.map(r => rowsOf(r, 'get'))) : [];
+  const today = new Date().toISOString().slice(0, 10);
+
+  const summarize = cat => {
+    const list = testResults.filter(r => r.category === cat).sort((a, b) => b.date.localeCompare(a.date));
+    const latest = list[0];
+    if (!latest) return { date: '—', runs: 0, runPass: 0, runFail: 0, suites: 0, suitePass: 0, suiteFail: 0, casePass: 0, caseFail: 0, caseOther: 0, cases: 0 };
+    const secs = latest.sections || [];
+    const bySuite = new Map();
+    for (const s of secs) bySuite.set(s.suite, s);
+    const latestSuites = [...bySuite.values()];
+    let casePass = 0;
+    let caseFail = 0;
+    let cases = 0;
+    for (const s of secs) {
+      const rows = s.cases || [];
+      if (rows.length) {
+        cases += rows.length;
+        casePass += rows.filter(c => c.status === 'PASS').length;
+        caseFail += rows.filter(c => c.status === 'FAIL').length;
+      } else if (s.case_count) {
+        cases += s.case_count;
+        casePass += s.case_counts?.PASS || 0;
+        caseFail += s.case_counts?.FAIL || 0;
+      }
+    }
+    return {
+      date: latest.date,
+      runs: secs.length,
+      runPass: secs.filter(s => s.result === 'PASS').length,
+      runFail: secs.filter(s => s.result !== 'PASS').length,
+      suites: latestSuites.length,
+      suitePass: latestSuites.filter(s => s.result === 'PASS').length,
+      suiteFail: latestSuites.filter(s => s.result !== 'PASS').length,
+      casePass,
+      caseFail,
+      caseOther: Math.max(0, cases - casePass - caseFail),
+      cases,
+    };
+  };
+  const jSum = summarize('jespen');
+  const dSum = summarize('dst');
+  const fSum = summarize('ft');
+  const pSum = summarize('pf');
+
+  state.pdfPreviousTitle = document.title;
+  document.title = t('pdf.trustReportTitle');
+
+  const th = theme(true);
+  $('pdf-export-content').innerHTML = `
+    <header class="sub-head">
+      <p class="eyebrow">${esc(t('pdf.trustReportEyebrow'))}</p>
+      <h1 class="hero-headline" style="max-width:none;text-align:start">${esc(t('hero.headline'))}</h1>
+      <p class="lede">${esc(t('hero.provenance'))}</p>
+      <p class="lede">${esc(t('pdf.generatedOn', { date: today }))}</p>
+    </header>
+    <section class="pdf-section">
+      <h2 class="block-title">${esc(t('pdf.secScale'))}</h2>
+      <div class="tiles">
+        ${tile({ label: t('hero.statNodesLabel'), value: esc(t('hero.statNodesValue')) })}
+        ${tile({ label: t('hero.statDrivesLabel'), value: esc(t('hero.statDrivesValue')) })}
+        ${tile({ label: t('hero.statPillarsLabel'), value: esc(t('hero.statPillarsValue')) })}
+        ${tile({ label: t('fuzz.tileTargets'), value: String(FUZZ_TARGETS.length) })}
+      </div>
+    </section>
+    ${latestRustfs ? `
+    <section class="pdf-section">
+      <h2 class="block-title">${esc(t('pdf.secBench'))} (${esc(shortLabel(latestRustfs))})</h2>
+      <figure class="panel pdf-chart-panel">
+        <div class="panel-head">
+          <div><p class="panel-eyebrow">GET · ${esc(metricShort('throughput'))} · MiB/s</p><h3 class="panel-title">${esc(t('pdf.throughputBySize'))}</h3></div>
+          <ul class="legend">${legendHtml([
+            { label: shortLabel(latestRustfs), color: th.brand },
+            ...(minio ? [{ label: shortLabel(minio), color: th.minio }] : []),
+          ])}</ul>
+        </div>
+        <div class="chart-frame pdf-chart-frame"><canvas id="pdf-chart" role="img"></canvas></div>
+        <figcaption class="source">${sourceLine(series)}</figcaption>
+      </figure>
+      <div class="table-wrap pdf-table-wrap">${minio ? compareTable(sizes, minio, latestRustfs, null, 'get') : reportTable(rowsOf(latestRustfs, 'get'), 'get')}</div>
+    </section>` : ''}
+    <section class="pdf-section">
+      <h2 class="block-title">${esc(t('pdf.secSuites'))}</h2>
+      <div class="table-wrap pdf-table-wrap">
+        <table>
+          <thead><tr><th>${esc(t('common.colSuite'))}</th><th>${esc(t('perf.dateCol'))}</th><th class="num">${esc(t('common.status.PASS'))}</th><th class="num">${esc(t('common.status.FAIL'))}</th><th>${esc(t('common.colDetail'))}</th></tr></thead>
+          <tbody>
+            <tr><td>Jepsen (expansion-gate)</td><td class="mono-id">${ltr(jSum.date)}</td><td class="num">${jSum.casePass}</td><td class="num">${jSum.caseFail}</td><td class="wrap-cell">${esc(t('jepsen.progressLabel', { pass: jSum.casePass, fail: jSum.caseFail, other: jSum.caseOther }))}</td></tr>
+            <tr><td>DST (production-ecstore)</td><td class="mono-id">${ltr(dSum.date)}</td><td class="num">${dSum.runPass}</td><td class="num">${dSum.runFail}</td><td class="wrap-cell">${dSum.casePass} / ${dSum.cases}</td></tr>
+            <tr><td>Auto-testing (ft)</td><td class="mono-id">${ltr(fSum.date)}</td><td class="num">${fSum.suitePass}</td><td class="num">${fSum.suiteFail}</td><td class="wrap-cell">${esc(t('auto.partialFoot', { reported: fSum.suites, date: fSum.date }))}</td></tr>
+            <tr><td>Auto-testing (pf)</td><td class="mono-id">${ltr(pSum.date)}</td><td class="num">${pSum.runPass}</td><td class="num">${pSum.runFail}</td><td class="wrap-cell">${pSum.runPass} / ${pSum.runs}</td></tr>
+            <tr><td>S3 Chaos (Kubernetes)</td><td class="mono-id">—</td><td class="num">—</td><td class="num">—</td><td class="wrap-cell">${esc(t('chaos.k8sStatusValue'))}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="pdf-section">
+      <h2 class="block-title">${esc(t('pdf.secFuzz'))}</h2>
+      <p class="lede">${esc(t('fuzz.statusNotice'))}</p>
+    </section>`;
+
+  $('pdf-export').hidden = false;
+  document.body.classList.add('pdf-exporting');
+  window.scrollTo(0, 0);
+  $('pdf-export-print').focus();
+  await document.fonts?.ready;
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+  if (latestRustfs && sizes.length) {
+    makeChart('pdf-chart', {
+      type: 'bar',
+      data: {
+        labels: sizes,
+        datasets: [
+          barSet(shortLabel(latestRustfs), sizes.map(sz => valueAt(latestRustfs, 'get', sz, 'throughput')), th.brand),
+          ...(minio ? [barSet(shortLabel(minio), sizes.map(sz => valueAt(minio, 'get', sz, 'throughput')), th.minio)] : []),
+        ],
+      },
+      options: chartOptions({ unit: 'MiB/s', labels: true, digits: 2, forceLight: true }),
+      plugins: [valueLabels],
+    });
+  }
+}
+
+async function exportComparePdf() {
+  lastPdfTrigger = lastModalTrigger || document.activeElement;
+  closePdfModal({ restoreFocus: false });
+  const report = reports.find(item => item.id === state.pdfReportId);
+  if (!report) return;
+  const baseline = reports.find(item => item.id === state.pdfBaselineId) || null;
+  const op = state.pdfOperation;
+  const series = [report, baseline].filter(Boolean);
+  const sizes = unionSizes(...series.map(item => rowsOf(item, op)));
+  const th = theme(true);
+  const reportColor = report.kind === 'minio' ? th.minio : th.brand;
+  const baselineColor = baseline?.kind === 'minio' ? th.ref : th.neutralA;
+  const datasets = [
+    barSet(shortLabel(report), sizes.map(size => valueAt(report, op, size, 'throughput')), reportColor),
+    ...(baseline ? [barSet(shortLabel(baseline), sizes.map(size => valueAt(baseline, op, size, 'throughput')), baselineColor)] : []),
+  ];
+  const chartSource = series.map((item, index) =>
+    `${index === 0 ? t('pdf.reportPrefix') : t('pdf.baselinePrefix')} · ${sourceLine([item])}`,
+  ).join('<br>');
+  const legendItems = [
+    { label: `${t('pdf.reportPrefix')} · ${shortLabel(report)}`, color: reportColor },
+    ...(baseline ? [{ label: `${t('pdf.baselinePrefix')} · ${shortLabel(baseline)}`, color: baselineColor }] : []),
+  ];
+  const stamp = baseline ? `${shortLabel(report)} vs ${shortLabel(baseline)}` : shortLabel(report);
+  state.pdfPreviousTitle = document.title;
+  document.title = t('pdf.compareReportTitle', { stamp, op: op.toUpperCase() });
+
+  $('pdf-export-content').innerHTML = `
+    <header class="sub-head">
+      <p class="eyebrow">${esc(t('pdf.trustReportEyebrow'))} · ${esc(op.toUpperCase())}</p>
+      <h1 class="hero-headline" style="max-width:none;text-align:start">${headline(stamp)}</h1>
+      <p class="lede">${esc(t('pdf.generatedOn', { date: new Date().toISOString().slice(0, 10) }))}</p>
+    </header>
+    <section class="pdf-section">
+      <h2 class="block-title">${esc(t('pdf.secEnv'))}</h2>
+      <div class="pdf-report-pair">
+        <section><h3>${esc(t('pdf.reportPrefix'))} · ${esc(shortLabel(report))}</h3>${pdfSetup(report)}</section>
+        ${baseline ? `<section><h3>${esc(t('pdf.baselinePrefix'))} · ${esc(shortLabel(baseline))}</h3>${pdfSetup(baseline)}</section>` : ''}
+      </div>
+    </section>
+    <section class="pdf-section">
+      <h2 class="block-title">${esc(t('pdf.secVer'))}</h2>
+      <div class="pdf-report-pair">
+        ${pdfVersion(report, report.kind === 'minio' ? t('pdf.minioVer') : t('pdf.rustfsVer'))}
+        ${baseline ? pdfVersion(baseline, baseline.kind === 'minio' ? t('pdf.minioVer') : t('pdf.rustfsVer')) : ''}
+      </div>
+    </section>
+    <section class="pdf-section">
+      <h2 class="block-title">${esc(t('pdf.secData'))}</h2>
+      <figure class="panel pdf-chart-panel">
+        <div class="panel-head">
+          <div><p class="panel-eyebrow">${esc(op.toUpperCase())} · ${esc(metricShort('throughput'))} · MiB/s</p><h3 class="panel-title">${esc(t('pdf.throughputBySize'))}</h3></div>
+          <ul class="legend">${legendHtml(legendItems)}</ul>
+        </div>
+        ${sizes.length ? `<div class="chart-frame pdf-chart-frame"><canvas id="pdf-chart" role="img"></canvas></div>` : `<p class="table-empty">${esc(t('pdf.noDataOp'))}</p>`}
+        <figcaption class="source">${chartSource}</figcaption>
+      </figure>
+      <div class="table-wrap pdf-table-wrap">${
+        baseline
+          ? compareTable(sizes, baseline, report, null, op)
+          : reportTable(rowsOf(report, op), op)
+      }</div>
+    </section>`;
+
+  $('pdf-export').hidden = false;
+  document.body.classList.add('pdf-exporting');
+  window.scrollTo(0, 0);
+  $('pdf-export-print').focus();
+  await document.fonts?.ready;
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+  if (sizes.length) {
+    makeChart('pdf-chart', {
+      type: 'bar',
+      data: { labels: sizes, datasets },
+      options: chartOptions({ unit: 'MiB/s', labels: true, digits: 2, forceLight: true }),
+      plugins: [valueLabels],
+    });
+  }
+}
+
+function closePdfExport() {
+  if (!document.body.classList.contains('pdf-exporting')) return;
+  charts['pdf-chart']?.destroy();
+  delete charts['pdf-chart'];
+  document.body.classList.remove('pdf-exporting');
+  $('pdf-export').hidden = true;
+  if (state.pdfPreviousTitle) document.title = state.pdfPreviousTitle;
+  state.pdfPreviousTitle = null;
+  if (lastPdfTrigger && typeof lastPdfTrigger.focus === 'function') {
+    lastPdfTrigger.focus();
+  }
+  lastPdfTrigger = null;
 }

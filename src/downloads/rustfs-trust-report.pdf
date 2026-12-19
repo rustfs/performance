@@ -1,0 +1,282 @@
+%PDF-1.4
+%âãÏÓ
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [7 0 R 9 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+6 0 obj
+<< /Length 15110 >>
+stream
+q 0 0.384 1 rg 0.00 837.89 595.28 4.00 re f Q
+BT /F3 8.5 Tf 0 0.384 1 rg 1 0 0 1 44.00 793.89 Tm (RUSTFS TRUST CENTER  |  PUBLIC VERIFICATION REPORT) Tj ET
+BT /F3 8.5 Tf 0.353 0.38 0.427 rg 1 0 0 1 444.18 793.89 Tm (Published: 2026-12-19) Tj ET
+BT /F2 20 Tf 0.043 0.055 0.078 rg 1 0 0 1 44.00 769.89 Tm (Tested for Scale and Reliability Across) Tj ET
+BT /F2 20 Tf 0 0.384 1 rg 1 0 0 1 44.00 745.89 Tm (256 Nodes and 4,096 Drives) Tj ET
+BT /F1 9.5 Tf 0.259 0.282 0.325 rg 1 0 0 1 44.00 727.89 Tm (Scale-qualified up to 256 nodes x 16 drives \(4,096 drives\) multi-pool clusters. Live) Tj ET
+BT /F1 9.5 Tf 0.259 0.282 0.325 rg 1 0 0 1 44.00 713.89 Tm (verification tracks below compile daily public artifacts from github.com/rustfs/performance) Tj ET
+BT /F1 9.5 Tf 0.259 0.282 0.325 rg 1 0 0 1 44.00 699.89 Tm (across Jepsen consistency \(including Hot Expansion Beta\), Warp object storage benchmarks \(4x4) Tj ET
+BT /F1 9.5 Tf 0.259 0.282 0.325 rg 1 0 0 1 44.00 685.89 Tm (NVMe nightly & release\), S3 Chaos and DST, Auto-testing, and 33 cargo-fuzz harnesses. Figures) Tj ET
+BT /F1 9.5 Tf 0.259 0.282 0.325 rg 1 0 0 1 44.00 671.89 Tm (are reported as recorded without cross-hardware normalization.) Tj ET
+BT /F3 9 Tf 0 0.384 1 rg 1 0 0 1 44.00 647.89 Tm (01) Tj ET
+BT /F2 13 Tf 0.043 0.055 0.078 rg 1 0 0 1 66.00 647.89 Tm (Scale Validation & Verification Tracks) Tj ET
+q 0.8 w 0.86 0.88 0.9 RG 44.00 640.89 m 551.28 640.89 l S Q
+q 0.957 0.965 0.976 rg 44.00 576.89 120.82 50.00 re f Q
+q 0.7 w 0.863 0.878 0.902 RG 44.00 576.89 120.82 50.00 re S Q
+q 0 0.384 1 rg 44.00 624.39 120.82 2.50 re f Q
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 52.00 610.89 Tm (SCALE VALIDATED) Tj ET
+BT /F3 12.5 Tf 0.043 0.055 0.078 rg 1 0 0 1 52.00 593.89 Tm (256 Nodes) Tj ET
+BT /F1 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 52.00 582.89 Tm (Distributed multi-pool cluster) Tj ET
+q 0.957 0.965 0.976 rg 172.82 576.89 120.82 50.00 re f Q
+q 0.7 w 0.863 0.878 0.902 RG 172.82 576.89 120.82 50.00 re S Q
+q 0 0.384 1 rg 172.82 624.39 120.82 2.50 re f Q
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 180.82 610.89 Tm (STORAGE TESTED) Tj ET
+BT /F3 12.5 Tf 0.043 0.055 0.078 rg 1 0 0 1 180.82 593.89 Tm (4,096 Drives) Tj ET
+BT /F1 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 180.82 582.89 Tm (Erasure-coded durability) Tj ET
+q 0.957 0.965 0.976 rg 301.64 576.89 120.82 50.00 re f Q
+q 0.7 w 0.863 0.878 0.902 RG 301.64 576.89 120.82 50.00 re S Q
+q 0 0.384 1 rg 301.64 624.39 120.82 2.50 re f Q
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 309.64 610.89 Tm (WARP REPORTS) Tj ET
+BT /F3 12.5 Tf 0.043 0.055 0.078 rg 1 0 0 1 309.64 593.89 Tm (14) Tj ET
+BT /F1 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 309.64 582.89 Tm (11 nightly, 2 release, 1 MinIO) Tj ET
+q 0.957 0.965 0.976 rg 430.46 576.89 120.82 50.00 re f Q
+q 0.7 w 0.863 0.878 0.902 RG 430.46 576.89 120.82 50.00 re S Q
+q 0 0.384 1 rg 430.46 624.39 120.82 2.50 re f Q
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 438.46 610.89 Tm (FUZZ TARGETS) Tj ET
+BT /F3 12.5 Tf 0.043 0.055 0.078 rg 1 0 0 1 438.46 593.89 Tm (33 Targets) Tj ET
+BT /F1 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 438.46 582.89 Tm (cargo-fuzz in rustfs/rustfs) Tj ET
+BT /F3 9 Tf 0 0.384 1 rg 1 0 0 1 44.00 552.89 Tm (02) Tj ET
+BT /F2 13 Tf 0.043 0.055 0.078 rg 1 0 0 1 66.00 552.89 Tm (Latest Performance Summary \(2026-12-18\)) Tj ET
+q 0.8 w 0.86 0.88 0.9 RG 44.00 545.89 m 551.28 545.89 l S Q
+q 0.957 0.965 0.976 rg 44.00 481.89 120.82 50.00 re f Q
+q 0.7 w 0.863 0.878 0.902 RG 44.00 481.89 120.82 50.00 re S Q
+q 0 0.384 1 rg 44.00 529.39 120.82 2.50 re f Q
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 52.00 515.89 Tm (1 MIB GET) Tj ET
+BT /F3 12.5 Tf 0.043 0.055 0.078 rg 1 0 0 1 52.00 498.89 Tm (3,539 MiB/s) Tj ET
+BT /F1 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 52.00 487.89 Tm (P99 31.5 ms \(2026-12-18\)) Tj ET
+q 0.957 0.965 0.976 rg 172.82 481.89 120.82 50.00 re f Q
+q 0.7 w 0.863 0.878 0.902 RG 172.82 481.89 120.82 50.00 re S Q
+q 0 0.384 1 rg 172.82 529.39 120.82 2.50 re f Q
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 180.82 515.89 Tm (PEAK GET) Tj ET
+BT /F3 12.5 Tf 0.043 0.055 0.078 rg 1 0 0 1 180.82 498.89 Tm (4,149 MiB/s) Tj ET
+BT /F1 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 180.82 487.89 Tm (At 8 MiB) Tj ET
+q 0.957 0.965 0.976 rg 301.64 481.89 120.82 50.00 re f Q
+q 0.7 w 0.863 0.878 0.902 RG 301.64 481.89 120.82 50.00 re S Q
+q 0 0.384 1 rg 301.64 529.39 120.82 2.50 re f Q
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 309.64 515.89 Tm (PEAK PUT) Tj ET
+BT /F3 12.5 Tf 0.043 0.055 0.078 rg 1 0 0 1 309.64 498.89 Tm (1,679 MiB/s) Tj ET
+BT /F1 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 309.64 487.89 Tm (At 16 MiB) Tj ET
+q 0.957 0.965 0.976 rg 430.46 481.89 120.82 50.00 re f Q
+q 0.7 w 0.863 0.878 0.902 RG 430.46 481.89 120.82 50.00 re S Q
+q 0 0.682 0.682 rg 430.46 529.39 120.82 2.50 re f Q
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 438.46 515.89 Tm (MINIO 1 MIB GET) Tj ET
+BT /F3 12.5 Tf 0.043 0.055 0.078 rg 1 0 0 1 438.46 498.89 Tm (3,234 MiB/s) Tj ET
+BT /F1 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 438.46 487.89 Tm (Reference \(2026-11-21\)) Tj ET
+q 0.957 0.965 0.976 rg 44.00 447.89 507.28 20.00 re f Q
+q 0.6 w 0.863 0.878 0.902 RG 44.00 447.89 507.28 20.00 re S Q
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 50.00 454.89 Tm (OBJECT SIZE) Tj ET
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 134.20 454.89 Tm (GET MiB/s) Tj ET
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 198.00 454.89 Tm (GET P99 ms) Tj ET
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 274.20 454.89 Tm (PUT MiB/s) Tj ET
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 338.00 454.89 Tm (PUT P99 ms) Tj ET
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 399.00 454.89 Tm (MinIO GET MiB/s) Tj ET
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 482.28 454.89 Tm (MinIO PUT MiB/s) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44.00 430.89 m 551.28 430.89 l S Q
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 50.00 436.39 Tm (1 KiB) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 152.32 436.39 Tm (7.37) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 220.32 436.39 Tm (14.9) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 292.32 436.39 Tm (1.17) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 355.40 436.39 Tm (166.4) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 442.32 436.39 Tm (8.88) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 525.60 436.39 Tm (0.88) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44.00 413.89 m 551.28 413.89 l S Q
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 50.00 419.39 Tm (4 KiB) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 147.40 419.39 Tm (28.15) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 220.32 419.39 Tm (15.4) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 292.32 419.39 Tm (4.66) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 355.40 419.39 Tm (157.3) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 437.40 419.39 Tm (34.66) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 525.60 419.39 Tm (2.76) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44.00 396.89 m 551.28 396.89 l S Q
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 50.00 402.39 Tm (16 KiB) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 142.48 402.39 Tm (115.72) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 220.32 402.39 Tm (14.6) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 287.40 402.39 Tm (17.95) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 355.40 402.39 Tm (163.1) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 432.48 402.39 Tm (126.67) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 520.68 402.39 Tm (10.80) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44.00 379.89 m 551.28 379.89 l S Q
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 50.00 385.39 Tm (128 KiB) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 142.48 385.39 Tm (814.99) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 220.32 385.39 Tm (17.9) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 282.48 385.39 Tm (131.66) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 355.40 385.39 Tm (192.4) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 432.48 385.39 Tm (769.50) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 520.68 385.39 Tm (72.44) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44.00 362.89 m 551.28 362.89 l S Q
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 50.00 368.39 Tm (1 MiB) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 132.64 368.39 Tm (3,538.94) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 220.32 368.39 Tm (31.5) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 282.48 368.39 Tm (749.09) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 355.40 368.39 Tm (229.4) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 422.64 368.39 Tm (3,233.78) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 515.76 368.39 Tm (385.31) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44.00 345.89 m 551.28 345.89 l S Q
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 50.00 351.39 Tm (4 MiB) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 132.64 351.39 Tm (3,741.83) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 215.40 351.39 Tm (114.8) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 272.64 351.39 Tm (1,092.25) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 355.40 351.39 Tm (459.6) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 422.64 351.39 Tm (7,145.57) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 515.76 351.39 Tm (563.59) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44.00 328.89 m 551.28 328.89 l S Q
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 50.00 334.39 Tm (8 MiB) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 132.64 334.39 Tm (4,148.68) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 215.40 334.39 Tm (237.3) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 272.64 334.39 Tm (1,602.24) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 355.40 334.39 Tm (590.2) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 422.64 334.39 Tm (6,640.45) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 515.76 334.39 Tm (811.74) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44.00 311.89 m 551.28 311.89 l S Q
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 50.00 317.39 Tm (16 MiB) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 132.64 317.39 Tm (3,045.90) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 215.40 317.39 Tm (534.7) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 272.64 317.39 Tm (1,679.31) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 355.40 317.39 Tm (853.7) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 422.64 317.39 Tm (4,214.56) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 505.92 317.39 Tm (1,084.87) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44.00 294.89 m 551.28 294.89 l S Q
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 50.00 300.39 Tm (32 MiB) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 132.64 300.39 Tm (2,573.93) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 205.56 300.39 Tm (1,280.9) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 272.64 300.39 Tm (1,107.07) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 345.56 300.39 Tm (2,445.7) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 422.64 300.39 Tm (2,853.61) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 515.76 300.39 Tm (846.26) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44.00 277.89 m 551.28 277.89 l S Q
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 50.00 283.39 Tm (64 MiB) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 132.64 283.39 Tm (2,040.36) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 205.56 283.39 Tm (2,699.5) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 272.64 283.39 Tm (1,157.09) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 345.56 283.39 Tm (4,617.8) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 422.64 283.39 Tm (2,387.18) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 515.76 283.39 Tm (845.69) Tj ET
+BT /F1 8.2 Tf 0.353 0.38 0.427 rg 1 0 0 1 44.00 265.89 Tm (Source: reports/2026-12-18.md and reports/minio-baseline.md. Concurrency: 64, Duration: 5m per round, Tool:) Tj ET
+BT /F1 8.2 Tf 0.353 0.38 0.427 rg 1 0 0 1 44.00 253.19 Tm (warp.) Tj ET
+BT /F3 9 Tf 0 0.384 1 rg 1 0 0 1 44.00 230.49 Tm (03) Tj ET
+BT /F2 13 Tf 0.043 0.055 0.078 rg 1 0 0 1 66.00 230.49 Tm (Daily Reliability Suites \(Jepsen, S3 Chaos / DST & Auto-testing\)) Tj ET
+q 0.8 w 0.86 0.88 0.9 RG 44.00 223.49 m 551.28 223.49 l S Q
+q 0.957 0.965 0.976 rg 44.00 189.49 507.28 20.00 re f Q
+q 0.6 w 0.863 0.878 0.902 RG 44.00 189.49 507.28 20.00 re S Q
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 50.00 196.49 Tm (TRACK) Tj ET
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 170.00 196.49 Tm (LATEST DATE) Tj ET
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 247.20 196.49 Tm (DAYS) Tj ET
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 276.00 196.49 Tm (SUITE OUTCOME) Tj ET
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 378.00 196.49 Tm (CASE SUMMARY) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44.00 172.49 m 551.28 172.49 l S Q
+BT /F1 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 50.00 177.99 Tm (Jepsen \(expansion\)) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 170.00 177.99 Tm (2026-12-18) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 259.08 177.99 Tm (5) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 276.00 177.99 Tm (0 PASS / 1 FAIL) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 378.00 177.99 Tm (30 PASS, 15 FAIL, 1 OTHER \(46\)) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44.00 155.49 m 551.28 155.49 l S Q
+BT /F1 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 50.00 160.99 Tm (DST \(ecstore\)) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 170.00 160.99 Tm (2026-12-19) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 259.08 160.99 Tm (6) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 276.00 160.99 Tm (4/4 runs PASS) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 378.00 160.99 Tm (28/28 cases PASS) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44.00 138.49 m 551.28 138.49 l S Q
+BT /F1 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 50.00 143.99 Tm (Auto-testing \(FT\)) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 170.00 143.99 Tm (2026-12-19) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 259.08 143.99 Tm (5) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 276.00 143.99 Tm (4 subsystems) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 378.00 143.99 Tm (1 PASS / 3 FAIL latest) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44.00 121.49 m 551.28 121.49 l S Q
+BT /F1 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 50.00 126.99 Tm (Auto-testing \(PF\)) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 170.00 126.99 Tm (2026-12-18) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 259.08 126.99 Tm (4) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 276.00 126.99 Tm (2/3 runs PASS) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 378.00 126.99 Tm (Warp lifecycle verified) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44.00 104.49 m 551.28 104.49 l S Q
+BT /F1 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 50.00 109.99 Tm (S3 Chaos \(K8s\)) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 170.00 109.99 Tm (Active CLI) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 259.08 109.99 Tm (-) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 276.00 109.99 Tm (6 fault domains) Tj ET
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 378.00 109.99 Tm (github.com/rustfs/s3chaos) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44 32 m 551.28 32 l S Q
+BT /F3 7.5 Tf 0.459 0.486 0.533 rg 1 0 0 1 44 20 Tm (RustFS Trust Center - https://trust.rustfs.com - Apache License 2.0) Tj ET
+BT /F3 7.5 Tf 0.459 0.486 0.533 rg 1 0 0 1 505.28 20 Tm (Page 1 / 2) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 3151 >>
+stream
+q 0 0.384 1 rg 0.00 837.89 595.28 4.00 re f Q
+BT /F3 9 Tf 0 0.384 1 rg 1 0 0 1 44.00 787.89 Tm (04) Tj ET
+BT /F2 13 Tf 0.043 0.055 0.078 rg 1 0 0 1 66.00 787.89 Tm (Continuous Fuzzing & Public Verification Sources) Tj ET
+q 0.8 w 0.86 0.88 0.9 RG 44.00 780.89 m 551.28 780.89 l S Q
+BT /F1 9.5 Tf 0.259 0.282 0.325 rg 1 0 0 1 44.00 766.89 Tm (RustFS maintains 33 standalone cargo-fuzz targets under) Tj ET
+BT /F1 9.5 Tf 0.259 0.282 0.325 rg 1 0 0 1 44.00 752.89 Tm (github.com/rustfs/rustfs/tree/main/fuzz/fuzz_targets covering S3 HTTP/XML/Select parsing,) Tj ET
+BT /F1 9.5 Tf 0.259 0.282 0.325 rg 1 0 0 1 44.00 738.89 Tm (SigV4 authentication, IAM/bucket policy ingress, KMS envelopes, bitrot framing, erasure range) Tj ET
+BT /F1 9.5 Tf 0.259 0.282 0.325 rg 1 0 0 1 44.00 724.89 Tm (decoding, filemeta decoding, delete quorum logs, path containment, archive extraction, and) Tj ET
+BT /F1 9.5 Tf 0.259 0.282 0.325 rg 1 0 0 1 44.00 710.89 Tm (heal admission.) Tj ET
+q 0.957 0.965 0.976 rg 44.00 676.89 507.28 20.00 re f Q
+q 0.6 w 0.863 0.878 0.902 RG 44.00 676.89 507.28 20.00 re S Q
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 50.00 683.89 Tm (REPOSITORY) Tj ET
+BT /F3 7 Tf 0.353 0.38 0.427 rg 1 0 0 1 240.00 683.89 Tm (SCOPE) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44.00 659.89 m 551.28 659.89 l S Q
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 50.00 665.39 Tm (github.com/rustfs/rustfs) Tj ET
+BT /F1 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 240.00 665.39 Tm (Core Rust S3 object store + 33 cargo-fuzz targets) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44.00 642.89 m 551.28 642.89 l S Q
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 50.00 648.39 Tm (github.com/rustfs/jepsen) Tj ET
+BT /F1 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 240.00 648.39 Tm (Jepsen distributed consistency & expansion-gate verifier) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44.00 625.89 m 551.28 625.89 l S Q
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 50.00 631.39 Tm (github.com/rustfs/performance) Tj ET
+BT /F1 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 240.00 631.39 Tm (Warp benchmark reports & trust.rustfs.com source) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44.00 608.89 m 551.28 608.89 l S Q
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 50.00 614.39 Tm (github.com/rustfs/s3chaos) Tj ET
+BT /F1 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 240.00 614.39 Tm (Kubernetes Chaos Mesh & device-mapper fault injection) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44.00 591.89 m 551.28 591.89 l S Q
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 50.00 597.39 Tm (github.com/rustfs/dst) Tj ET
+BT /F1 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 240.00 597.39 Tm (Deterministic Simulation Testing \(production-ecstore\)) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44.00 574.89 m 551.28 574.89 l S Q
+BT /F3 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 50.00 580.39 Tm (github.com/rustfs/auto-testing) Tj ET
+BT /F1 8.2 Tf 0.043 0.055 0.078 rg 1 0 0 1 240.00 580.39 Tm (Automated functional & performance CI test suites) Tj ET
+q 0.5 w 0.863 0.878 0.902 RG 44 32 m 551.28 32 l S Q
+BT /F3 7.5 Tf 0.459 0.486 0.533 rg 1 0 0 1 44 20 Tm (RustFS Trust Center - https://trust.rustfs.com - Apache License 2.0) Tj ET
+BT /F3 7.5 Tf 0.459 0.486 0.533 rg 1 0 0 1 505.28 20 Tm (Page 2 / 2) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 8 0 R >>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000019 00000 n 
+0000000068 00000 n 
+0000000131 00000 n 
+0000000201 00000 n 
+0000000276 00000 n 
+0000000344 00000 n 
+0000015507 00000 n 
+0000015659 00000 n 
+0000018862 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+19014
+%%EOF

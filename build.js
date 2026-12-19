@@ -5,10 +5,12 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { generateTrustPdf } = require('./scripts/generate-pdf');
 
 const REPORTS_DIR = path.join(__dirname, 'reports');
 const OUT_FILE = path.join(__dirname, 'src', 'reports.json');
 const TEST_OUT_FILE = path.join(__dirname, 'src', 'test-results.json');
+const PDF_OUT_FILE = path.join(__dirname, 'src', 'downloads', 'rustfs-trust-report.pdf');
 
 function normHeader(h) {
   return String(h).replace(/\*/g, '').replace(/<br\s*\/?>/gi, ' ').trim().toLowerCase();
@@ -217,8 +219,11 @@ function parseReport(text, filename) {
   const date = (dateLine && dateLine.match(/\d{4}-\d{2}-\d{2}/) || [])[0]
     || (dateFromName ? dateFromName[1] : filename.replace(/\.md$/, ''));
 
-  const conc = text.match(/(?:并发|concurrency)\**\s*[:：]?\s*(\d+)/i);
-  const dur = text.match(/(?:单轮|duration)\**\s*[:：]?\s*(\d+\s*[hms]+)/i);
+  const conc = text.match(/(?:并发|concurrency)\**\s*[:：]?\s*(\d+)/i)
+    || text.match(/\b(\d+)\s+concurrent\b/i);
+  const durRaw = text.match(/(?:单轮|duration)\**\s*[:：]?\s*(\d+\s*[hms]+)/i)
+    || text.match(/\b(\d+\s*(?:min|m|s|h))(?:utes?)?\s*\/\s*round\b/i);
+  const durNorm = durRaw ? durRaw[1].replace(/\s+/g, '').replace(/min$/i, 'm') : null;
   const run = text.match(/https:\/\/github\.com\/[^\s)]+/);
   const note = field(text, ['Note']);
   const environment = field(text, ['Environment', 'Topology', '环境', '目标', 'Target']);
@@ -234,7 +239,7 @@ function parseReport(text, filename) {
     kind: kindOf(title, filename),
     config: {
       concurrency: conc ? parseInt(conc[1], 10) : null,
-      duration: dur ? dur[1].replace(/\s+/g, '') : null,
+      duration: durNorm,
     },
     environment: environment || null,
     software: software || null,
@@ -437,6 +442,8 @@ function main() {
   fs.mkdirSync(path.dirname(TEST_OUT_FILE), { recursive: true });
   fs.writeFileSync(TEST_OUT_FILE, JSON.stringify(testResults, null, 2) + '\n');
   console.log(`  wrote ${TEST_OUT_FILE} (${testResults.length} daily test reports)`);
+  const pdfInfo = generateTrustPdf(reports, testResults, PDF_OUT_FILE);
+  console.log(`  wrote ${PDF_OUT_FILE} (${pdfInfo.pages} page(s), ${pdfInfo.bytes} bytes)`);
 }
 
 module.exports = {

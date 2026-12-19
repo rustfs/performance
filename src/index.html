@@ -1,526 +1,802 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RustFS performance</title>
-  <meta name="description" content="Warp benchmark results for RustFS object storage: single reports, side-by-side comparisons and the nightly trend.">
+  <title>RustFS Trust Center — Scale, Reliability &amp; Performance Verification</title>
+  <meta name="description" content="Tested for scale and reliability across 256 nodes and 4,096 drives. Public Jepsen, Warp benchmarks, S3 Chaos, DST, Auto-testing, and Fuzz reports.">
   <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0B0E14" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="style.css">
   <script>
-    /* Apply the saved theme before first paint so the page does not flash. */
+    /* Apply saved theme and direction before first paint to prevent flash. */
     (function () {
       var mode = 'system';
       try { mode = localStorage.getItem('rfs-theme') || 'system'; } catch (e) {}
       var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.classList.toggle('dark', dark);
       document.documentElement.dataset.theme = mode;
+      var supported = ['en', 'zh', 'ja', 'ko', 'fr', 'de', 'es', 'ar'];
+      var lang = '';
+      try {
+        var qs = new URLSearchParams(window.location.search).get('lang');
+        if (qs) lang = qs.toLowerCase().split(/[-_]/)[0];
+      } catch (e) {}
+      if (!lang || supported.indexOf(lang) === -1) {
+        try {
+          var saved = localStorage.getItem('rfs-lang');
+          if (saved) lang = saved.toLowerCase().split(/[-_]/)[0];
+        } catch (e) {}
+      }
+      if (!lang || supported.indexOf(lang) === -1) {
+        try {
+          var navLang = (navigator.language || 'en').toLowerCase().split(/[-_]/)[0];
+          if (supported.indexOf(navLang) !== -1) lang = navLang;
+        } catch (e) {}
+      }
+      if (supported.indexOf(lang) === -1) lang = 'en';
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.dataset.lang = lang;
     })();
   </script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main" id="skip-link">Skip to content</a>
 
-  <header class="site-header">
+  <!-- ============ Unified rustfs.com Primary Header ============ -->
+  <header class="site-header" id="site-header">
     <div class="container header-row">
-      <a class="lockup" href="#report" aria-label="RustFS Performance, reports">
-        <img class="logo logo-light" src="assets/logo/rustfs-wordmark.svg" alt="" width="107" height="18">
-        <img class="logo logo-dark" src="assets/logo/rustfs-wordmark-white.svg" alt="" width="107" height="18">
-        <span class="lockup-rule" aria-hidden="true"></span>
-        <span class="lockup-name">Performance</span>
-      </a>
-      <nav class="nav" aria-label="Sections">
-        <a href="#report" data-section="performance">Performance</a>
-        <a href="#tests" data-section="function">Function</a>
-        <a href="#security" data-section="security">Security</a>
-      </nav>
+      <div class="header-left">
+        <a class="brand-home" href="https://rustfs.com/" id="brand-home-link" aria-label="RustFS homepage">
+          <img class="logo logo-light" src="assets/logo/rustfs-wordmark.svg" alt="" width="118" height="20">
+          <img class="logo logo-dark" src="assets/logo/rustfs-wordmark-white.svg" alt="" width="118" height="20">
+        </a>
+
+        <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+          <div class="nav-dropdown" data-dropdown="product">
+            <button type="button" class="nav-link nav-trigger" id="nav-product-btn" aria-expanded="false" aria-controls="mega-product">
+              <span data-i18n="nav.product">Product</span>
+              <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-dropdown" data-dropdown="resources">
+            <button type="button" class="nav-link nav-trigger" id="nav-resources-btn" aria-expanded="false" aria-controls="mega-resources">
+              <span data-i18n="nav.resources">Resources</span>
+              <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <a class="nav-link" href="https://rustfs.com/integration/" data-i18n="nav.integrations">Integrations</a>
+          <a class="nav-link" href="https://rustfs.com/pricing/" data-i18n="nav.pricing">Pricing</a>
+          <a class="nav-link" href="#jepsen" id="nav-trust-link" aria-current="page" data-i18n="nav.trust">Trust</a>
+        </nav>
+      </div>
+
       <div class="header-actions">
-        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Colour theme: system">
+        <a class="header-gh" href="https://github.com/rustfs/rustfs" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M12 2.5a9.5 9.5 0 0 0-3 18.52c.47 .09 .65-.2 .65-.46v-1.6c-2.65 .58-3.2-1.27-3.2-1.27-.44-1.1-1.06-1.4-1.06-1.4-.87-.6 .06-.58 .06-.58 .96 .07 1.46 .98 1.46 .98 .85 1.46 2.23 1.04 2.78 .8 .08-.62 .33-1.04 .6-1.28-2.11-.24-4.33-1.06-4.33-4.7 0-1.04 .37-1.9 .98-2.56-.1-.24-.43-1.21 .09-2.52 0 0 .8-.26 2.62 .98a9 9 0 0 1 4.76 0c1.81-1.24 2.61-.98 2.61-.98 .52 1.31 .2 2.28 .1 2.52 .6 .67 .97 1.52 .97 2.56 0 3.65-2.22 4.46-4.34 4.7 .34 .29 .65 .87 .65 1.76v2.6c0 .26 .17 .56 .66 .46A9.5 9.5 0 0 0 12 2.5z"/></svg>
+          <span data-i18n="nav.github">GitHub</span>
+        </a>
+
+        <div class="lang-wrap">
+          <button type="button" class="lang-btn" id="lang-toggle" aria-expanded="false" aria-controls="lang-menu" aria-label="Select language">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 12h17M12 3c2.5 2.7 3.75 5.7 3.75 9S14.5 18.3 12 21c-2.5-2.7-3.75-5.7-3.75-9S9.5 5.7 12 3z"/></svg>
+            <span id="lang-current">EN</span>
+            <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="lang-menu" id="lang-menu" role="menu" aria-label="Language" hidden></div>
+        </div>
+
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Color theme: system">
           <svg class="i-system" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.75h18v12H3zM8 20.25h8M12 16.75v3.5"/></svg>
           <svg class="i-light" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h8v8H8zM12 2.75v2.5M12 18.75v2.5M2.75 12h2.5M18.75 12h2.5M5.5 5.5l1.75 1.75M16.75 16.75l1.75 1.75M5.5 18.5l1.75-1.75M16.75 7.25L18.5 5.5"/></svg>
           <svg class="i-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.75 14.5A8.25 8.25 0 0 1 9.5 4.25a8.25 8.25 0 1 0 10.25 10.25z"/></svg>
         </button>
-        <a class="btn btn-outline btn-sm gh-link" href="https://github.com/rustfs/performance">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M12 2.5a9.5 9.5 0 0 0-3 18.52c.47 .09 .65-.2 .65-.46v-1.6c-2.65 .58-3.2-1.27-3.2-1.27-.44-1.1-1.06-1.4-1.06-1.4-.87-.6 .06-.58 .06-.58 .96 .07 1.46 .98 1.46 .98 .85 1.46 2.23 1.04 2.78 .8 .08-.62 .33-1.04 .6-1.28-2.11-.24-4.33-1.06-4.33-4.7 0-1.04 .37-1.9 .98-2.56-.1-.24-.43-1.21 .09-2.52 0 0 .8-.26 2.62 .98a9 9 0 0 1 4.76 0c1.81-1.24 2.61-.98 2.61-.98 .52 1.31 .2 2.28 .1 2.52 .6 .67 .97 1.52 .97 2.56 0 3.65-2.22 4.46-4.34 4.7 .34 .29 .65 .87 .65 1.76v2.6c0 .26 .17 .56 .66 .46A9.5 9.5 0 0 0 12 2.5z"/></svg>
-          <span>GitHub</span>
+
+        <a class="btn btn-primary header-download" href="https://rustfs.com/download/">
+          <span data-i18n="nav.download">Download</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11.5L12 16l4.5-4.5M5 19.5h14"/></svg>
         </a>
+
         <button type="button" class="icon-btn menu-btn" id="menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
           <svg class="i-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
           <svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
     </div>
-    <nav class="mobile-nav" id="mobile-nav" aria-label="Sections" hidden>
-      <a href="#report" data-section="performance">Performance<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg></a>
-      <a href="#tests" data-section="function">Function<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg></a>
-      <a href="#security" data-section="security">Security<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg></a>
-    </nav>
+
+    <!-- Desktop Mega Menus (exact rustfs.com parity) -->
+    <div class="mega-popover" id="mega-product" hidden>
+      <div class="container">
+        <div class="mega-panel" id="mega-product-content"></div>
+      </div>
+    </div>
+    <div class="mega-popover" id="mega-resources" hidden>
+      <div class="container">
+        <div class="mega-panel" id="mega-resources-content"></div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Main navigation" hidden></nav>
   </header>
 
-  <div class="section-nav-wrap">
-    <nav class="container tabs section-tabs" id="section-tabs" role="tablist" aria-label="Performance pages"></nav>
-  </div>
-
   <main id="main" tabindex="-1">
+    <!-- ============ Hero: Clear Human Value Proposition + Scale Proof + PDF CTA ============ -->
+    <section class="trust-hero" aria-labelledby="hero-headline">
+      <div class="container hero-inner">
+        <p class="eyebrow hero-eyebrow" id="hero-eyebrow" data-i18n="hero.eyebrow">RustFS Trust Center · Continuous Public Verification</p>
+        <h1 class="hero-headline" id="hero-headline" data-i18n="hero.headline">Tested for Scale and Reliability Across 256 Nodes and 4,096 Drives</h1>
+        <p class="hero-subtitle" id="hero-subtitle" data-i18n="hero.subtitle">Open, reproducible verification across distributed consistency, object storage benchmarks, fault injection, automated regression suites, and continuous fuzzing.</p>
+
+        <div class="hero-bar">
+          <div class="hero-stats" aria-label="Scale verification summary">
+            <div class="hero-stat">
+              <strong class="hero-stat-value" id="hero-stat-nodes">256</strong>
+              <span class="hero-stat-label" data-i18n="hero.statNodesLabel">Cluster nodes validated</span>
+            </div>
+            <div class="hero-stat">
+              <strong class="hero-stat-value" id="hero-stat-drives">4,096</strong>
+              <span class="hero-stat-label" data-i18n="hero.statDrivesLabel">Storage drives tested</span>
+            </div>
+            <div class="hero-stat">
+              <strong class="hero-stat-value" id="hero-stat-pillars">5</strong>
+              <span class="hero-stat-label" data-i18n="hero.statPillarsLabel">Verification tracks</span>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" id="hero-pdf-btn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11.5L12 16l4.5-4.5M5 19.5h14"/></svg>
+              <span data-i18n="hero.downloadPdf">Download PDF Report</span>
+            </button>
+            <a class="btn btn-outline dir-flip" href="https://github.com/rustfs/performance" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="hero.viewSource">Raw Reports</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h10v10M18 6L6 18"/></svg>
+            </a>
+          </div>
+        </div>
+        <p class="hero-provenance" id="hero-provenance" data-i18n="hero.provenance">Scale-qualified up to 256 nodes × 16 drives (4,096 drives) multi-pool clusters; nightly CI suites below run on dedicated 4×4 NVMe and expansion-gate runners.</p>
+
+        <!-- ============ Primary 5-Tab Verification Selector (Exact Wireframe) ============ -->
+        <div class="pillar-tabs-wrap">
+          <div class="pillar-tabs" id="pillar-tabs" role="tablist" aria-label="Verification suites">
+            <button type="button" class="pillar-tab" role="tab" id="tab-jepsen" data-tab="jepsen" aria-controls="panel-jepsen" aria-selected="true" tabindex="0">Jepsen</button>
+            <button type="button" class="pillar-tab" role="tab" id="tab-performance" data-tab="performance" aria-controls="panel-performance" aria-selected="false" tabindex="-1">Performance</button>
+            <button type="button" class="pillar-tab" role="tab" id="tab-s3chaos" data-tab="s3chaos" aria-controls="panel-s3chaos" aria-selected="false" tabindex="-1">S3 Chaos</button>
+            <button type="button" class="pillar-tab" role="tab" id="tab-autotesting" data-tab="autotesting" aria-controls="panel-autotesting" aria-selected="false" tabindex="-1">Auto-testing</button>
+            <button type="button" class="pillar-tab" role="tab" id="tab-fuzz" data-tab="fuzz" aria-controls="panel-fuzz" aria-selected="false" tabindex="-1">Fuzz</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Loading & Error States ============ -->
     <div id="load-state" class="container load-state" role="status">
       <span class="write" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-      <span class="label">Loading report index</span>
+      <span class="label" data-i18n="common.loading">Loading verification index</span>
     </div>
 
     <div id="load-error" class="container" hidden>
       <div class="alert alert-error" role="alert">
         <i class="mark" aria-hidden="true"></i>
         <div>
-          <p class="alert-title">The report index did not load.</p>
-          <p>The page reads <code>reports.json</code>, which <code>npm run build</code> writes from <code>reports/*.md</code>. Run the build, then reload this page.</p>
+          <p class="alert-title" data-i18n="common.loadErrorTitle">Verification index did not load.</p>
+          <p data-i18n="common.loadErrorBody">The page reads reports.json and test-results.json generated by npm run build. Run the build, then reload this page.</p>
         </div>
       </div>
     </div>
 
-    <!-- ============ Reports ============ -->
-    <section id="view-report" class="view" aria-labelledby="report-title" hidden>
-      <div class="control-strip">
-        <div class="container controls">
-          <div class="field">
-            <span class="field-label" id="report-kind-label">Set</span>
-            <div class="segmented" id="report-kind" role="radiogroup" aria-labelledby="report-kind-label"></div>
+    <!-- ============ Active Suite Content Workspace ============ -->
+    <div class="container suite-stage" id="suite-stage" hidden>
+
+      <!-- ======== TAB 1: JEPSEN ======== -->
+      <section id="panel-jepsen" class="pillar-panel" role="tabpanel" aria-labelledby="tab-jepsen" hidden>
+        <div class="suite-top">
+          <div class="suite-intro">
+            <p class="eyebrow" id="jepsen-eyebrow">Distributed Consistency · reports/jespen</p>
+            <h2 class="suite-title" id="jepsen-title">Jepsen Expansion &amp; Consistency Gate</h2>
+            <p class="lede" id="jepsen-lede"></p>
           </div>
-          <div class="field field-grow">
-            <label class="field-label" for="report-select">Report</label>
-            <div class="picker">
-              <button type="button" class="icon-btn icon-btn-bordered" id="report-prev" aria-label="Older report">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 7l-5 5 5 5"/></svg>
-              </button>
-              <span class="select"><select id="report-select"></select></span>
-              <button type="button" class="icon-btn icon-btn-bordered" id="report-next" aria-label="Newer report">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg>
-              </button>
-            </div>
+          <div class="suite-top-actions">
+            <a class="btn btn-outline btn-sm dir-flip" href="https://github.com/rustfs/jepsen" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="jepsen.repoLink">Open rustfs/jepsen</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h10v10M18 6L6 18"/></svg>
+            </a>
           </div>
         </div>
-      </div>
 
-      <div class="container">
-        <header class="page-head">
-          <p class="eyebrow"><span class="path" id="report-path"></span><span class="sep" aria-hidden="true">·</span><span id="report-eyebrow"></span></p>
-          <h1 id="report-title"></h1>
-          <div class="chips" id="report-chips"></div>
-          <p class="lede" id="report-lede"></p>
-        </header>
-
-        <section class="pdf-export-controls" aria-labelledby="pdf-export-title">
-          <div class="pdf-export-heading">
-            <div>
-              <p class="eyebrow">Export</p>
-              <h2 class="block-title" id="pdf-export-title">Benchmark report</h2>
-            </div>
-            <p class="pdf-export-hint">The print dialog lets you save the report as a PDF.</p>
+        <div class="suite-toolbar">
+          <div class="field">
+            <label class="field-label" for="jepsen-date" data-i18n="jepsen.dateLabel">Date</label>
+            <span class="select"><select id="jepsen-date"></select></span>
           </div>
-          <div class="controls pdf-export-fields">
-            <div class="field field-grow">
-              <label class="field-label" for="pdf-report-select">Report</label>
-              <span class="select"><select id="pdf-report-select"></select></span>
+          <div class="field">
+            <span class="field-label" id="jepsen-filter-label" data-i18n="jepsen.filterLabel">Status</span>
+            <div class="segmented" id="jepsen-filter" role="radiogroup" aria-labelledby="jepsen-filter-label">
+              <button type="button" role="radio" data-filter="all" aria-checked="true" data-i18n="jepsen.filterAll">All</button>
+              <button type="button" role="radio" data-filter="pass" aria-checked="false" data-i18n="jepsen.filterPass">Passed</button>
+              <button type="button" role="radio" data-filter="fail" aria-checked="false" data-i18n="jepsen.filterFail">Failed / Other</button>
+            </div>
+          </div>
+          <div class="field field-grow">
+            <label class="field-label" for="jepsen-search" data-i18n="jepsen.searchLabel">Search</label>
+            <input type="search" class="text-input" id="jepsen-search" placeholder="Filter scenarios...">
+          </div>
+        </div>
+
+        <div class="tiles" id="jepsen-tiles"></div>
+        <div class="outcome-bar-wrap" id="jepsen-bar"></div>
+        <p class="transparency-note" id="jepsen-note" data-i18n="jepsen.transparencyNote"></p>
+
+        <section class="block" aria-labelledby="jepsen-cases-heading">
+          <div class="block-head">
+            <h2 class="block-title" id="jepsen-cases-heading" data-i18n="jepsen.scenariosHeading">Scenario details</h2>
+          </div>
+          <div id="jepsen-case-table" class="table-wrap"></div>
+        </section>
+
+        <section class="block" aria-labelledby="jepsen-runs-heading">
+          <div class="block-head">
+            <h2 class="block-title" id="jepsen-runs-heading" data-i18n="jepsen.runsHeading">Suite runs</h2>
+          </div>
+          <div id="jepsen-suite-table" class="table-wrap"></div>
+        </section>
+      </section>
+
+      <!-- ======== TAB 2: PERFORMANCE (Single Report / Compare / Trends) ======== -->
+      <section id="panel-performance" class="pillar-panel" role="tabpanel" aria-labelledby="tab-performance" hidden>
+        <div class="suite-toolbar perf-mode-bar">
+          <div class="field">
+            <span class="field-label" id="perf-mode-label" data-i18n="perf.modeLabel">View</span>
+            <div class="segmented" id="perf-mode" role="radiogroup" aria-labelledby="perf-mode-label">
+              <button type="button" role="radio" data-mode="report" aria-checked="true" data-i18n="perf.modeReport">Single Report</button>
+              <button type="button" role="radio" data-mode="compare" aria-checked="false" data-i18n="perf.modeCompare">Compare</button>
+              <button type="button" role="radio" data-mode="trends" aria-checked="false" data-i18n="perf.modeTrends">Nightly Trends</button>
+            </div>
+          </div>
+
+          <div class="perf-mode-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="perf-pdf-btn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11.5L12 16l4.5-4.5M5 19.5h14"/></svg>
+              <span data-i18n="perf.exportPdf">Comparison PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ---- Performance Sub-View: Single Report ---- -->
+        <div id="perf-view-report" class="perf-subview">
+          <div class="suite-toolbar suite-toolbar-sub">
+            <div class="field">
+              <span class="field-label" id="report-kind-label" data-i18n="perf.kindLabel">Set</span>
+              <div class="segmented" id="report-kind" role="radiogroup" aria-labelledby="report-kind-label"></div>
             </div>
             <div class="field field-grow">
-              <label class="field-label" for="pdf-baseline-select">Comparison baseline</label>
-              <span class="select"><select id="pdf-baseline-select"></select></span>
+              <label class="field-label" for="report-select" data-i18n="perf.reportLabel">Report</label>
+              <div class="picker">
+                <button type="button" class="icon-btn icon-btn-bordered dir-flip" id="report-prev" aria-label="Older report">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 7l-5 5 5 5"/></svg>
+                </button>
+                <span class="select"><select id="report-select"></select></span>
+                <button type="button" class="icon-btn icon-btn-bordered dir-flip" id="report-next" aria-label="Newer report">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <header class="sub-head">
+            <p class="eyebrow"><span class="path" id="report-path"></span><span class="sep" aria-hidden="true">·</span><span id="report-eyebrow"></span></p>
+            <h2 class="suite-title" id="report-title"></h2>
+            <div class="chips" id="report-chips"></div>
+            <p class="lede" id="report-lede"></p>
+          </header>
+
+          <div class="tabs" id="report-ops" role="tablist" aria-label="Operation"></div>
+          <div class="tiles" id="report-tiles"></div>
+
+          <div class="chart-grid">
+            <figure class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="panel-eyebrow" id="throughput-eyebrow"></p>
+                  <h3 class="panel-title" id="throughput-title"></h3>
+                </div>
+                <div class="segmented segmented-sm" id="report-unit" role="radiogroup" aria-label="Throughput unit">
+                  <button type="button" role="radio" data-unit="mib" aria-checked="true">MiB/s</button>
+                  <button type="button" role="radio" data-unit="obj" aria-checked="false">obj/s</button>
+                </div>
+              </div>
+              <div class="chart-frame"><canvas id="throughput-chart" role="img"></canvas></div>
+              <figcaption class="source" id="throughput-source"></figcaption>
+            </figure>
+            <figure class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="panel-eyebrow" id="latency-eyebrow"></p>
+                  <h3 class="panel-title" id="latency-title"></h3>
+                </div>
+                <ul class="legend" id="latency-legend"></ul>
+              </div>
+              <div class="chart-frame"><canvas id="latency-chart" role="img"></canvas></div>
+              <figcaption class="source" id="latency-source"></figcaption>
+            </figure>
+          </div>
+
+          <section class="block" aria-labelledby="report-table-title">
+            <div class="block-head">
+              <p class="eyebrow" data-i18n="perf.resultsEyebrow">Results</p>
+              <h2 class="block-title" id="report-table-title" data-i18n="perf.byObjectSize">By object size</h2>
+            </div>
+            <div id="report-table" class="table-wrap"></div>
+          </section>
+
+          <section class="block" aria-labelledby="setup-title">
+            <div class="block-head">
+              <p class="eyebrow" data-i18n="perf.methodEyebrow">Method</p>
+              <h2 class="block-title" id="setup-title" data-i18n="perf.testSetup">Test setup</h2>
+              <p class="block-note" id="setup-note"></p>
+            </div>
+            <dl class="spec" id="report-setup"></dl>
+          </section>
+
+          <section class="block" aria-labelledby="version-title">
+            <div class="block-head">
+              <p class="eyebrow" data-i18n="perf.buildEyebrow">Build</p>
+              <h2 class="block-title" id="version-title" data-i18n="perf.versionInfo">Version info</h2>
+            </div>
+            <div class="code" id="report-version-wrap" dir="ltr">
+              <div class="code-bar">
+                <span class="code-name" id="report-version-name">rustfs --version</span>
+                <button type="button" class="code-copy" id="version-copy" aria-label="Copy version info">
+                  <svg class="i-copy" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.75 8.75h10.5v10.5H8.75zM15.25 8.75v-4H4.75v10.5h4"/></svg>
+                  <svg class="i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                  <span class="code-copy-label">Copy</span>
+                </button>
+              </div>
+              <pre id="report-version"></pre>
+            </div>
+            <p id="version-missing" class="empty-line" hidden data-i18n="perf.versionMissing">Version info not recorded for this run.</p>
+          </section>
+        </div>
+
+        <!-- ---- Performance Sub-View: Compare ---- -->
+        <div id="perf-view-compare" class="perf-subview" hidden>
+          <div class="suite-toolbar suite-toolbar-sub">
+            <div class="field field-grow">
+              <label class="field-label" for="compare-a"><i class="key key-a" aria-hidden="true"></i><span data-i18n="perf.reportA">Report A · before</span></label>
+              <span class="select"><select id="compare-a"></select></span>
+            </div>
+            <button type="button" class="icon-btn icon-btn-bordered swap" id="compare-swap" aria-label="Swap report A and report B">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h15M15 4.5l4 4-4 4M20 15.5H5M9 11.5l-4 4 4 4"/></svg>
+            </button>
+            <div class="field field-grow">
+              <label class="field-label" for="compare-b"><i class="key key-b" aria-hidden="true"></i><span data-i18n="perf.reportB">Report B · after</span></label>
+              <span class="select"><select id="compare-b"></select></span>
+            </div>
+            <div class="field field-grow">
+              <label class="field-label" for="compare-ref"><i class="key key-ref" aria-hidden="true"></i><span data-i18n="perf.reference">Reference</span></label>
+              <span class="select"><select id="compare-ref"></select></span>
+            </div>
+          </div>
+
+          <div id="compare-empty" hidden></div>
+          <div id="compare-body">
+            <header class="sub-head">
+              <p class="eyebrow"><span class="path">compare/</span><span class="sep" aria-hidden="true">·</span><span id="compare-eyebrow"></span></p>
+              <h2 id="compare-finding" class="suite-title finding"></h2>
+              <p class="lede" id="compare-meta"></p>
+            </header>
+
+            <div class="tabs" id="compare-ops" role="tablist" aria-label="Operation"></div>
+            <div class="tiles" id="compare-tiles"></div>
+
+            <figure class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="panel-eyebrow" id="compare-eyebrow-2"></p>
+                  <h3 class="panel-title" id="compare-title"></h3>
+                </div>
+                <div class="segmented segmented-sm" id="compare-metrics" role="radiogroup" aria-label="Metric">
+                  <button type="button" role="radio" data-metric="throughput" aria-checked="true">MiB/s</button>
+                  <button type="button" role="radio" data-metric="objps" aria-checked="false">obj/s</button>
+                  <button type="button" role="radio" data-metric="p50_ms" aria-checked="false">P50</button>
+                  <button type="button" role="radio" data-metric="p99_ms" aria-checked="false">P99</button>
+                </div>
+              </div>
+              <ul class="legend legend-row" id="compare-legend"></ul>
+              <div class="chart-frame chart-frame-lg"><div class="chart-plot"><canvas id="compare-chart" role="img"></canvas></div></div>
+              <figcaption class="source" id="compare-source"></figcaption>
+            </figure>
+
+            <figure class="panel" id="compare-latency-panel">
+              <div class="panel-head">
+                <div>
+                  <p class="panel-eyebrow" data-i18n="perf.latencyEyebrow">Latency</p>
+                  <h3 class="panel-title" id="compare-latency-title"></h3>
+                </div>
+              </div>
+              <div class="chart-frame"><div class="chart-plot"><canvas id="compare-latency-chart" role="img"></canvas></div></div>
+              <figcaption class="source" id="compare-latency-source"></figcaption>
+            </figure>
+
+            <section class="block" aria-labelledby="compare-table-title">
+              <div class="block-head">
+                <p class="eyebrow" data-i18n="perf.resultsEyebrow">Results</p>
+                <h2 class="block-title" id="compare-table-title" data-i18n="perf.byObjectSize">By object size</h2>
+                <p class="block-note" data-i18n="perf.compareTableNote"></p>
+              </div>
+              <div id="compare-table" class="table-wrap"></div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ---- Performance Sub-View: Nightly Trends ---- -->
+        <div id="perf-view-trends" class="perf-subview" hidden>
+          <div class="suite-toolbar suite-toolbar-sub">
+            <div class="field field-grow">
+              <label class="field-label" for="trend-metric" data-i18n="perf.metricLabel">Metric</label>
+              <span class="select"><select id="trend-metric"></select></span>
             </div>
             <div class="field">
-              <label class="field-label" for="pdf-operation-select">Operation</label>
-              <span class="select"><select id="pdf-operation-select">
-                <option value="get">GET</option>
-                <option value="put">PUT</option>
-                <option value="mixed">MIXED</option>
-              </select></span>
+              <label class="field-label" for="trend-size" data-i18n="perf.sizeLabel">Object size</label>
+              <span class="select"><select id="trend-size"></select></span>
             </div>
-            <button type="button" class="btn btn-primary" id="pdf-export-button">Export PDF</button>
           </div>
-        </section>
 
-        <div class="tabs" id="report-ops" role="tablist" aria-label="Operation"></div>
+          <div id="trend-empty" hidden></div>
+          <div id="trend-body">
+            <header class="sub-head">
+              <p class="eyebrow"><span class="path">trends/nightly</span><span class="sep" aria-hidden="true">·</span><span id="trend-eyebrow"></span></p>
+              <h2 id="trend-finding" class="suite-title finding"></h2>
+              <p class="lede" data-i18n="perf.trendsLede"></p>
+            </header>
 
-        <div class="tiles" id="report-tiles"></div>
+            <div class="tabs" id="trend-ops" role="tablist" aria-label="Operation"></div>
+            <div class="tiles" id="trend-tiles"></div>
 
-        <div class="chart-grid">
-          <figure class="panel">
-            <div class="panel-head">
-              <div>
-                <p class="panel-eyebrow" id="throughput-eyebrow"></p>
-                <h2 class="panel-title" id="throughput-title"></h2>
+            <figure class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="panel-eyebrow" id="trend-panel-eyebrow"></p>
+                  <h3 class="panel-title" id="trend-title"></h3>
+                </div>
               </div>
-              <div class="segmented segmented-sm" id="report-unit" role="radiogroup" aria-label="Throughput unit">
-                <button type="button" role="radio" data-unit="mib">MiB/s</button>
-                <button type="button" role="radio" data-unit="obj">obj/s</button>
+              <div class="chart-frame chart-frame-lg"><canvas id="trend-chart" role="img"></canvas></div>
+              <figcaption class="source" id="trend-source"></figcaption>
+            </figure>
+
+            <section class="block" aria-labelledby="trend-table-title">
+              <div class="block-head">
+                <p class="eyebrow" data-i18n="perf.nightlyRuns">Nightly runs</p>
+                <h2 class="block-title" id="trend-table-title" data-i18n="perf.newestFirst">Newest first</h2>
               </div>
-            </div>
-            <div class="chart-frame"><canvas id="throughput-chart" role="img"></canvas></div>
-            <figcaption class="source" id="throughput-source"></figcaption>
-          </figure>
-          <figure class="panel">
-            <div class="panel-head">
-              <div>
-                <p class="panel-eyebrow" id="latency-eyebrow"></p>
-                <h2 class="panel-title" id="latency-title"></h2>
-              </div>
-              <ul class="legend" id="latency-legend"></ul>
-            </div>
-            <div class="chart-frame"><canvas id="latency-chart" role="img"></canvas></div>
-            <figcaption class="source" id="latency-source"></figcaption>
-          </figure>
+              <div id="trend-table" class="table-wrap"></div>
+            </section>
+          </div>
         </div>
+      </section>
 
-        <section class="block" aria-labelledby="report-table-title">
-          <div class="block-head">
-            <p class="eyebrow">Results</p>
-            <h2 class="block-title" id="report-table-title">By object size</h2>
-          </div>
-          <div id="report-table" class="table-wrap"></div>
-        </section>
-
-        <section class="block" aria-labelledby="setup-title">
-          <div class="block-head">
-            <p class="eyebrow">Method</p>
-            <h2 class="block-title" id="setup-title">Test setup</h2>
-            <p class="block-note" id="setup-note"></p>
-          </div>
-          <dl class="spec" id="report-setup"></dl>
-        </section>
-
-        <section class="block" aria-labelledby="version-title">
-          <div class="block-head">
-            <p class="eyebrow">Build</p>
-            <h2 class="block-title" id="version-title">Version info</h2>
-          </div>
-          <div class="code" id="report-version-wrap">
-            <div class="code-bar">
-              <span class="code-name" id="report-version-name">rustfs --version</span>
-              <button type="button" class="code-copy" id="version-copy" aria-label="Copy version info">
-                <svg class="i-copy" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.75 8.75h10.5v10.5H8.75zM15.25 8.75v-4H4.75v10.5h4"/></svg>
-                <svg class="i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-                <span class="code-copy-label">Copy</span>
-              </button>
-            </div>
-            <pre id="report-version"></pre>
-          </div>
-          <p id="version-missing" class="empty-line" hidden>Version info not recorded for this run.</p>
-        </section>
-      </div>
-    </section>
-
-    <!-- ============ Smoke-testing ============ -->
-    <section id="view-tests" class="view" aria-labelledby="tests-title" hidden>
-      <div class="control-strip">
-        <div class="container controls">
+      <!-- ======== TAB 3: S3 CHAOS (DST + Kubernetes S3Chaos) ======== -->
+      <section id="panel-s3chaos" class="pillar-panel" role="tabpanel" aria-labelledby="tab-s3chaos" hidden>
+        <div class="suite-toolbar">
           <div class="field">
-            <span class="field-label" id="test-category-label">Lane</span>
-            <div class="segmented" id="test-category" role="radiogroup" aria-labelledby="test-category-label">
-              <button type="button" role="radio" data-category="pf" aria-checked="true">Performance</button>
-              <button type="button" role="radio" data-category="ft" aria-checked="false">Functional</button>
+            <span class="field-label" id="chaos-mode-label" data-i18n="chaos.modeLabel">Track</span>
+            <div class="segmented" id="chaos-mode" role="radiogroup" aria-labelledby="chaos-mode-label">
+              <button type="button" role="radio" data-track="dst" aria-checked="true" data-i18n="chaos.modeDst">Deterministic Chaos (DST)</button>
+              <button type="button" role="radio" data-track="k8s" aria-checked="false" data-i18n="chaos.modeK8s">Kubernetes S3 Chaos</button>
             </div>
           </div>
-          <div class="field field-grow">
-            <label class="field-label" for="test-date">Date</label>
-            <span class="select"><select id="test-date"></select></span>
-          </div>
-        </div>
-      </div>
-      <div class="container">
-        <header class="page-head">
-          <p class="eyebrow"><span class="path" id="test-path">tests/pf</span><span class="sep" aria-hidden="true">·</span><span id="test-eyebrow"></span></p>
-          <h1 id="tests-title">Smoke-testing</h1>
-          <p class="lede" id="test-lede"></p>
-        </header>
-        <div class="tiles" id="test-tiles"></div>
-        <section class="block" aria-labelledby="test-suite-title">
-          <div class="block-head">
-            <p class="eyebrow">Suites</p>
-            <h2 class="block-title" id="test-suite-title">Run results</h2>
-          </div>
-          <div id="test-suite-table" class="table-wrap"></div>
-        </section>
-        <section class="block" aria-labelledby="test-case-title">
-          <div class="block-head">
-            <p class="eyebrow">Cases</p>
-            <h2 class="block-title" id="test-case-title">Pass and fail detail</h2>
-          </div>
-          <div id="test-case-table" class="table-wrap"></div>
-        </section>
-      </div>
-    </section>
-
-    <!-- ============ DST ============ -->
-    <section id="view-dst" class="view" aria-labelledby="dst-title" hidden>
-      <div class="control-strip">
-        <div class="container controls">
-          <div class="field field-grow">
-            <label class="field-label" for="dst-date">Date</label>
+          <div class="field" id="chaos-date-field">
+            <label class="field-label" for="dst-date" data-i18n="chaos.dateLabel">Date</label>
             <span class="select"><select id="dst-date"></select></span>
           </div>
-        </div>
-      </div>
-      <div class="container">
-        <header class="page-head">
-          <p class="eyebrow"><span class="path" id="dst-path">reports/dst</span><span class="sep" aria-hidden="true">·</span><span id="dst-eyebrow"></span></p>
-          <h1 id="dst-title">DST</h1>
-          <p class="lede" id="dst-lede"></p>
-        </header>
-        <div class="tiles" id="dst-tiles"></div>
-        <section class="block" aria-labelledby="dst-suite-title">
-          <div class="block-head">
-            <p class="eyebrow">Suites</p>
-            <h2 class="block-title" id="dst-suite-title">Run results</h2>
-          </div>
-          <div id="dst-suite-table" class="table-wrap"></div>
-        </section>
-        <section class="block" aria-labelledby="dst-case-title">
-          <div class="block-head">
-            <p class="eyebrow">Cases</p>
-            <h2 class="block-title" id="dst-case-title">Pass and fail detail</h2>
-          </div>
-          <div id="dst-case-table" class="table-wrap"></div>
-        </section>
-      </div>
-    </section>
-
-    <!-- ============ Jespen ============ -->
-    <section id="view-jespen" class="view" aria-labelledby="jespen-title" hidden>
-      <div class="control-strip">
-        <div class="container controls">
-          <div class="field field-grow">
-            <label class="field-label" for="jespen-date">Date</label>
-            <span class="select"><select id="jespen-date"></select></span>
+          <div class="suite-top-actions">
+            <a class="btn btn-outline btn-sm dir-flip" id="chaos-repo-link" href="https://github.com/rustfs/dst" target="_blank" rel="noopener noreferrer">
+              <span id="chaos-repo-label">Open rustfs/dst</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h10v10M18 6L6 18"/></svg>
+            </a>
           </div>
         </div>
-      </div>
-      <div class="container">
-        <header class="page-head">
-          <p class="eyebrow"><span class="path" id="jespen-path">reports/jespen</span><span class="sep" aria-hidden="true">·</span><span id="jespen-eyebrow"></span></p>
-          <h1 id="jespen-title">Jespen</h1>
-          <p class="lede" id="jespen-lede"></p>
-        </header>
-        <div class="tiles" id="jespen-tiles"></div>
-        <section class="block" aria-labelledby="jespen-suite-title">
-          <div class="block-head">
-            <p class="eyebrow">Suites</p>
-            <h2 class="block-title" id="jespen-suite-title">Run results</h2>
+
+        <!-- DST Track -->
+        <div id="chaos-track-dst">
+          <div class="suite-intro">
+            <p class="eyebrow" id="dst-eyebrow"></p>
+            <h2 class="suite-title" id="dst-title"></h2>
+            <p class="lede" id="dst-lede"></p>
           </div>
-          <div id="jespen-suite-table" class="table-wrap"></div>
-        </section>
-        <section class="block" aria-labelledby="jespen-case-title">
-          <div class="block-head">
-            <p class="eyebrow">Cases</p>
-            <h2 class="block-title" id="jespen-case-title">Pass and fail detail</h2>
-          </div>
-          <div id="jespen-case-table" class="table-wrap"></div>
-        </section>
-      </div>
-    </section>
+          <div class="tiles" id="dst-tiles"></div>
 
-    <section id="view-chaos" class="view" aria-labelledby="chaos-title" hidden>
-      <div class="container">
-        <header class="page-head">
-          <p class="eyebrow">Function · Chaos</p>
-          <h1 id="chaos-title">Chaos</h1>
-        </header>
-        <div id="chaos-empty"></div>
-      </div>
-    </section>
-
-    <!-- ============ Security placeholder ============ -->
-    <section id="view-security" class="view" aria-labelledby="security-title" hidden>
-      <div class="container">
-        <header class="page-head">
-          <p class="eyebrow">Security</p>
-          <h1 id="security-title">Security</h1>
-        </header>
-        <div id="security-empty"></div>
-      </div>
-    </section>
-
-    <!-- ============ Compare ============ -->
-    <section id="view-compare" class="view" aria-labelledby="compare-finding" hidden>
-      <div class="control-strip">
-        <div class="container controls">
-          <div class="field field-grow">
-            <label class="field-label" for="compare-a"><i class="key key-a" aria-hidden="true"></i>Report A · before</label>
-            <span class="select"><select id="compare-a"></select></span>
-          </div>
-          <button type="button" class="icon-btn icon-btn-bordered swap" id="compare-swap" aria-label="Swap report A and report B">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h15M15 4.5l4 4-4 4M20 15.5H5M9 11.5l-4 4 4 4"/></svg>
-          </button>
-          <div class="field field-grow">
-            <label class="field-label" for="compare-b"><i class="key key-b" aria-hidden="true"></i>Report B · after</label>
-            <span class="select"><select id="compare-b"></select></span>
-          </div>
-          <div class="field field-grow">
-            <label class="field-label" for="compare-ref"><i class="key key-ref" aria-hidden="true"></i>Reference</label>
-            <span class="select"><select id="compare-ref"></select></span>
-          </div>
-        </div>
-      </div>
-
-      <div class="container">
-        <div id="compare-empty" hidden></div>
-        <div id="compare-body">
-          <header class="page-head">
-            <p class="eyebrow"><span class="path">compare/</span><span class="sep" aria-hidden="true">·</span><span id="compare-eyebrow"></span></p>
-            <h1 id="compare-finding" class="finding"></h1>
-            <p class="lede" id="compare-meta"></p>
-          </header>
-
-          <div class="tabs" id="compare-ops" role="tablist" aria-label="Operation"></div>
-
-          <div class="tiles" id="compare-tiles"></div>
-
-          <figure class="panel">
-            <div class="panel-head">
-              <div>
-                <p class="panel-eyebrow" id="compare-eyebrow-2"></p>
-                <h2 class="panel-title" id="compare-title"></h2>
-              </div>
-              <div class="segmented segmented-sm" id="compare-metrics" role="radiogroup" aria-label="Metric">
-                <button type="button" role="radio" data-metric="throughput">MiB/s</button>
-                <button type="button" role="radio" data-metric="objps">obj/s</button>
-                <button type="button" role="radio" data-metric="p50_ms">P50</button>
-                <button type="button" role="radio" data-metric="p99_ms">P99</button>
-              </div>
-            </div>
-            <ul class="legend legend-row" id="compare-legend"></ul>
-            <div class="chart-frame chart-frame-lg"><div class="chart-plot"><canvas id="compare-chart" role="img"></canvas></div></div>
-            <figcaption class="source" id="compare-source"></figcaption>
-          </figure>
-
-          <figure class="panel" id="compare-latency-panel">
-            <div class="panel-head">
-              <div>
-                <p class="panel-eyebrow">Latency</p>
-                <h2 class="panel-title" id="compare-latency-title"></h2>
-              </div>
-            </div>
-            <div class="chart-frame"><div class="chart-plot"><canvas id="compare-latency-chart" role="img"></canvas></div></div>
-            <figcaption class="source" id="compare-latency-source"></figcaption>
-          </figure>
-
-          <section class="block" aria-labelledby="compare-table-title">
+          <section class="block" aria-labelledby="dst-cases-heading">
             <div class="block-head">
-              <p class="eyebrow">Results</p>
-              <h2 class="block-title" id="compare-table-title">By object size</h2>
-              <p class="block-note">Change is B relative to A. Green is better, red is worse, changes within ±1% are grey. MIXED runs do not record P50 or P99.</p>
+              <h2 class="block-title" id="dst-cases-heading" data-i18n="chaos.casesHeading">Deterministic chaos invariants</h2>
             </div>
-            <div id="compare-table" class="table-wrap"></div>
+            <div id="dst-case-table" class="table-wrap"></div>
+          </section>
+
+          <section class="block" aria-labelledby="dst-runs-heading">
+            <div class="block-head">
+              <h2 class="block-title" id="dst-runs-heading" data-i18n="chaos.runsHeading">Simulation runs</h2>
+            </div>
+            <div id="dst-suite-table" class="table-wrap"></div>
           </section>
         </div>
-      </div>
-    </section>
 
-    <!-- ============ Trends ============ -->
-    <section id="view-trends" class="view" aria-labelledby="trend-finding" hidden>
-      <div class="control-strip">
-        <div class="container controls">
-          <div class="field field-grow">
-            <label class="field-label" for="trend-metric">Metric</label>
-            <span class="select"><select id="trend-metric"></select></span>
+        <!-- Kubernetes S3Chaos Track -->
+        <div id="chaos-track-k8s" hidden>
+          <div class="suite-intro">
+            <p class="eyebrow" data-i18n="chaos.k8sEyebrow">Kubernetes Fault Injection · rustfs/s3chaos</p>
+            <h2 class="suite-title" data-i18n="chaos.k8sTitle">Live Cluster Fault Injection &amp; S3 Protocol Verification</h2>
+            <p class="lede" data-i18n="chaos.k8sLede"></p>
+          </div>
+
+          <div class="status-banner">
+            <i class="status-sq status-sq-info" aria-hidden="true"></i>
+            <div>
+              <p class="status-banner-label" data-i18n="chaos.k8sStatusLabel">Live telemetry status</p>
+              <p class="status-banner-value" data-i18n="chaos.k8sStatusValue"></p>
+            </div>
+          </div>
+
+          <section class="block" aria-labelledby="k8s-matrix-heading">
+            <div class="block-head">
+              <h2 class="block-title" id="k8s-matrix-heading" data-i18n="chaos.k8sMatrixHeading">Fault &amp; compatibility scenarios</h2>
+            </div>
+            <div id="k8s-scenario-table" class="table-wrap"></div>
+          </section>
+
+          <section class="block" aria-labelledby="k8s-run-heading">
+            <div class="block-head">
+              <h2 class="block-title" id="k8s-run-heading" data-i18n="chaos.k8sRunHeading">Run S3Chaos on a Kubernetes test cluster</h2>
+            </div>
+            <div class="code" dir="ltr">
+              <div class="code-bar">
+                <span class="code-name">s3chaos</span>
+                <button type="button" class="code-copy" id="s3chaos-copy" aria-label="Copy commands">
+                  <svg class="i-copy" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.75 8.75h10.5v10.5H8.75zM15.25 8.75v-4H4.75v10.5h4"/></svg>
+                  <svg class="i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                  <span class="code-copy-label" data-i18n="perf.copy">Copy</span>
+                </button>
+              </div>
+              <pre id="s3chaos-cmd"><span class="prompt">$ </span><span class="cmd">git clone https://github.com/rustfs/s3chaos.git &amp;&amp; cd s3chaos &amp;&amp; make install</span>
+<span class="prompt">$ </span><span class="cmd">s3chaos init --kind fault --target lab --context '&lt;kube-context&gt;' --storage-class '&lt;StorageClass&gt;' --image 'rustfs/rustfs:latest'</span>
+<span class="prompt">$ </span><span class="cmd">s3chaos validate fault smoke</span>
+<span class="prompt">$ </span><span class="cmd">s3chaos run fault --target lab --suite smoke</span></pre>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ======== TAB 4: AUTO-TESTING ======== -->
+      <section id="panel-autotesting" class="pillar-panel" role="tabpanel" aria-labelledby="tab-autotesting" hidden>
+        <div class="suite-top">
+          <div class="suite-intro">
+            <p class="eyebrow" id="auto-eyebrow"></p>
+            <h2 class="suite-title" id="auto-title"></h2>
+            <p class="lede" id="auto-lede"></p>
+          </div>
+          <div class="suite-top-actions">
+            <a class="btn btn-outline btn-sm dir-flip" href="https://github.com/rustfs/auto-testing" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="auto.repoLink">Open rustfs/auto-testing</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h10v10M18 6L6 18"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="suite-toolbar">
+          <div class="field">
+            <span class="field-label" id="auto-lane-label" data-i18n="auto.laneLabel">Lane</span>
+            <div class="segmented" id="auto-lane" role="radiogroup" aria-labelledby="auto-lane-label">
+              <button type="button" role="radio" data-category="ft" aria-checked="true" data-i18n="auto.laneFt">Functional</button>
+              <button type="button" role="radio" data-category="pf" aria-checked="false" data-i18n="auto.lanePf">Performance Gate</button>
+            </div>
           </div>
           <div class="field">
-            <label class="field-label" for="trend-size">Object size</label>
-            <span class="select"><select id="trend-size"></select></span>
+            <label class="field-label" for="auto-date" data-i18n="auto.dateLabel">Date</label>
+            <span class="select"><select id="auto-date"></select></span>
+          </div>
+          <div class="field">
+            <span class="field-label" id="auto-filter-label" data-i18n="auto.filterLabel">Status</span>
+            <div class="segmented" id="auto-filter" role="radiogroup" aria-labelledby="auto-filter-label">
+              <button type="button" role="radio" data-filter="all" aria-checked="true" data-i18n="auto.filterAll">All</button>
+              <button type="button" role="radio" data-filter="pass" aria-checked="false" data-i18n="auto.filterPass">Passed</button>
+              <button type="button" role="radio" data-filter="fail" aria-checked="false" data-i18n="auto.filterFail">Failed / Other</button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="container">
-        <div id="trend-empty" hidden></div>
-        <div id="trend-body">
-          <header class="page-head">
-            <p class="eyebrow"><span class="path">trends/nightly</span><span class="sep" aria-hidden="true">·</span><span id="trend-eyebrow"></span></p>
-            <h1 id="trend-finding" class="finding"></h1>
-            <p class="lede">Dated nightly runs only. The axis starts at zero. A missing night is a gap in the line, not a zero.</p>
-          </header>
+        <div class="tiles" id="auto-tiles"></div>
 
-          <div class="tabs" id="trend-ops" role="tablist" aria-label="Operation"></div>
+        <section class="block" id="auto-subsystems-block" aria-labelledby="auto-subsystems-heading">
+          <div class="block-head">
+            <h2 class="block-title" id="auto-subsystems-heading" data-i18n="auto.subsystemsHeading">Latest status by subsystem</h2>
+          </div>
+          <div class="subsystem-grid" id="auto-subsystem-grid"></div>
+        </section>
 
-          <div class="tiles" id="trend-tiles"></div>
-
-          <figure class="panel">
-            <div class="panel-head">
-              <div>
-                <p class="panel-eyebrow" id="trend-panel-eyebrow"></p>
-                <h2 class="panel-title" id="trend-title"></h2>
-              </div>
+        <section class="block" aria-labelledby="auto-runs-heading">
+          <div class="block-head block-head-row">
+            <div>
+              <h2 class="block-title" id="auto-runs-heading" data-i18n="auto.runsHeading">Suite run history</h2>
+              <p class="block-note" id="auto-runs-note"></p>
             </div>
-            <div class="chart-frame chart-frame-lg"><canvas id="trend-chart" role="img"></canvas></div>
-            <figcaption class="source" id="trend-source"></figcaption>
-          </figure>
+            <button type="button" class="btn btn-outline btn-sm" id="auto-runs-toggle" hidden></button>
+          </div>
+          <div id="auto-suite-table" class="table-wrap"></div>
+        </section>
 
-          <section class="block" aria-labelledby="trend-table-title">
-            <div class="block-head">
-              <p class="eyebrow">Nightly runs</p>
-              <h2 class="block-title" id="trend-table-title">Newest first</h2>
-            </div>
-            <div id="trend-table" class="table-wrap"></div>
-          </section>
+        <section class="block" aria-labelledby="auto-cases-heading">
+          <div class="block-head">
+            <h2 class="block-title" id="auto-cases-heading" data-i18n="auto.casesHeading">Case details</h2>
+          </div>
+          <div id="auto-case-table" class="table-wrap"></div>
+        </section>
+      </section>
+
+      <!-- ======== TAB 5: FUZZ ======== -->
+      <section id="panel-fuzz" class="pillar-panel" role="tabpanel" aria-labelledby="tab-fuzz" hidden>
+        <div class="suite-top">
+          <div class="suite-intro">
+            <p class="eyebrow" data-i18n="fuzz.eyebrow">Continuous Fuzzing · rustfs/rustfs/fuzz</p>
+            <h2 class="suite-title" data-i18n="fuzz.title">Memory Safety &amp; Input Fuzzing Harness</h2>
+            <p class="lede" data-i18n="fuzz.lede"></p>
+          </div>
+          <div class="suite-top-actions">
+            <a class="btn btn-outline btn-sm dir-flip" href="https://github.com/rustfs/rustfs/tree/main/fuzz" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="fuzz.repoLink">Open fuzz harness</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h10v10M18 6L6 18"/></svg>
+            </a>
+          </div>
         </div>
-      </div>
-    </section>
+
+        <div class="tiles" id="fuzz-tiles"></div>
+
+        <div class="status-banner">
+          <i class="status-sq status-sq-online" aria-hidden="true"></i>
+          <div>
+            <p class="status-banner-value" data-i18n="fuzz.statusNotice"></p>
+          </div>
+        </div>
+
+        <div class="suite-toolbar">
+          <div class="field">
+            <label class="field-label" for="fuzz-domain" data-i18n="fuzz.domainLabel">Domain</label>
+            <span class="select"><select id="fuzz-domain"></select></span>
+          </div>
+          <div class="field field-grow">
+            <label class="field-label" for="fuzz-search" data-i18n="fuzz.searchLabel">Search</label>
+            <input type="search" class="text-input" id="fuzz-search" placeholder="Search targets...">
+          </div>
+        </div>
+
+        <section class="block block-tight" aria-labelledby="fuzz-targets-heading">
+          <div class="block-head">
+            <h2 class="block-title" id="fuzz-targets-heading" data-i18n="fuzz.targetsHeading">Fuzz target inventory</h2>
+          </div>
+          <div id="fuzz-table" class="table-wrap"></div>
+        </section>
+
+        <section class="block" aria-labelledby="fuzz-run-heading">
+          <div class="block-head">
+            <h2 class="block-title" id="fuzz-run-heading" data-i18n="fuzz.runHeading">Run fuzz targets locally</h2>
+          </div>
+          <div class="code" dir="ltr">
+            <div class="code-bar">
+              <span class="code-name">cargo-fuzz</span>
+              <button type="button" class="code-copy" id="fuzz-copy" aria-label="Copy commands">
+                <svg class="i-copy" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.75 8.75h10.5v10.5H8.75zM15.25 8.75v-4H4.75v10.5h4"/></svg>
+                <svg class="i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                <span class="code-copy-label" data-i18n="perf.copy">Copy</span>
+              </button>
+            </div>
+            <pre id="fuzz-cmd"><span class="prompt">$ </span><span class="cmd">cargo install cargo-fuzz &amp;&amp; rustup toolchain install nightly</span>
+<span class="prompt">$ </span><span class="cmd">cd fuzz &amp;&amp; cargo +nightly fuzz list</span>
+<span class="prompt">$ </span><span class="cmd">cargo +nightly fuzz run fuzz_s3_sigv4_and_xml -- -max_total_time=300</span></pre>
+          </div>
+        </section>
+      </section>
+
+    </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-brand">
-        <img class="logo logo-light" src="assets/logo/rustfs-wordmark.svg" alt="RustFS" width="107" height="18">
-        <img class="logo logo-dark" src="assets/logo/rustfs-wordmark-white.svg" alt="RustFS" width="107" height="18">
-        <p>AI infrastructure, accounted for byte by byte.</p>
-        <svg class="stripe" viewBox="0 0 91.2 12" width="91" height="12" role="img" aria-label="EC 4+2 stripe: four data shards, two parity shards">
-          <rect x="0" y="0" width="12" height="12" class="d"/>
-          <rect x="15.84" y="0" width="12" height="12" class="d"/>
-          <rect x="31.68" y="0" width="12" height="12" class="d"/>
-          <rect x="47.52" y="0" width="12" height="12" class="d"/>
-          <rect x="63.36" y="0" width="12" height="12" class="p"/>
-          <rect x="79.2" y="0" width="12" height="12" class="p"/>
-        </svg>
-      </div>
-      <nav aria-labelledby="f-views">
-        <h2 id="f-views">Views</h2>
-        <a href="#report">Reports</a>
-        <a href="#smoke-testing">Smoke-testing</a>
-        <a href="#compare">Compare</a>
-        <a href="#trends">Trends</a>
-      </nav>
-      <nav aria-labelledby="f-data">
-        <h2 id="f-data">Data</h2>
-        <a href="https://github.com/rustfs/performance/tree/main/reports">Report sources</a>
-        <a href="https://github.com/rustfs/performance#report-shape">Report format</a>
-        <a href="https://github.com/minio/warp">warp benchmark tool</a>
-      </nav>
-      <nav aria-labelledby="f-rustfs">
-        <h2 id="f-rustfs">RustFS</h2>
-        <a href="https://rustfs.com">rustfs.com</a>
-        <a href="https://docs.rustfs.com">Documentation</a>
-        <a href="https://github.com/rustfs/rustfs">github.com/rustfs/rustfs</a>
-      </nav>
-    </div>
+  <!-- ============ Unified rustfs.com Footer + EC 4+2 Stripe ============ -->
+  <footer class="site-footer" id="site-footer">
+    <div class="container footer-grid" id="footer-grid"></div>
     <div class="container footer-base">
-      <span>© 2026 RustFS · Apache License 2.0</span>
-      <span>Numbers are as recorded by each run and are not normalised across hardware.</span>
+      <span id="footer-copyright" data-i18n="footer.copyright">© 2026 RustFS · Apache License 2.0</span>
+      <span id="footer-disclaimer" data-i18n="footer.disclaimer"></span>
     </div>
   </footer>
 
-  <section id="pdf-export" class="pdf-export" aria-label="Printable benchmark report" hidden>
+  <!-- ============ PDF Download & Builder Modal ============ -->
+  <div class="modal-backdrop" id="pdf-modal" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title" hidden>
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="pdf-modal-title" data-i18n="pdf.modalTitle">Download PDF Verification Report</h2>
+          <p class="modal-sub" data-i18n="pdf.modalSubtitle"></p>
+        </div>
+        <button type="button" class="icon-btn" id="pdf-modal-close" aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="tabs modal-tabs" id="pdf-modal-tabs" role="tablist">
+        <button type="button" class="tab" role="tab" data-pdf-tab="trust" aria-selected="true" tabindex="0" data-i18n="pdf.tabTrust">Full Trust Report</button>
+        <button type="button" class="tab" role="tab" data-pdf-tab="compare" aria-selected="false" tabindex="-1" data-i18n="pdf.tabCompare">Performance Comparison</button>
+      </div>
+
+      <div class="modal-body" id="pdf-tab-trust">
+        <div class="pdf-option-card">
+          <h3 data-i18n="pdf.instantTitle">Instant PDF Download (English)</h3>
+          <p data-i18n="pdf.instantDesc"></p>
+          <a class="btn btn-primary" href="downloads/rustfs-trust-report.pdf" download="rustfs-trust-report.pdf" id="pdf-instant-download">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11.5L12 16l4.5-4.5M5 19.5h14"/></svg>
+            <span data-i18n="pdf.instantBtn">Download rustfs-trust-report.pdf</span>
+          </a>
+        </div>
+        <div class="pdf-option-card">
+          <h3 data-i18n="pdf.localizedTitle">Localized Visual PDF (Current Language)</h3>
+          <p data-i18n="pdf.localizedDesc"></p>
+          <button type="button" class="btn btn-outline" id="pdf-trust-preview-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V4h12v5M6 18H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M6 14h12v6H6z"/></svg>
+            <span data-i18n="pdf.localizedBtn">Open Localized PDF Preview</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body" id="pdf-tab-compare" hidden>
+        <div class="pdf-form">
+          <div class="field">
+            <label class="field-label" for="pdf-report-select" data-i18n="pdf.reportLabel">Report</label>
+            <span class="select"><select id="pdf-report-select"></select></span>
+          </div>
+          <div class="field">
+            <label class="field-label" for="pdf-baseline-select" data-i18n="pdf.baselineLabel">Comparison baseline</label>
+            <span class="select"><select id="pdf-baseline-select"></select></span>
+          </div>
+          <div class="field">
+            <label class="field-label" for="pdf-operation-select" data-i18n="pdf.operationLabel">Operation</label>
+            <span class="select"><select id="pdf-operation-select">
+              <option value="get">GET</option>
+              <option value="put">PUT</option>
+              <option value="mixed">MIXED</option>
+            </select></span>
+          </div>
+          <button type="button" class="btn btn-primary" id="pdf-export-button" data-i18n="pdf.generateCustomBtn">Preview &amp; Save Comparison PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Printable Visual PDF Surface ============ -->
+  <section id="pdf-export" class="pdf-export" aria-label="Printable verification report" hidden>
     <div class="container pdf-export-toolbar" id="pdf-export-toolbar">
-      <p>Print preview · Choose “Save as PDF” in the print dialog.</p>
+      <p data-i18n="pdf.previewBanner">Print preview · Choose “Save as PDF” in the print dialog.</p>
       <div>
-        <button type="button" class="btn btn-outline btn-sm" id="pdf-export-close">Close preview</button>
-        <button type="button" class="btn btn-primary btn-sm" id="pdf-export-print">Print / Save as PDF</button>
+        <button type="button" class="btn btn-outline btn-sm" id="pdf-export-close" data-i18n="pdf.closePreview">Close preview</button>
+        <button type="button" class="btn btn-primary btn-sm" id="pdf-export-print" data-i18n="pdf.printBtn">Print / Save as PDF</button>
       </div>
     </div>
     <article class="container pdf-export-content" id="pdf-export-content"></article>
   </section>
 
+  <!-- 8-language i18n packs + core scripts (vanilla JS, zero bundler) -->
+  <script src="i18n/en.js"></script>
+  <script src="i18n/zh.js"></script>
+  <script src="i18n/ja.js"></script>
+  <script src="i18n/ko.js"></script>
+  <script src="i18n/fr.js"></script>
+  <script src="i18n/de.js"></script>
+  <script src="i18n/es.js"></script>
+  <script src="i18n/ar.js"></script>
+  <script src="i18n/index.js"></script>
   <script src="labels.js"></script>
   <script src="vendor/chart.umd.min.js"></script>
   <script src="app.js"></script>
