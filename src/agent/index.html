@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Mode · RustFS Trust Center</title>
+  <meta name="description" content="Machine-readable Agent View for RustFS Trust Center. Inspect clean Markdown benchmarks, Jepsen consistency, DST chaos, Auto-testing, Fuzz targets, llms.txt, and JSON APIs.">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B0E14" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://trust.rustfs.com/agent/">
+  <link rel="alternate" type="text/markdown" href="/index.md" title="RustFS Trust Center (Markdown)">
+  <link rel="describedby" type="text/markdown" href="/llms.txt" title="LLMs.txt Index">
+  <link rel="api-catalog" type="application/linkset+json" href="/.well-known/api-catalog">
+  <link rel="icon" href="../assets/logo/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../fonts/fonts.css">
+  <link rel="stylesheet" href="../style.css">
+  <script>
+    (function () {
+      var mode = 'system';
+      try { mode = localStorage.getItem('rfs-theme') || 'system'; } catch (e) {}
+      var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.dataset.theme = mode;
+    })();
+  </script>
+</head>
+<body class="agent-page">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="header-container header-row">
+      <div class="header-left">
+        <a class="brand-home" href="https://rustfs.com/" aria-label="RustFS homepage">
+          <img class="logo logo-light" src="../assets/logo/rustfs-wordmark.svg" alt="" width="118" height="20">
+          <img class="logo logo-dark" src="../assets/logo/rustfs-wordmark-white.svg" alt="" width="118" height="20">
+        </a>
+        <div class="agent-mode-switch" role="group" aria-label="Display mode">
+          <a class="mode-seg" id="switch-human-link" href="../">Human</a>
+          <span class="mode-seg mode-seg-active" aria-current="page">Agent</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <a class="header-gh" href="https://rustfs.com/agent/?from=%2F" rel="noopener">
+          <span>rustfs.com/agent</span>
+        </a>
+        <a class="header-gh" href="../llms.txt">
+          <span>llms.txt</span>
+        </a>
+        <button type="button" class="icon-btn header-theme-btn" id="agent-theme-toggle" aria-label="Toggle theme">
+          <svg class="i-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/></svg>
+          <svg class="i-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <a class="btn btn-primary" id="back-human-btn" href="../">
+          <span>Human View</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1" class="agent-main">
+    <section class="trust-hero agent-hero" aria-labelledby="agent-heading">
+      <div class="container hero-inner">
+        <p class="eyebrow hero-eyebrow">AGENT VIEW · ZERO-NOISE MARKDOWN &amp; JSON EVIDENCE</p>
+        <h1 class="hero-headline" id="agent-heading">RustFS Trust Center for AI Agents</h1>
+        <p class="hero-subtitle">Clean, token-efficient Markdown and structured JSON for LLMs, coding assistants, and autonomous verification pipelines. Supports RFC 9110 <code>Accept: text/markdown</code> content negotiation, <code>llms.txt</code>, RFC 9727 API Catalog, and Agent Skills.</p>
+
+        <div class="agent-quickbar">
+          <div class="agent-origin-pill">
+            <span class="field-label">SOURCE ROUTE</span>
+            <code id="agent-from-label">/</code>
+          </div>
+          <div class="agent-quick-actions">
+            <button type="button" class="btn btn-primary" id="btn-copy-doc">Copy Active Markdown</button>
+            <button type="button" class="btn btn-outline" id="btn-copy-prompt">Copy LLM Prompt</button>
+            <button type="button" class="btn btn-outline" id="btn-copy-curl">Copy curl Command</button>
+            <a class="btn btn-outline" id="btn-open-raw" href="../index.md" target="_blank" rel="noopener">Open Raw File</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container agent-stage">
+      <section class="block" aria-labelledby="inspector-heading">
+        <div class="block-head block-head-row">
+          <div>
+            <p class="eyebrow">LIVE MARKDOWN &amp; JSON INSPECTOR</p>
+            <h2 class="block-title" id="inspector-heading">Inspect Machine-Readable Verification Evidence</h2>
+          </div>
+          <div class="agent-meta-strip" id="doc-stats">
+            <span class="chip" id="stat-mime">text/markdown</span>
+            <span class="chip" id="stat-bytes">— bytes</span>
+            <span class="chip" id="stat-tokens">~— tokens</span>
+          </div>
+        </div>
+
+        <div class="agent-doc-tabs" id="agent-doc-tabs" role="tablist" aria-label="Machine-readable documents">
+          <button type="button" role="tab" class="agent-doc-tab" data-doc="/index.md" aria-selected="true">index.md</button>
+          <button type="button" role="tab" class="agent-doc-tab" data-doc="/llms.txt" aria-selected="false">llms.txt</button>
+          <button type="button" role="tab" class="agent-doc-tab" data-doc="/benchmarks/latest.md" aria-selected="false">benchmarks/latest.md</button>
+          <button type="button" role="tab" class="agent-doc-tab" data-doc="/jepsen/latest.md" aria-selected="false">jepsen/latest.md</button>
+          <button type="button" role="tab" class="agent-doc-tab" data-doc="/dst/latest.md" aria-selected="false">dst/latest.md</button>
+          <button type="button" role="tab" class="agent-doc-tab" data-doc="/autotesting/latest.md" aria-selected="false">autotesting/latest.md</button>
+          <button type="button" role="tab" class="agent-doc-tab" data-doc="/fuzz/index.md" aria-selected="false">fuzz/index.md</button>
+          <button type="button" role="tab" class="agent-doc-tab" data-doc="/api/v1/summary.json" aria-selected="false">api/v1/summary.json</button>
+          <button type="button" role="tab" class="agent-doc-tab" data-doc="/llms-full.txt" aria-selected="false">llms-full.txt</button>
+        </div>
+
+        <div class="code agent-viewer" dir="ltr">
+          <div class="code-bar">
+            <span class="code-name" id="viewer-path">https://trust.rustfs.com/index.md</span>
+            <button type="button" class="code-copy" id="viewer-copy-btn" aria-label="Copy document">
+              <svg class="i-copy" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.75 8.75h10.5v10.5H8.75zM15.25 8.75v-4H4.75v10.5h4"/></svg>
+              <svg class="i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+              <span class="code-copy-label">Copy</span>
+            </button>
+          </div>
+          <pre id="viewer-content" class="agent-pre">Loading machine-readable payload...</pre>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="negotiation-heading">
+        <div class="block-head">
+          <p class="eyebrow">CONTENT NEGOTIATION · RFC 9110 &amp; RFC 8288</p>
+          <h2 class="block-title" id="negotiation-heading">Fetch Directly from CLI or AI Agent</h2>
+        </div>
+        <div class="code" dir="ltr">
+          <div class="code-bar">
+            <span class="code-name">bash</span>
+            <button type="button" class="code-copy" id="cli-copy-btn" aria-label="Copy CLI examples">
+              <svg class="i-copy" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.75 8.75h10.5v10.5H8.75zM15.25 8.75v-4H4.75v10.5h4"/></svg>
+              <svg class="i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+              <span class="code-copy-label">Copy</span>
+            </button>
+          </div>
+          <pre id="cli-examples"><span class="prompt">$ </span><span class="cmd">curl -H "Accept: text/markdown" https://trust.rustfs.com/</span>
+<span class="prompt">$ </span><span class="cmd">curl -H "Accept: text/markdown" "https://trust.rustfs.com/?tab=performance"</span>
+<span class="prompt">$ </span><span class="cmd">curl -s https://trust.rustfs.com/llms.txt</span>
+<span class="prompt">$ </span><span class="cmd">curl -s https://trust.rustfs.com/api/v1/summary.json | jq .</span></pre>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="directory-heading">
+        <div class="block-head">
+          <p class="eyebrow">PROTOCOL DISCOVERY</p>
+          <h2 class="block-title" id="directory-heading">Machine-Readable Endpoints &amp; Standards</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Endpoint</th>
+                <th>Format</th>
+                <th>Standard</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><a href="../llms.txt">/llms.txt</a></td>
+                <td><code>text/markdown</code></td>
+                <td>llmstxt.org</td>
+                <td>Curated top-level index of verification endpoints</td>
+              </tr>
+              <tr>
+                <td><a href="../llms-full.txt">/llms-full.txt</a></td>
+                <td><code>text/markdown</code></td>
+                <td>llmstxt.org</td>
+                <td>Complete single-file Markdown corpus of all latest verification pillars</td>
+              </tr>
+              <tr>
+                <td><a href="../index.md">/index.md</a></td>
+                <td><code>text/markdown</code></td>
+                <td>Accept: text/markdown</td>
+                <td>Compact executive snapshot (~500 tokens) with YAML frontmatter</td>
+              </tr>
+              <tr>
+                <td><a href="../api/v1/summary.json">/api/v1/summary.json</a></td>
+                <td><code>application/json</code></td>
+                <td>JSON API v1</td>
+                <td>Lightweight (~5 KB) structured JSON snapshot of all latest metrics</td>
+              </tr>
+              <tr>
+                <td><a href="../reports.json">/reports.json</a></td>
+                <td><code>application/json</code></td>
+                <td>JSON Dataset</td>
+                <td>Full Warp benchmark history (Nightly, Release, MinIO baseline)</td>
+              </tr>
+              <tr>
+                <td><a href="../test-results.json">/test-results.json</a></td>
+                <td><code>application/json</code></td>
+                <td>JSON Dataset</td>
+                <td>Full daily Jepsen, DST, Functional, and Performance Gate history</td>
+              </tr>
+              <tr>
+                <td><a href="../.well-known/agent-skills/index.json">/.well-known/agent-skills/index.json</a></td>
+                <td><code>application/json</code></td>
+                <td>Agent Skills v0.2.0</td>
+                <td>SHA-256 verified skill manifest for autonomous agents</td>
+              </tr>
+              <tr>
+                <td><a href="../.well-known/api-catalog">/.well-known/api-catalog</a></td>
+                <td><code>application/linkset+json</code></td>
+                <td>RFC 9727</td>
+                <td>Machine-readable API catalog and documentation linkset</td>
+              </tr>
+              <tr>
+                <td><a href="../.well-known/agent-card.json">/.well-known/agent-card.json</a></td>
+                <td><code>application/json</code></td>
+                <td>A2A Agent Card</td>
+                <td>Site capability card, content negotiation, and skills metadata</td>
+              </tr>
+              <tr>
+                <td><a href="../robots.txt">/robots.txt</a></td>
+                <td><code>text/plain</code></td>
+                <td>Content-Signal</td>
+                <td>Explicit AI crawler allowlist and search/ai-input/ai-train directives</td>
+              </tr>
+              <tr>
+                <td><a href="../sitemap.xml">/sitemap.xml</a></td>
+                <td><code>application/xml</code></td>
+                <td>Sitemaps 0.9</td>
+                <td>Crawl index of human, agent, Markdown, and JSON URLs</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="ecosystem-heading">
+        <div class="block-head">
+          <p class="eyebrow">RUSTFS AI ECOSYSTEM</p>
+          <h2 class="block-title" id="ecosystem-heading">Related Agent-Ready Surfaces</h2>
+        </div>
+        <div class="tiles">
+          <a class="tile agent-eco-card" href="https://rustfs.com/agent/?from=%2F">
+            <span class="tile-label">MAIN WEBSITE</span>
+            <strong class="agent-eco-title">rustfs.com/agent/</strong>
+            <span class="tile-meta">Product, architecture, downloads, blog &amp; knowledge center in Agent Mode</span>
+          </a>
+          <a class="tile agent-eco-card" href="https://rustfs.com/llms.txt">
+            <span class="tile-label">WEBSITE INDEX</span>
+            <strong class="agent-eco-title">rustfs.com/llms.txt</strong>
+            <span class="tile-meta">Canonical LLMs index for the RustFS marketing &amp; product site</span>
+          </a>
+          <a class="tile agent-eco-card" href="https://docs.rustfs.com/en">
+            <span class="tile-label">DOCUMENTATION</span>
+            <strong class="agent-eco-title">docs.rustfs.com</strong>
+            <span class="tile-meta">Deployment, S3 API, MCP server, and cluster operations manual</span>
+          </a>
+          <a class="tile agent-eco-card" href="https://design.rustfs.com/en/agents/">
+            <span class="tile-label">DESIGN SYSTEM</span>
+            <strong class="agent-eco-title">design.rustfs.com/en/agents/</strong>
+            <span class="tile-meta">Machine-readable DESIGN.md and official RustFS design tokens</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-base">
+      <span>© 2026 RustFS · Apache License 2.0</span>
+      <span>Content-Signal: search=yes, ai-input=yes, ai-train=yes</span>
+    </div>
+  </footer>
+
+  <script src="agent.js"></script>
+</body>
+</html>
